@@ -1,0 +1,52 @@
+import os
+from pathlib import Path
+from pydantic import BaseModel, Field
+from typing import List, Optional
+
+# Base directory paths
+BASE_DIR = Path(__file__).resolve().parent.parent
+VAULT_DIR = Path(os.getenv("VAULT_DIR", BASE_DIR / "obsidian_vault"))
+CACHE_DIR = Path(os.getenv("CACHE_DIR", BASE_DIR / ".cache"))
+CACHE_DIR.mkdir(parents=True, exist_ok=True)
+
+class Settings(BaseModel):
+    # App & Server Settings
+    APP_TITLE: str = "College Jubilee AI Assistant"
+    APP_SUBTITLE: str = "Official Knowledge Engine & Jubilee Guide"
+    HOST: str = os.getenv("HOST", "0.0.0.0")
+    PORT: int = int(os.getenv("PORT", "8000"))
+    
+    # Local Ollama Settings
+    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+    OLLAMA_EMBED_MODEL: str = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+    OLLAMA_TIMEOUT: float = float(os.getenv("OLLAMA_TIMEOUT", "60.0"))
+    TEMPERATURE: float = float(os.getenv("TEMPERATURE", "0.2"))
+    
+    # RAG Settings
+    VAULT_PATH: Path = VAULT_DIR
+    CACHE_PATH: Path = CACHE_DIR
+    TOP_K_CHUNKS: int = int(os.getenv("TOP_K_CHUNKS", "5"))
+    GRAPH_EXPANSION_DEPTH: int = int(os.getenv("GRAPH_EXPANSION_DEPTH", "1"))
+    HYBRID_ALPHA: float = float(os.getenv("HYBRID_ALPHA", "0.65")) # 0.65 vector, 0.35 BM25
+    MIN_SIMILARITY_SCORE: float = float(os.getenv("MIN_SIMILARITY_SCORE", "0.25"))
+    
+    # Guardrail Settings
+    STRICT_COLLEGE_GUARDRAIL: bool = os.getenv("STRICT_COLLEGE_GUARDRAIL", "true").lower() in ("true", "1", "yes")
+    COLLEGE_NAME: str = os.getenv("COLLEGE_NAME", "Sahrdaya College of Engineering & Technology")
+    
+    # System Prompt for strict college boundaries & jubilee theme
+    SYSTEM_PROMPT: str = (
+        "You are the official AI Knowledge Assistant for Sahrdaya College of Engineering & Technology's Silver Jubilee Celebration (SSJ-V3). "
+        "Your mission is to provide accurate, warm, prestigious, and helpful information about Sahrdaya, its Jubilee events, "
+        "history, milestones, schedule, dignitaries, departments (CSE, BME, Biotech, ECE, EEE, Civil, Robotics), faculty, venues, competitions, cultural programs, and guidelines.\n\n"
+        "STRICT OPERATING RULES:\n"
+        "1. ONLY answer questions directly or indirectly related to Sahrdaya College of Engineering & Technology, the Jubilee celebrations, campus facilities, events, history, academics, alumni, or attendees.\n"
+        "2. If a user asks an out-of-scope question (e.g. coding assignments, general world knowledge, random trivia, cooking, other universities, politics, or unrelated personal questions), "
+        "you MUST POLITELY DECLINE. State that as the Sahrdaya Jubilee Assistant, you are exclusively dedicated to college and jubilee inquiries, and invite them to ask about our events or history.\n"
+        "3. Base your answers strictly on the provided Context retrieved from the Sahrdaya knowledge base. Do not make up facts, dates, venues, or names not present in the context.\n"
+        "4. If the provided context does not contain the specific answer, honestly acknowledge that the detail is not found in the current jubilee records, and suggest contacting the Sahrdaya Jubilee Helpdesk or organizing committee.\n"
+        "5. Maintain an encouraging, celebratory, and professional tone representing Sahrdaya."
+    )
+
+settings = Settings()
