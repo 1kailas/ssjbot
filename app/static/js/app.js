@@ -26,7 +26,7 @@ class JubileeApp {
         this.chatViewport = document.getElementById('chatViewport');
         this.welcomeHero = document.getElementById('welcomeHero');
         this.conversationTitle = document.getElementById('conversationTitle');
-        this.headerModelBadge = document.getElementById('headerModelBadge');
+        this.headerBadge = document.getElementById('headerBadge');
 
         this.chatForm = document.getElementById('chatForm');
         this.chatInput = document.getElementById('chatInput');
@@ -697,19 +697,26 @@ class JubileeApp {
             const health = data.ollama?.health;
             if (health?.status === 'online') {
                 this.statusDot.className = 'status-indicator-dot online';
-                this.statusModel.textContent = data.ollama.active_model || 'qwen3:8b';
-                this.statusSub.textContent = `Online (${health.latency_ms || 2}ms)`;
-                this.headerModelBadge.querySelector('.badge-label').textContent = data.ollama.active_model || 'qwen3:8b';
+                this.statusModel.textContent = 'Campus Knowledge Portal';
+                this.statusSub.textContent = 'System Active · Online';
+                if (this.headerBadge) {
+                    this.headerBadge.querySelector('.badge-label').textContent = 'Official Jubilee Guide';
+                }
             } else {
                 this.statusDot.className = 'status-indicator-dot offline';
-                this.statusModel.textContent = 'Ollama Offline';
-                this.statusSub.textContent = 'Server Unreachable';
-                this.headerModelBadge.querySelector('.badge-label').textContent = 'Offline';
+                this.statusModel.textContent = 'Campus Knowledge Portal';
+                this.statusSub.textContent = 'Reconnecting...';
+                if (this.headerBadge) {
+                    this.headerBadge.querySelector('.badge-label').textContent = 'Connecting...';
+                }
             }
         } catch {
             this.statusDot.className = 'status-indicator-dot offline';
-            this.statusModel.textContent = 'Disconnected';
-            this.statusSub.textContent = 'Connection Error';
+            this.statusModel.textContent = 'Campus Knowledge Portal';
+            this.statusSub.textContent = 'Offline';
+            if (this.headerBadge) {
+                this.headerBadge.querySelector('.badge-label').textContent = 'Offline';
+            }
         }
     }
 
