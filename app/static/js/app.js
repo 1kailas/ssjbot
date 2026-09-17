@@ -126,39 +126,37 @@ class JubileeApp {
             <div class="welcome-crest">
                 <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="welcome-logo">
             </div>
-            <div class="welcome-tag">OFFICIAL KNOWLEDGE ENGINE</div>
-            <h2 class="welcome-title">Sahrdaya Silver Jubilee Assistant</h2>
+            <h2 class="welcome-title">Sahrdaya Jubilee Assistant</h2>
             <p class="welcome-desc">
-                Ask anything about the 25-year milestone celebration: 3-day event schedules, chief guests,
-                cultural concerts, tech symposium, departments, venues, and campus guidelines.
+                Ask anything about event schedules, guests, competitions, and campus history.
             </p>
             <div class="starter-cards-grid">
                 <button class="starter-card" data-prompt="What is the complete schedule of events for Day 1 of the Jubilee?">
                     <div class="starter-icon">📅</div>
                     <div class="starter-content">
                         <div class="starter-title">Day 1 Schedule</div>
-                        <div class="starter-sub">Inauguration, MedTech &amp; AI expos</div>
+                        <div class="starter-sub">Inauguration &amp; event timeline</div>
                     </div>
                 </button>
                 <button class="starter-card" data-prompt="Who is the Chief Guest for the Jubilee Inauguration Ceremony?">
                     <div class="starter-icon">🌟</div>
                     <div class="starter-content">
                         <div class="starter-title">Chief Guests</div>
-                        <div class="starter-sub">ISRO scientists &amp; keynote dignitaries</div>
+                        <div class="starter-sub">Dignitaries &amp; keynote speakers</div>
                     </div>
                 </button>
                 <button class="starter-card" data-prompt="Tell me about Sahrdaya College's history, founding year, and accreditations.">
                     <div class="starter-icon">🏛️</div>
                     <div class="starter-content">
                         <div class="starter-title">College Heritage</div>
-                        <div class="starter-sub">Founded 2002, NAAC, NBA, and milestones</div>
+                        <div class="starter-sub">25-year history &amp; milestones</div>
                     </div>
                 </button>
                 <button class="starter-card" data-prompt="What technical competitions, hackathons, and prize pools are organized?">
                     <div class="starter-icon">🏆</div>
                     <div class="starter-content">
                         <div class="starter-title">Competitions &amp; Hackathon</div>
-                        <div class="starter-sub">24h Hackathon, registration rules &amp; awards</div>
+                        <div class="starter-sub">Prizes, rules &amp; registrations</div>
                     </div>
                 </button>
             </div>
@@ -859,8 +857,12 @@ class JubileeApp {
        SIDEBAR & MOBILE HELPERS
        ========================================================================== */
     toggleSidebar() {
-        this.sidebar.classList.toggle('open');
-        this.sidebarBackdrop.classList.toggle('active', this.sidebar.classList.contains('open'));
+        if (window.innerWidth <= 768) {
+            this.sidebar.classList.toggle('open');
+            this.sidebarBackdrop.classList.toggle('active', this.sidebar.classList.contains('open'));
+        } else {
+            this.sidebar.classList.toggle('collapsed');
+        }
     }
 
     closeSidebarOnMobile() {

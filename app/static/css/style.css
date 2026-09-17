@@ -52,7 +52,7 @@
 
     /* Dimensions & Sizing */
     --sidebar-width: 270px;
-    --header-height: 60px;
+    --header-height: 52px;
     --max-chat-width: 820px;
     --radius-sm: 6px;
     --radius-md: 10px;
@@ -111,7 +111,11 @@ html, body {
     display: flex;
     flex-direction: column;
     z-index: 50;
-    transition: transform var(--transition-normal);
+    transition: margin-left var(--transition-normal), transform var(--transition-normal);
+}
+
+.sidebar.collapsed {
+    margin-left: calc(-1 * var(--sidebar-width));
 }
 
 .sidebar-header {
@@ -424,7 +428,7 @@ html, body {
     height: var(--header-height);
     min-height: var(--header-height);
     border-bottom: 1px solid var(--border-subtle);
-    padding: 0 24px;
+    padding: 0 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -435,16 +439,16 @@ html, body {
 .header-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
 }
 
 .btn-toggle-sidebar {
     background: none;
-    border: none;
+    border: 1px solid transparent;
     color: var(--text-muted);
     cursor: pointer;
-    padding: 6px;
+    padding: 7px;
     border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
@@ -453,7 +457,8 @@ html, body {
 }
 
 .btn-toggle-sidebar:hover {
-    background-color: var(--bg-hover);
+    background-color: var(--blue-light);
+    border-color: var(--border-blue);
     color: var(--blue-primary);
 }
 
@@ -1521,6 +1526,7 @@ html, body {
         left: 0;
         top: 0;
         bottom: 0;
+        margin-left: 0 !important;
         transform: translateX(-100%);
         box-shadow: var(--shadow-dialog);
     }
