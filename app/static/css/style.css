@@ -350,6 +350,8 @@ html, body {
     align-items: center;
     gap: 9px;
     overflow: hidden;
+    cursor: pointer;
+    user-select: none;
 }
 
 .status-indicator-dot {
@@ -408,6 +410,10 @@ html, body {
 .btn-settings-trigger:hover {
     background-color: var(--bg-hover);
     color: var(--blue-primary);
+}
+
+.btn-settings-trigger.hidden {
+    display: none !important;
 }
 
 /* ==========================================================================
@@ -632,6 +638,11 @@ html, body {
     justify-content: center;
 }
 
+.starter-icon svg {
+    color: var(--blue-primary);
+    display: block;
+}
+
 .starter-content {
     display: flex;
     flex-direction: column;
@@ -670,18 +681,25 @@ html, body {
 }
 
 .ai-avatar {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--blue-navy) 0%, var(--blue-primary) 100%);
-    color: #ffffff;
+    background: #ffffff;
+    border: 1.5px solid var(--border-blue);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
     flex-shrink: 0;
     margin-top: 2px;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+}
+
+.ai-avatar-logo {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    display: block;
 }
 
 .message-content-wrap {
@@ -717,6 +735,24 @@ html, body {
     border: 1px solid var(--ai-bubble-border);
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     word-break: break-word;
+}
+
+.ai-error-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #dc2626;
+    background-color: #fef2f2;
+    border: 1px solid #fee2e2;
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.ai-error-banner svg {
+    flex-shrink: 0;
+    color: #ef4444;
 }
 
 /* Markdown Typography */
@@ -1099,6 +1135,14 @@ html, body {
     font-size: 13.5px;
     font-weight: 700;
     color: var(--blue-navy);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.citation-note-title svg {
+    color: var(--blue-primary);
+    flex-shrink: 0;
 }
 
 .citation-score-badge {

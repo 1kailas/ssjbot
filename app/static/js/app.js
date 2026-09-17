@@ -56,6 +56,11 @@ class JubileeApp {
         this.btnRefreshModels = document.getElementById('btnRefreshModels');
         this.btnReindexVault = document.getElementById('btnReindexVault');
 
+        this.settingShowPortal = document.getElementById('settingShowPortal');
+        this.systemStatus = document.getElementById('systemStatus');
+        this.statusClickCount = 0;
+        this.statusClickTimer = null;
+
         this.settingOllamaUrl = document.getElementById('settingOllamaUrl');
         this.settingOllamaModel = document.getElementById('settingOllamaModel');
         this.settingThinkingMode = document.getElementById('settingThinkingMode');
@@ -72,12 +77,26 @@ class JubileeApp {
         this.bindEvents();
         this.renderHistory();
         this.fetchSystemStatus();
+        this.applySettingsPortalVisibility();
 
         // Resume last session or open clean chat
         if (this.sessions.length > 0) {
             this.switchSession(this.sessions[0].id);
         } else {
             this.startNewChat();
+        }
+    }
+
+    applySettingsPortalVisibility() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const forceAdmin = urlParams.get('admin') === '1' || urlParams.get('settings') === '1';
+        const isVisible = forceAdmin || localStorage.getItem('show_settings_portal') !== 'false';
+
+        if (this.btnOpenSettings) {
+            this.btnOpenSettings.style.display = isVisible ? 'flex' : 'none';
+        }
+        if (this.settingShowPortal) {
+            this.settingShowPortal.checked = isVisible;
         }
     }
 
@@ -126,37 +145,45 @@ class JubileeApp {
             <div class="welcome-crest">
                 <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="welcome-logo">
             </div>
-            <h2 class="welcome-title">Sahrdaya Jubilee Assistant</h2>
+            <h2 class="welcome-title">Sahrdaya Silver Jubilee Portal</h2>
             <p class="welcome-desc">
-                Ask anything about event schedules, guests, competitions, and campus history.
+                Official institutional guide for event schedules, visiting dignitaries, competitions, and campus heritage.
             </p>
             <div class="starter-cards-grid">
                 <button class="starter-card" data-prompt="What is the complete schedule of events for Day 1 of the Jubilee?">
-                    <div class="starter-icon">📅</div>
+                    <div class="starter-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
                     <div class="starter-content">
                         <div class="starter-title">Day 1 Schedule</div>
-                        <div class="starter-sub">Inauguration &amp; event timeline</div>
+                        <div class="starter-sub">Inauguration &amp; program timeline</div>
                     </div>
                 </button>
                 <button class="starter-card" data-prompt="Who is the Chief Guest for the Jubilee Inauguration Ceremony?">
-                    <div class="starter-icon">🌟</div>
+                    <div class="starter-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </div>
                     <div class="starter-content">
-                        <div class="starter-title">Chief Guests</div>
-                        <div class="starter-sub">Dignitaries &amp; keynote speakers</div>
+                        <div class="starter-title">Dignitaries &amp; Guests</div>
+                        <div class="starter-sub">Keynote speakers, visiting scientists &amp; honors</div>
                     </div>
                 </button>
                 <button class="starter-card" data-prompt="Tell me about Sahrdaya College's history, founding year, and accreditations.">
-                    <div class="starter-icon">🏛️</div>
+                    <div class="starter-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+                    </div>
                     <div class="starter-content">
-                        <div class="starter-title">College Heritage</div>
-                        <div class="starter-sub">25-year history &amp; milestones</div>
+                        <div class="starter-title">Institutional Heritage</div>
+                        <div class="starter-sub">25-year history, NAAC 'A' &amp; NBA accreditations</div>
                     </div>
                 </button>
                 <button class="starter-card" data-prompt="What technical competitions, hackathons, and prize pools are organized?">
-                    <div class="starter-icon">🏆</div>
+                    <div class="starter-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                    </div>
                     <div class="starter-content">
                         <div class="starter-title">Competitions &amp; Hackathon</div>
-                        <div class="starter-sub">Prizes, rules &amp; registrations</div>
+                        <div class="starter-sub">24-hour hackathon, robotics expo &amp; prizes</div>
                     </div>
                 </button>
             </div>
@@ -438,7 +465,9 @@ class JubileeApp {
         const parsedHTML = DOMPurify.sanitize(marked.parse(cleaned));
 
         row.innerHTML = `
-            <div class="ai-avatar">🎓</div>
+            <div class="ai-avatar">
+                <img src="/static/images/logo.png" alt="Sahrdaya" class="ai-avatar-logo">
+            </div>
             <div class="message-content-wrap">
                 <div class="ai-bubble">${parsedHTML}</div>
                 <div class="ai-meta-row"></div>
@@ -507,7 +536,9 @@ class JubileeApp {
         const row = document.createElement('div');
         row.className = 'message-row ai';
         row.innerHTML = `
-            <div class="ai-avatar">🎓</div>
+            <div class="ai-avatar">
+                <img src="/static/images/logo.png" alt="Sahrdaya" class="ai-avatar-logo">
+            </div>
             <div class="message-content-wrap">
                 <div class="ai-bubble">
                     <div class="typing-indicator">
@@ -531,7 +562,7 @@ class JubileeApp {
                 bubble.innerHTML = DOMPurify.sanitize(marked.parse(clean));
             },
             setError: (errMsg) => {
-                bubble.innerHTML = `<span style="color: #dc2626;">⚠️ ${this.escapeHTML(errMsg)}</span>`;
+                bubble.innerHTML = `<div class="ai-error-banner"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${this.escapeHTML(errMsg)}</span></div>`;
             },
             finish: (finalMarkdown, citations = [], elapsed = null) => {
                 if (!finalMarkdown) {
@@ -666,7 +697,10 @@ class JubileeApp {
                 card.className = 'citation-card';
                 card.innerHTML = `
                     <div class="citation-card-header">
-                        <span class="citation-note-title">📖 ${this.escapeHTML(c.note_title || 'College Record')}</span>
+                        <span class="citation-note-title">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                            <span>${this.escapeHTML(c.note_title || 'College Record')}</span>
+                        </span>
                         <span class="citation-score-badge">Match: ${Math.round((c.score || 0) * 100)}%</span>
                     </div>
                     <div class="citation-section-path">Section: ${this.escapeHTML(c.heading_path || c.section || 'General')}</div>
@@ -732,6 +766,10 @@ class JubileeApp {
 
     async loadSettingsForm() {
         try {
+            if (this.settingShowPortal) {
+                this.settingShowPortal.checked = localStorage.getItem('show_settings_portal') !== 'false';
+            }
+
             const resp = await fetch('/api/status');
             if (!resp.ok) return;
             const data = await resp.json();
@@ -779,7 +817,7 @@ class JubileeApp {
         const url = this.settingOllamaUrl.value.trim();
         if (!url) return;
 
-        this.connectionFeedback.textContent = 'Testing connection...';
+        this.connectionFeedback.textContent = 'Verifying connection...';
         this.connectionFeedback.className = 'connection-feedback';
 
         try {
@@ -792,21 +830,26 @@ class JubileeApp {
             const health = data.ollama?.health;
 
             if (health?.status === 'online') {
-                this.connectionFeedback.textContent = `✓ Connected! Ollama ${health.version} (${health.latency_ms}ms ping)`;
+                this.connectionFeedback.textContent = `Connected successfully (${health.latency_ms}ms latency)`;
                 this.connectionFeedback.className = 'connection-feedback success';
                 this.loadAvailableModels();
                 this.fetchSystemStatus();
             } else {
-                this.connectionFeedback.textContent = `✗ ${health?.message || 'Cannot reach host'}`;
+                this.connectionFeedback.textContent = health?.message || 'Unable to connect to service host';
                 this.connectionFeedback.className = 'connection-feedback error';
             }
         } catch (err) {
-            this.connectionFeedback.textContent = `✗ Connection error: ${err.message}`;
+            this.connectionFeedback.textContent = `Connection failure: ${err.message}`;
             this.connectionFeedback.className = 'connection-feedback error';
         }
     }
 
     async saveSettings() {
+        if (this.settingShowPortal) {
+            localStorage.setItem('show_settings_portal', this.settingShowPortal.checked ? 'true' : 'false');
+            this.applySettingsPortalVisibility();
+        }
+
         const payload = {
             ollama_base_url: this.settingOllamaUrl.value.trim(),
             ollama_model: this.settingOllamaModel.value,
@@ -834,20 +877,20 @@ class JubileeApp {
     async reindexVault() {
         this.btnReindexVault.disabled = true;
         const origContent = this.btnReindexVault.innerHTML;
-        this.btnReindexVault.innerHTML = '<span>Syncing Knowledge Graph...</span>';
+        this.btnReindexVault.innerHTML = '<span>Indexing Knowledge Graph...</span>';
         this.syncStatusMsg.textContent = '';
 
         try {
             const resp = await fetch('/api/reindex', { method: 'POST' });
             const data = await resp.json();
-            this.syncStatusMsg.textContent = `✓ Synchronized! ${data.stats.total_notes} documents, ${data.stats.total_chunks} semantic chunks, ${data.stats.total_links} graph edges.`;
-            this.btnReindexVault.innerHTML = '<span>✓ Complete</span>';
+            this.syncStatusMsg.textContent = `Knowledge Base updated: ${data.stats.total_notes} documents, ${data.stats.total_chunks} chunks, ${data.stats.total_links} graph links.`;
+            this.btnReindexVault.innerHTML = '<span>Indexed</span>';
             setTimeout(() => {
                 this.btnReindexVault.innerHTML = origContent;
                 this.btnReindexVault.disabled = false;
             }, 3000);
         } catch (e) {
-            this.syncStatusMsg.textContent = `✗ Error: ${e.message}`;
+            this.syncStatusMsg.textContent = `Error: ${e.message}`;
             this.btnReindexVault.innerHTML = origContent;
             this.btnReindexVault.disabled = false;
         }
@@ -930,9 +973,12 @@ class JubileeApp {
             this.tempValueDisplay.textContent = e.target.value;
         });
 
-        // Keyboard Shortcuts
+        // Keyboard Shortcuts (Ctrl+K for new chat, Ctrl+Shift+S for settings portal)
         document.addEventListener('keydown', (e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+            if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 's') {
+                e.preventDefault();
+                this.openSettings();
+            } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 this.startNewChat();
             } else if (e.key === 'Escape') {
@@ -941,6 +987,22 @@ class JubileeApp {
                 this.closeSidebarOnMobile();
             }
         });
+
+        // Discreet Admin Backdoor: Triple click system status to access settings if button is hidden
+        if (this.systemStatus) {
+            this.systemStatus.addEventListener('click', () => {
+                this.statusClickCount++;
+                clearTimeout(this.statusClickTimer);
+                this.statusClickTimer = setTimeout(() => {
+                    this.statusClickCount = 0;
+                }, 500);
+
+                if (this.statusClickCount >= 3) {
+                    this.statusClickCount = 0;
+                    this.openSettings();
+                }
+            });
+        }
 
         // Detect user scroll up in viewport
         this.chatViewport.addEventListener('scroll', () => {

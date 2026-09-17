@@ -257,11 +257,11 @@ async def chat_endpoint(req: ChatRequest):
             stream_error = str(e)
             yield f"data: {json.dumps({'type': 'error', 'error': f'Generation error: {stream_error}'}, ensure_ascii=False)}\n\n"
 
-        # If Ollama is offline and error occurred, provide helpful fallback response with retrieved context
+        # If LLM service is temporarily offline, provide clean institutional fallback with retrieved context
         if stream_error and not full_response:
             fallback_text = (
-                f"⚠️ *Note: The Ollama server at `{ollama_client.base_url}` is currently unreachable or starting up.*\n\n"
-                f"**Here are the verified records retrieved from our College Knowledge Base:**\n\n"
+                "*Notice: The generative service is temporarily synchronizing. "
+                "Displaying verified archival records from the Sahrdaya Knowledge Base directly:*\n\n"
                 f"{retrieval_res.context_str}"
             )
             yield f"data: {json.dumps({'type': 'chunk', 'content': fallback_text}, ensure_ascii=False)}\n\n"

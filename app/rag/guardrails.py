@@ -49,28 +49,20 @@ COLLEGE_KEYWORDS = {
 }
 
 OUT_OF_SCOPE_RESPONSE = (
-    "🎓 **Sahrdaya Jubilee Assistant Notice**\n\n"
-    "I am dedicated exclusively to answering questions about **Sahrdaya College of Engineering & Technology (SCET)** and our **Silver Jubilee Celebrations** "
-    "(such as event schedules, history, Biomedical & Biotech innovations, CSE/ECE departments, dignitaries, venues, cultural programs, competitions, and campus guidelines).\n\n"
-    "I cannot assist with general programming assignments, recipes, foreign politics, or unrelated external topics.\n\n"
-    "💡 **Here are some questions you can ask me:**\n"
-    "- *\"What is the schedule for Day 1 and Day 2 of the Sahrdaya Silver Jubilee?\"*\n"
-    "- *\"Who is the Chief Guest for the Inauguration ceremony?\"*\n"
-    "- *\"Tell me about the history, founding year, and NAAC accreditation of Sahrdaya.\"*\n"
-    "- *\"Where is the Grand Cultural Night being hosted and what are the timings?\"*\n"
-    "- *\"What are the technical competitions, Hackathon, and prize pool?\"*"
+    "I am the official information assistant for Sahrdaya College of Engineering & Technology, dedicated to inquiries regarding our Silver Jubilee celebrations.\n\n"
+    "I can provide details on event schedules, guest dignitaries, academic programs, campus venues, competitions, and institutional history.\n\n"
+    "Please let me know how I can assist you with the Jubilee celebrations."
 )
 
 GREETING_RESPONSE = (
-    "🎉 **Welcome to the Sahrdaya Silver Jubilee Information Portal!** 🎓\n\n"
-    "I am your official AI guide for all celebrations, events, history, and schedules for the **Sahrdaya Silver Jubilee (SSJ-V3)**.\n\n"
-    "How can I assist you today? You can ask about:\n"
-    "• 📅 **Event Schedules** (Inauguration, Tech Symposium, Cultural Concert, Alumni Meet)\n"
-    "• 🏛️ **Sahrdaya Heritage & History** (Founding year 2002, IDET trust, NBA/NAAC accreditations)\n"
-    "• 🔬 **Premier Departments** (Biomedical Engg, Biotechnology, CSE, ECE, AI/DS, Civil)\n"
-    "• 🌟 **Dignitaries & Chief Guests** (ISRO Visionaries, Keynote speakers)\n"
-    "• 📍 **Venues & Campus Navigation** (Decennial Hall, Open Air Theatre, Sports Complex)\n"
-    "• 🏆 **Competitions, Hackathons & Registration**"
+    "Welcome to the Sahrdaya College of Engineering & Technology Silver Jubilee Information Portal.\n\n"
+    "I can assist you with details regarding our 25th anniversary celebrations, including:\n\n"
+    "- **Event Schedules**: Inauguration timings, symposium sessions, and cultural evening programs\n"
+    "- **Dignitaries & Keynotes**: Chief guests, invited speakers, and honor ceremonies\n"
+    "- **College Milestones**: Founding history, achievements, and accreditations (NAAC, NBA)\n"
+    "- **Academic Showcases**: Biomedical, Biotechnology, Computer Science, and Engineering departments\n"
+    "- **Campus Facilities**: Venue locations, auditoriums, dining, and registration desks\n"
+    "- **Competitions**: 24-hour hackathon, technical symposiums, and registration guidelines"
 )
 
 class GuardrailsManager:
