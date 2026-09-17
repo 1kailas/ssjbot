@@ -1,18 +1,37 @@
 import os
 from pathlib import Path
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 
 from ..config import settings
 from .api import router as api_router
+from .api import router as api_router, ollama_client
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Initialize shared pooled client
+    try:
+        await ollama_client.get_client()
+    except Exception as e:
+        print(f"Warning: Connection pool init: {e}")
+    yield
+    # Cleanly close pooled connections on shutdown
+    await ollama_client.close()
 
 app = FastAPI(
     title=settings.APP_TITLE,
     description="College Jubilee RAG Knowledge Engine and AI Assistant",
-    version="3.0.0"
+    version="3.0.0",
+    lifespan=lifespan
 )
+
+# Enable GZip Compression for all responses > 1KB (saves 70-80% bandwidth for crowds)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Enable CORS for LAN access
 app.add_middleware(
@@ -30,6 +49,17 @@ app.include_router(api_router, prefix="/api")
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
+# Add Cache-Control headers for static assets
+@app.middleware("http")
+async def add_cache_headers_for_static(request: Request, call_next):
+    response = await call_next(request)
+    if request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
+
+# Include API Router
+app.include_router(api_router, prefix="/api")
+
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/")
@@ -39,3 +69,4 @@ async def serve_spa():
     if index_file.exists():
         return FileResponse(index_file)
     return {"message": f"Welcome to {settings.APP_TITLE}. Static frontend not yet compiled."}
+

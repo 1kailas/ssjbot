@@ -47,6 +47,7 @@ def main():
     parser.add_argument("--thinking", dest="thinking", action="store_true", help="Enable model thinking mode")
     parser.add_argument("--no-thinking", dest="thinking", action="store_false", help="Disable model thinking mode")
     parser.set_defaults(thinking=default_thinking)
+    parser.add_argument("--workers", type=int, default=int(os.getenv("WORKERS", 1)), help="Number of worker processes for crowd concurrency")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload on code change")
 
     args = parser.parse_args()
@@ -67,6 +68,20 @@ def main():
         reload=args.reload,
         log_level="info"
     )
+    uv_kwargs = {
+        "app": "app.server.main:app",
+        "host": args.host,
+        "port": args.port,
+        "reload": args.reload,
+        "log_level": "info",
+        "limit_concurrency": 500,
+        "backlog": 2048,
+        "timeout_keep_alive": 30,
+    }
+    if not args.reload and args.workers > 1:
+        uv_kwargs["workers"] = args.workers
+
+    uvicorn.run(**uv_kwargs)
 
 if __name__ == "__main__":
     main()

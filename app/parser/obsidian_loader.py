@@ -11,6 +11,19 @@ FRONTMATTER_PATTERN = re.compile(r'^---\s*\n(.*?)\n---\s*\n', re.DOTALL)
 HEADING_PATTERN = re.compile(r'^(#{1,6})\s+(.+)$', re.MULTILINE)
 
 class ObsidianNote:
+    __slots__ = (
+        "rel_path",
+        "abs_path",
+        "title",
+        "content",
+        "raw_content",
+        "frontmatter",
+        "outgoing_links",
+        "tags",
+        "headings",
+        "backlinks",
+    )
+
     def __init__(
         self,
         rel_path: str,

@@ -444,8 +444,11 @@ python3 run.py
 
 Optional CLI overrides:
 ```bash
+# High-concurrency crowd deployment (multi-worker for festivals & kiosks)
+python3 run.py --workers 4 --port 8000
+
 # Run on a custom port with a different Ollama host
-python3 run.py --port 8080 --ollama-url http://192.168.1.100:11434 --model qwen3:8b --no-thinking
+python3 run.py --port 8080 --ollama-url http://100.117.204.55:11434 --model qwen3:8b --no-thinking
 ```
 
 When started, access the application in your browser:

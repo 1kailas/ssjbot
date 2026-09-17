@@ -1,4 +1,6 @@
 import os
+import re
+import gc
 import json
 import numpy as np
 from typing import List, Dict, Any, Optional, Tuple
@@ -9,6 +11,8 @@ from rank_bm25 import BM25Okapi
 
 from ..parser.chunker import DocumentChunk
 from ..ollama.client import OllamaClient
+
+TOKEN_PATTERN = re.compile(r'\w+')
 
 class HybridVectorStore:
     def __init__(self, cache_dir: Path):
@@ -38,25 +42,30 @@ class HybridVectorStore:
             self.tfidf_matrix = None
             self.bm25 = None
             self.tokenized_corpus = []
+            gc.collect()
             return
 
-        # 1. Build TF-IDF
+        # 1. Build TF-IDF (32-bit float matrix)
         self.tfidf_vectorizer = TfidfVectorizer(
             ngram_range=(1, 2),
             sublinear_tf=True,
             max_df=0.95,
-            min_df=1
+            min_df=1,
+            dtype=np.float32
         )
         self.tfidf_matrix = self.tfidf_vectorizer.fit_transform(self.chunk_texts)
 
         # 2. Build BM25
         self.tokenized_corpus = [self._tokenize(text) for text in self.chunk_texts]
         self.bm25 = BM25Okapi(self.tokenized_corpus)
+        gc.collect()
 
     def _tokenize(self, text: str) -> List[str]:
         # Simple fast lowercase alphanumeric tokenizer
         import re
         return re.findall(r'\w+', text.lower())
+        # Fast pre-compiled lowercase alphanumeric tokenizer
+        return TOKEN_PATTERN.findall(text.lower())
 
     async def compute_ollama_embeddings(self, ollama_client: OllamaClient, model: str = "nomic-embed-text") -> bool:
         """Attempts to compute dense vector embeddings via remote/local Ollama."""
@@ -91,12 +100,15 @@ class HybridVectorStore:
         n = len(self.chunks)
         vector_scores = np.zeros(n)
         bm25_scores = np.zeros(n)
+        vector_scores = np.zeros(n, dtype=np.float32)
+        bm25_scores = np.zeros(n, dtype=np.float32)
 
         # 1. Compute BM25 scores
         if self.bm25:
             tokens = self._tokenize(query_text)
             if tokens:
                 raw_bm25 = np.array(self.bm25.get_scores(tokens))
+                raw_bm25 = np.array(self.bm25.get_scores(tokens), dtype=np.float32)
                 # Normalize BM25 scores to [0, 1]
                 max_bm = np.max(raw_bm25) if len(raw_bm25) > 0 else 0
                 if max_bm > 0:

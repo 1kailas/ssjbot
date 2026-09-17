@@ -9,13 +9,16 @@ from pydantic import BaseModel, Field
 
 from ..config import settings
 from ..rag.hybrid_retriever import HybridRetrieverEngine
+from ..rag.response_cache import ResponseCache
 from ..ollama.client import OllamaClient
 
 router = APIRouter()
 
 # Global engine and client instances
+# Global engine, client, and response cache instances
 retriever_engine = HybridRetrieverEngine(settings.VAULT_PATH, settings.CACHE_PATH)
 ollama_client = OllamaClient(base_url=settings.OLLAMA_BASE_URL, timeout=settings.OLLAMA_TIMEOUT)
+response_cache = ResponseCache(max_size=500, ttl_seconds=7200.0)
 
 # Initial indexing
 retriever_engine.reindex()
@@ -44,8 +47,10 @@ class NoteSaveRequest(BaseModel):
 @router.get("/status")
 async def get_status():
     """Returns system status, Ollama connectivity, and knowledge base stats."""
+    """Returns system status, Ollama connectivity, knowledge base stats, and cache telemetry."""
     ollama_status = await ollama_client.health_check()
     vault_stats = retriever_engine.get_stats()
+    cache_stats = response_cache.get_stats()
     
     return {
         "app_title": settings.APP_TITLE,
@@ -57,6 +62,7 @@ async def get_status():
             "health": ollama_status
         },
         "vault": vault_stats,
+        "cache": cache_stats,
         "config": {
             "temperature": settings.TEMPERATURE,
             "strict_mode": settings.STRICT_COLLEGE_GUARDRAIL,
@@ -98,6 +104,7 @@ async def get_models():
 async def reindex_vault():
     """Reindexes the Obsidian vault files and rebuilds the knowledge graph."""
     stats = retriever_engine.reindex()
+    response_cache.clear()
     return {"message": "Vault successfully re-indexed!", "stats": stats}
 
 @router.get("/graph")
@@ -165,7 +172,9 @@ async def save_note(req: NoteSaveRequest):
     file_path.write_text(req.content, encoding="utf-8")
 
     # Fast reindex
+    # Fast reindex & clear cache
     stats = retriever_engine.reindex()
+    response_cache.clear()
     return {"message": f"Note '{clean_path}' saved successfully!", "stats": stats}
 
 @router.delete("/notes/{rel_path:path}")
@@ -177,6 +186,7 @@ async def delete_note(rel_path: str):
     if file_path.exists() and file_path.is_file():
         file_path.unlink()
         stats = retriever_engine.reindex()
+        response_cache.clear()
         return {"message": f"Note '{clean_path}' deleted.", "stats": stats}
     raise HTTPException(status_code=404, detail="Note not found")
 
@@ -208,6 +218,20 @@ async def chat_endpoint(req: ChatRequest):
             
             elapsed = round(time.time() - start_time, 2)
             yield f"data: {json.dumps({'type': 'end', 'citations': [], 'graph_notes': [], 'elapsed_s': elapsed}, ensure_ascii=False)}\n\n"
+            return
+
+        # 1.5 Check Response Cache for instant answer (<10ms)
+        cached = response_cache.get(query, req.history)
+        if cached:
+            yield f"data: {json.dumps({'type': 'start', 'citations': cached.citations, 'graph_notes': cached.graph_notes, 'cached': True}, ensure_ascii=False)}\n\n"
+            words = cached.response_text.split(" ")
+            for i in range(0, len(words), 8):
+                chunk_txt = " ".join(words[i:i+8]) + (" " if i+8 < len(words) else "")
+                yield f"data: {json.dumps({'type': 'chunk', 'content': chunk_txt}, ensure_ascii=False)}\n\n"
+                await asyncio.sleep(0.005)
+
+            elapsed = round(time.time() - start_time, 2)
+            yield f"data: {json.dumps({'type': 'end', 'citations': cached.citations, 'graph_notes': cached.graph_notes, 'elapsed_s': elapsed, 'cached': True}, ensure_ascii=False)}\n\n"
             return
 
         # 2. RAG Hybrid Retrieval + Graph Link Expansion
@@ -265,6 +289,17 @@ async def chat_endpoint(req: ChatRequest):
                 f"{retrieval_res.context_str}"
             )
             yield f"data: {json.dumps({'type': 'chunk', 'content': fallback_text}, ensure_ascii=False)}\n\n"
+            full_response = fallback_text
+
+        # Cache response for subsequent crowd queries
+        if full_response:
+            response_cache.set(
+                query=query,
+                response_text=full_response,
+                citations=retrieval_res.citations,
+                graph_notes=retrieval_res.connected_notes,
+                history=req.history
+            )
 
         elapsed = round(time.time() - start_time, 2)
         yield f"data: {json.dumps({'type': 'end', 'citations': retrieval_res.citations, 'graph_notes': retrieval_res.connected_notes, 'elapsed_s': elapsed}, ensure_ascii=False)}\n\n"

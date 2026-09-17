@@ -1,3 +1,4 @@
+import asyncio
 import httpx
 import json
 import time
@@ -63,35 +64,58 @@ class StreamingThinkFilter:
 
 
 class OllamaClient:
-    def __init__(self, base_url: str = "http://100.117.204.55:11434", timeout: float = 60.0):
+    def __init__(self, base_url: str = "http://100.117.204.55:11434", timeout: float = 60.0, max_concurrency: int = 8):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
+        self.max_concurrency = max_concurrency
+        self._limits = httpx.Limits(
+            max_keepalive_connections=50,
+            max_connections=200,
+            keepalive_expiry=30.0
+        )
+        self._client: Optional[httpx.AsyncClient] = None
+        self._semaphore = asyncio.Semaphore(max_concurrency)
+
+    async def get_client(self) -> httpx.AsyncClient:
+        """Returns or initializes the shared, connection-pooled AsyncClient."""
+        if self._client is None or self._client.is_closed:
+            self._client = httpx.AsyncClient(
+                limits=self._limits,
+                timeout=httpx.Timeout(connect=10.0, read=self.timeout, write=30.0, pool=10.0)
+            )
+        return self._client
+
+    async def close(self):
+        """Closes the pooled client on application shutdown."""
+        if self._client and not self._client.is_closed:
+            await self._client.aclose()
+            self._client = None
 
     def update_base_url(self, new_url: str):
         self.base_url = new_url.rstrip("/")
 
     async def health_check(self) -> Dict[str, Any]:
-        """Checks if the remote/local Ollama server is reachable."""
+        """Checks if the remote/local Ollama server is reachable using connection pool."""
         start_time = time.time()
         try:
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                resp = await client.get(f"{self.base_url}/api/version")
-                latency_ms = round((time.time() - start_time) * 1000, 1)
-                if resp.status_code == 200:
-                    data = resp.json()
-                    return {
-                        "status": "online",
-                        "version": data.get("version", "unknown"),
-                        "latency_ms": latency_ms,
-                        "base_url": self.base_url
-                    }
-                else:
-                    return {
-                        "status": "warning",
-                        "message": f"Server responded with HTTP {resp.status_code}",
-                        "latency_ms": latency_ms,
-                        "base_url": self.base_url
-                    }
+            client = await self.get_client()
+            resp = await client.get(f"{self.base_url}/api/version", timeout=5.0)
+            latency_ms = round((time.time() - start_time) * 1000, 1)
+            if resp.status_code == 200:
+                data = resp.json()
+                return {
+                    "status": "online",
+                    "version": data.get("version", "unknown"),
+                    "latency_ms": latency_ms,
+                    "base_url": self.base_url
+                }
+            else:
+                return {
+                    "status": "warning",
+                    "message": f"Server responded with HTTP {resp.status_code}",
+                    "latency_ms": latency_ms,
+                    "base_url": self.base_url
+                }
         except httpx.ConnectError:
             return {
                 "status": "offline",
@@ -112,23 +136,23 @@ class OllamaClient:
             }
 
     async def list_models(self) -> List[Dict[str, Any]]:
-        """Fetches list of available models from Ollama."""
+        """Fetches list of available models from Ollama using pooled connection."""
         try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                resp = await client.get(f"{self.base_url}/api/tags")
-                if resp.status_code == 200:
-                    data = resp.json()
-                    models = data.get("models", [])
-                    return [
-                        {
-                            "name": m.get("name"),
-                            "size": m.get("size", 0),
-                            "modified_at": m.get("modified_at", ""),
-                            "details": m.get("details", {})
-                        }
-                        for m in models
-                    ]
-                return []
+            client = await self.get_client()
+            resp = await client.get(f"{self.base_url}/api/tags", timeout=10.0)
+            if resp.status_code == 200:
+                data = resp.json()
+                models = data.get("models", [])
+                return [
+                    {
+                        "name": m.get("name"),
+                        "size": m.get("size", 0),
+                        "modified_at": m.get("modified_at", ""),
+                        "details": m.get("details", {})
+                    }
+                    for m in models
+                ]
+            return []
         except Exception as e:
             print(f"Failed to list Ollama models: {e}")
             return []
@@ -140,7 +164,7 @@ class OllamaClient:
         temperature: float = 0.2,
         think: bool = False
     ) -> AsyncGenerator[Dict[str, Any], None]:
-        """Streams chat response chunks from Ollama /api/chat with thinking control."""
+        """Streams chat response chunks from Ollama /api/chat with thinking control and concurrency guard."""
         payload = {
             "model": model,
             "messages": messages,
@@ -155,10 +179,12 @@ class OllamaClient:
         }
         
         think_filter = StreamingThinkFilter(enabled=(not think))
-        client_timeout = httpx.Timeout(connect=15.0, read=self.timeout, write=30.0, pool=self.timeout)
-        async with httpx.AsyncClient(timeout=client_timeout) as client:
+        
+        # Concurrency control: limit simultaneous inference tasks to prevent remote GPU thrashing
+        async with self._semaphore:
             try:
-                async with client.stream("POST", f"{self.base_url}/api/chat", json=payload) as response:
+                client = await self.get_client()
+                async with client.stream("POST", f"{self.base_url}/api/chat", json=payload, timeout=self.timeout) as response:
                     if response.status_code != 200:
                         err_body = await response.aread()
                         yield {
@@ -226,30 +252,32 @@ class OllamaClient:
                 }
 
     async def get_embeddings(self, texts: List[str], model: str = "nomic-embed-text") -> Optional[List[List[float]]]:
-        """Fetches vector embeddings for texts using Ollama."""
+        """Fetches vector embeddings for texts using pooled Ollama connection."""
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                # Try new Ollama /api/embed batch endpoint first
-                resp = await client.post(
-                    f"{self.base_url}/api/embed",
-                    json={"model": model, "input": texts}
+            client = await self.get_client()
+            # Try new Ollama /api/embed batch endpoint first
+            resp = await client.post(
+                f"{self.base_url}/api/embed",
+                json={"model": model, "input": texts},
+                timeout=30.0
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                return data.get("embeddings", [])
+            
+            # Fallback to single /api/embeddings endpoint
+            embeddings = []
+            for t in texts:
+                r = await client.post(
+                    f"{self.base_url}/api/embeddings",
+                    json={"model": model, "prompt": t},
+                    timeout=15.0
                 )
-                if resp.status_code == 200:
-                    data = resp.json()
-                    return data.get("embeddings", [])
-                
-                # Fallback to single /api/embeddings endpoint
-                embeddings = []
-                for t in texts:
-                    r = await client.post(
-                        f"{self.base_url}/api/embeddings",
-                        json={"model": model, "prompt": t}
-                    )
-                    if r.status_code == 200:
-                        embeddings.append(r.json().get("embedding", []))
-                    else:
-                        return None
-                return embeddings
+                if r.status_code == 200:
+                    embeddings.append(r.json().get("embedding", []))
+                else:
+                    return None
+            return embeddings
         except Exception as e:
             print(f"Ollama embedding error: {e}")
             return None

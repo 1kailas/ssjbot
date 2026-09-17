@@ -4,6 +4,19 @@ from pathlib import Path
 from .obsidian_loader import ObsidianNote
 
 class DocumentChunk:
+    __slots__ = (
+        "chunk_id",
+        "note_rel_path",
+        "note_title",
+        "section_title",
+        "heading_path",
+        "content",
+        "full_context_text",
+        "tags",
+        "outgoing_links",
+        "metadata",
+    )
+
     def __init__(
         self,
         chunk_id: str,
