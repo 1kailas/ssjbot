@@ -72,11 +72,13 @@ class KnowledgeGraphBuilder:
         categories = sorted(list(set(d.get("category", "General") for _, d in self.graph.nodes(data=True))))
         category_colors = {
             "Jubilee": "#F59E0B",               # Amber / Gold
-            "History": "#3B82F6",               # Blue
+            "Dignitaries": "#EC4899",           # Pink / Rose
+            "Flagship_Projects": "#10B981",     # Emerald Green
+            "Institution": "#06B6D4",           # Cyan
             "Administration": "#8B5CF6",        # Purple
-            "Dignitaries": "#EC4899",          # Pink / Rose
-            "Departments": "#10B981",           # Emerald Green
-            "Campus_and_Venues": "#06B6D4",     # Cyan
+            "History": "#3B82F6",               # Blue
+            "Departments": "#14B8A6",           # Teal
+            "Campus_and_Venues": "#6366F1",     # Indigo
             "Competitions_and_Registration": "#F97316", # Orange
             "FAQs_and_Rules": "#64748B",        # Slate
             "General": "#6B7280"                # Gray

@@ -1,6 +1,5 @@
 import os
 from pathlib import Path
-from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
@@ -9,7 +8,6 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 from ..config import settings
-from .api import router as api_router
 from .api import router as api_router, ollama_client
 
 @asynccontextmanager
@@ -54,11 +52,8 @@ STATIC_DIR.mkdir(parents=True, exist_ok=True)
 async def add_cache_headers_for_static(request: Request, call_next):
     response = await call_next(request)
     if request.url.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "public, max-age=86400"
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
     return response
-
-# Include API Router
-app.include_router(api_router, prefix="/api")
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

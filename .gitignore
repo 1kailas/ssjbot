@@ -32,3 +32,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Obsidian Vault (keep only clean Markdown notes)
+obsidian_vault/assets/
+obsidian_vault/.obsidian/
+

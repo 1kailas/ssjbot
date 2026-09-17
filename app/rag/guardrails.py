@@ -37,32 +37,34 @@ GREETING_PATTERNS = [
 COLLEGE_KEYWORDS = {
     "college", "jubilee", "campus", "event", "events", "schedule", "chief", "guest", "guests",
     "inauguration", "valedictory", "cultural", "night", "concert", "hackathon", "symposium",
-    "department", "departments", "cse", "ece", "mech", "civil", "eee", "faculty", "principal",
-    "dean", "deans", "trustee", "management", "chairman", "history", "milestones", "naac",
-    "ranking", "rankings", "nirf", "accreditation", "registration", "pass", "passes", "ticket",
-    "tickets", "food", "dining", "canteen", "cafeteria", "lunch", "dinner", "breakfast",
-    "auditorium", "oat", "open air", "hall", "sports", "cricket", "football", "ground",
-    "hostel", "accommodation", "transport", "bus", "parking", "gate", "alumni", "reunion",
-    "dignitary", "dignitaries", "prize", "prizes", "awards", "helpdesk", "contact", "emergency",
-    "doctor", "medical", "rules", "dress", "code", "guidelines", "kiran", "narayanan", "ssj",
-    "when", "where", "time", "timing", "timings", "date", "dates", "venue", "venues"
+    "department", "departments", "faculty", "principal", "director", "dean", "deans", "manager",
+    "trustee", "management", "chairman", "history", "milestones", "naac", "ranking", "accreditation",
+    "registration", "pass", "passes", "ticket", "tickets", "food", "dining", "sports", "complex",
+    "marathon", "housing", "school", "adoption", "erp", "celerscet", "gramvista", "sahrdayam",
+    "hostel", "accommodation", "transport", "bus", "parking", "alumni", "reunion", "dignitary",
+    "dignitaries", "prize", "prizes", "awards", "honours", "helpdesk", "contact", "emergency",
+    "rules", "guidelines", "satheesan", "kannookadan", "suresh", "gopi", "roji", "john",
+    "janeesh", "behanan", "ciza", "thomas", "rajan", "unniyadan", "nellissery", "chungath",
+    "erathara", "ramkumar", "anjana", "rajendran", "varghese", "kodakara", "irinjalakuda",
+    "chalakudy", "ollur", "idet", "scet", "when", "where", "time", "timing", "timings", "date",
+    "dates", "venue", "venues"
 }
 
 OUT_OF_SCOPE_RESPONSE = (
-    "I am the official information assistant for Sahrdaya College of Engineering & Technology, dedicated to inquiries regarding our Silver Jubilee celebrations.\n\n"
-    "I can provide details on event schedules, guest dignitaries, academic programs, campus venues, competitions, and institutional history.\n\n"
-    "Please let me know how I can assist you with the Jubilee celebrations."
+    "I am the official AI assistant for Sahrdaya College of Engineering & Technology, dedicated to inquiries regarding our Silver Jubilee Celebrations (2002–2026).\n\n"
+    "I can provide verified information on our upcoming Inaugural Ceremony (26th September 2026), program schedule, chief guests and dignitaries, and the 10 milestone flagship projects being unveiled.\n\n"
+    "Please let me know how I can assist you with our Jubilee celebrations."
 )
 
 GREETING_RESPONSE = (
     "Welcome to the Sahrdaya College of Engineering & Technology Silver Jubilee Information Portal.\n\n"
-    "I can assist you with details regarding our 25th anniversary celebrations, including:\n\n"
-    "- **Event Schedules**: Inauguration timings, symposium sessions, and cultural evening programs\n"
-    "- **Dignitaries & Keynotes**: Chief guests, invited speakers, and honor ceremonies\n"
-    "- **College Milestones**: Founding history, achievements, and accreditations (NAAC, NBA)\n"
-    "- **Academic Showcases**: Biomedical, Biotechnology, Computer Science, and Engineering departments\n"
-    "- **Campus Facilities**: Venue locations, auditoriums, dining, and registration desks\n"
-    "- **Competitions**: 24-hour hackathon, technical symposiums, and registration guidelines"
+    "I am here to assist you with verified information from our official Silver Jubilee Inauguration Invitation (2002–2026):\n\n"
+    "- **Inaugural Ceremony**: Saturday, 26th September 2026 at 2:30 PM\n"
+    "- **Dignitaries & Chief Guests**: Hon'ble Chief Minister Shri V. D. Satheesan, HE Mar Pauly Kannookadan (Bishop & IDET Chairman), Union & State Ministers, and MLAs\n"
+    "- **Program Schedule**: Complete 15-point ceremonial agenda and addresses\n"
+    "- **10 Milestone Flagship Projects**: CelerSCET ERP, Smart Kerala Hackathon, Sahrdayam Housing, Gramvista, School Adoption, New Sports Complex, Marathon flag release, and more\n"
+    "- **Institution & Contacts**: Autonomous college details, leadership directory, and official contact (+91 94467 24698)\n\n"
+    "How can I assist you with the Jubilee celebrations today?"
 )
 
 class GuardrailsManager:

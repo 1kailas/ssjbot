@@ -143,7 +143,7 @@ class JubileeApp {
         wrap.id = 'welcomeHero';
         wrap.innerHTML = `
             <div class="welcome-crest">
-                <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="welcome-logo">
+                <img src="/static/images/logo-emblem.png" alt="Sahrdaya Silver Jubilee 25 Years" class="welcome-logo" width="84" height="84" style="width: 84px; height: 84px; max-width: 84px; max-height: 84px; object-fit: contain;">
             </div>
             <div class="welcome-tag">
                 <span class="welcome-tag-pulse"></span>
@@ -151,43 +151,43 @@ class JubileeApp {
             </div>
             <h2 class="welcome-title">Sahrdaya Silver Jubilee Portal</h2>
             <p class="welcome-desc">
-                Official institutional guide for event schedules, visiting dignitaries, competitions, and campus heritage.
+                Official Institutional Information Portal for the 25th Anniversary Celebrations. Inquire about schedules, guest dignitaries, campus facilities, and academic departments.
             </p>
             <div class="starter-cards-grid">
-                <button class="starter-card" data-prompt="What is the complete schedule of events for Day 1 of the Jubilee?">
+                <button class="starter-card" data-prompt="When and where is the Silver Jubilee Inauguration taking place?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Day 1 Schedule</div>
-                        <div class="starter-sub">Inauguration &amp; program timeline</div>
+                        <div class="starter-title">Inauguration Event</div>
+                        <div class="starter-sub">Date, timing, venue &amp; celebration theme</div>
                     </div>
                 </button>
-                <button class="starter-card" data-prompt="Who is the Chief Guest for the Jubilee Inauguration Ceremony?">
+                <button class="starter-card" data-prompt="Who is the Chief Guest and which dignitaries are attending the Inauguration?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Dignitaries &amp; Guests</div>
-                        <div class="starter-sub">Keynote speakers, visiting scientists &amp; honors</div>
+                        <div class="starter-title">Chief Guest &amp; Dignitaries</div>
+                        <div class="starter-sub">Hon'ble CM Shri V. D. Satheesan, Bishop &amp; Ministers</div>
                     </div>
                 </button>
-                <button class="starter-card" data-prompt="Tell me about Sahrdaya College's history, founding year, and accreditations.">
+                <button class="starter-card" data-prompt="What are the 10 milestone flagship projects being launched at the Jubilee?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Institutional Heritage</div>
-                        <div class="starter-sub">25-year history, NAAC 'A' &amp; NBA accreditations</div>
+                        <div class="starter-title">Flagship Launches</div>
+                        <div class="starter-sub">CelerSCET ERP, Hackathon, Housing &amp; Sports Complex</div>
                     </div>
                 </button>
-                <button class="starter-card" data-prompt="What technical competitions, hackathons, and prize pools are organized?">
+                <button class="starter-card" data-prompt="What is the complete 15-point program schedule for the ceremony?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Competitions &amp; Hackathon</div>
-                        <div class="starter-sub">24-hour hackathon, robotics expo &amp; prizes</div>
+                        <div class="starter-title">Program Schedule</div>
+                        <div class="starter-sub">Chronological order of addresses &amp; ceremonies</div>
                     </div>
                 </button>
             </div>
@@ -473,7 +473,7 @@ class JubileeApp {
 
         row.innerHTML = `
             <div class="ai-avatar">
-                <img src="/static/images/logo.png" alt="Sahrdaya" class="ai-avatar-logo">
+                <img src="/static/images/logo-emblem.png" alt="Sahrdaya Silver Jubilee" class="ai-avatar-logo" width="28" height="28" style="width: 28px; height: 28px; max-width: 28px; max-height: 28px; object-fit: contain;">
             </div>
             <div class="message-content-wrap">
                 <div class="ai-bubble">${parsedHTML}</div>
@@ -544,7 +544,7 @@ class JubileeApp {
         row.className = 'message-row ai';
         row.innerHTML = `
             <div class="ai-avatar">
-                <img src="/static/images/logo.png" alt="Sahrdaya" class="ai-avatar-logo">
+                <img src="/static/images/logo-emblem.png" alt="Sahrdaya Silver Jubilee" class="ai-avatar-logo" width="28" height="28" style="width: 28px; height: 28px; max-width: 28px; max-height: 28px; object-fit: contain;">
             </div>
             <div class="message-content-wrap">
                 <div class="ai-bubble">

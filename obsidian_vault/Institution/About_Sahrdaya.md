@@ -1,0 +1,45 @@
+---
+title: About Sahrdaya College of Engineering & Technology
+tags: [institution, about, history, heritage, autonomous, idet, scet]
+category: Institution
+aliases: [About Sahrdaya, SCET, Sahrdaya, College Overview, Autonomous Status]
+---
+
+# 🏛️ About Sahrdaya College of Engineering & Technology (Autonomous)
+
+**Sahrdaya College of Engineering & Technology (SCET)** is an Autonomous premier technical institution established in **2002** under the aegis of the **Irinjalakuda Diocesan Educational Trust (IDET)**.
+
+---
+
+## 📌 Institutional Summary
+
+| Attribute | Details |
+| :--- | :--- |
+| **Official Name** | **Sahrdaya College of Engineering and Technology (Autonomous)** |
+| **Established** | **2002** |
+| **Silver Jubilee Milestone** | **2002 to 2026 (25 Years of Excellence)** |
+| **Motto & Tagline** | *"25 Years of Excellence \| One Legacy \| One Future"* |
+| **Governance Trust** | **Irinjalakuda Diocesan Educational Trust (IDET)** |
+| **Chairman, IDET** | **[[Dignitaries/Patron_Mar_Pauly_Kannookadan\|His Excellency Mar Pauly Kannookadan]]** (Bishop of Irinjalakuda) |
+| **Executive Director** | **[[Dignitaries/Institutional_Leaders\|Rev. Fr. Dr. Anto Chungath]]** |
+| **Principal** | **[[Dignitaries/Institutional_Leaders\|Dr. Ramkumar S.]]** |
+| **Manager** | **[[Dignitaries/Institutional_Leaders\|Msgr. Wilson Erathara]]** |
+| **Campus Location** | **Irinjalakuda \| Kodakara P.O. \| PIN: 680684 \| Keralam** |
+| **Helpline / Phone** | **+91 94467 24698** |
+
+---
+
+## 🌟 Vision, Legacy & 25-Year Journey
+
+- **Journey from 2002 to 2026**: Founded with the noble mission to provide value-grounded, high-caliber engineering education in Central Kerala, Sahrdaya has grown across a quarter-century into an autonomous powerhouse celebrated for academic brilliance, visionary leadership, and transformative community initiatives.
+- **Autonomous Status**: SCET enjoys academic autonomy, allowing it to design forward-looking curricula, foster multidisciplinary research, and launch industry-aligned academic programs.
+- **Community Transformation**: Through projects like [[Flagship_Projects/Sahrdayam_Housing_Project|Sahrdayam Housing Project]], [[Flagship_Projects/Gramvista_Project|Gramvista Project]], and the [[Flagship_Projects/School_Adoption_Program|School Adoption Program]], Sahrdaya actively serves the surrounding society.
+
+---
+
+## 🔗 Related Knowledge Links
+- [[Jubilee/Inauguration_Ceremony]] — Silver Jubilee Inaugural Ceremony (26 Sept 2026)
+- [[Jubilee/Program_Schedule]] — Official 15-item program schedule
+- [[Institution/Administration_and_Contacts]] — Administrative directory and phone numbers
+- [[Dignitaries/Patron_Mar_Pauly_Kannookadan]] — Bishop of Irinjalakuda & IDET Chairman
+- [[Flagship_Projects/Overview]] — Summary of all 10 milestone launches

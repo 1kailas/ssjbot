@@ -1,84 +1,91 @@
 ---
-title: College Jubilee Master Hub
-tags: [jubilee, overview, hub, navigation]
+title: Sahrdaya Silver Jubilee Knowledge Hub
+tags: [jubilee, overview, navigation, hub, tree]
 category: General
-aliases: [Home, Master Index, Jubilee Portal]
+aliases: [Home, Master Index, Jubilee Portal, Knowledge Tree]
 ---
 
-# 🎓 Welcome to the Grand College Jubilee Knowledge Hub
+# 🎓 Sahrdaya College of Engineering & Technology — Silver Jubilee Knowledge Hub
 
-Welcome to the central knowledge repository for our College's landmark **Jubilee Celebration (SSJ-V3)**. This repository houses verified schedules, historical milestones, department profiles, venue guides, dignitary profiles, and guidelines.
+Welcome to the official Knowledge Engine and central information repository for the **Sahrdaya Silver Jubilee Celebrations (2002 – 2026)**.
+
+> **Motto & Legacy**: *"25 Years of Excellence | One Legacy | One Future"*  
+> **Inauguration Date**: Saturday, 26th September 2026 at 2:30 PM  
+> **Institution**: [[Institution/About_Sahrdaya|Sahrdaya College of Engineering and Technology (Autonomous)]], Kodakara, Irinjalakuda, Keralam  
+
+---
+
+## 🌳 Knowledge Base Tree Structure
 
 ```
-                  ┌────────────────────────┐
-                  │   COLLEGE JUBILEE HUB  │
-                  └───────────┬────────────┘
-         ┌────────────────────┼────────────────────┐
-         │                    │                    │
-┌────────┴────────┐  ┌────────┴────────┐  ┌────────┴────────┐
-│ Jubilee Events  │  │ College History │  │  Campus Venues  │
-└────────┬────────┘  └────────┬────────┘  └────────┬────────┘
-         │                    │                    │
-┌────────┴────────┐  ┌────────┴────────┐  ┌────────┴────────┐
-│  Dignitaries    │  │  Departments    │  │ Registration    │
-└─────────────────┘  └─────────────────┘  └─────────────────┘
+obsidian_vault/
+├── Index.md                                        [Master Knowledge Hub & Navigation]
+│
+├── Jubilee/                                        [Jubilee Celebrations & Events]
+│   ├── Inauguration_Ceremony.md                    [Grand Inauguration: 26 Sept 2026, 2:30 PM]
+│   └── Program_Schedule.md                         [Complete 15-Point Official Agenda]
+│
+├── Dignitaries/                                    [Chief Guests, Patrons & Speakers]
+│   ├── Chief_Guest_VD_Satheesan.md                 [Hon'ble Chief Minister of Keralam]
+│   ├── Patron_Mar_Pauly_Kannookadan.md             [Bishop of Irinjalakuda & Chairman, IDET]
+│   ├── Guests_of_Honour.md                         [Ministers, MPs, MLAs, VC APJAKTU, Panchayat President]
+│   └── Institutional_Leaders.md                    [Executive Director, Principal, Manager, Alumni & PTWA]
+│
+├── Flagship_Projects/                              [Milestone Initiatives Unveiled]
+│   ├── Overview.md                                 [Executive Summary of All 10 Flagship Launches]
+│   ├── Brand_Identity.md                           [Silver Jubilee Brand Identity Launch]
+│   ├── Academic_Programs.md                        [New Academic Programs Launch]
+│   ├── Sports_Complex.md                           [New Sports Complex Infrastructure Launch]
+│   ├── Honours_and_Awards.md                       [Silver Jubilee Honours & Awards]
+│   ├── Smart_Kerala_Hackathon.md                   [Smart Kerala Hackathon Launch]
+│   ├── School_Adoption_Program.md                  [School Adoption Community Program]
+│   ├── Sahrdayam_Housing_Project.md                [Sahrdayam Community Housing Initiative]
+│   ├── Gramvista_Project.md                        [Gramvista Rural Development Project]
+│   ├── CelerSCET_ERP.md                            [CelerSCET Institutional ERP Solution]
+│   └── Silver_Jubilee_Marathon.md                  [Silver Jubilee Marathon & Flag Release]
+│
+└── Institution/                                    [Campus & Administrative Profile]
+    ├── About_Sahrdaya.md                           [Heritage, Autonomous Status & Location]
+    └── Administration_and_Contacts.md              [Leadership, Management & Helpline]
 ```
 
-## 🌟 Quick Links to Major Sections
+---
 
-### 1. 📅 Jubilee Celebrations & Schedule
-- [[Jubilee/Jubilee_Theme_and_Motto]] - Theme, Vision, and Motto of this historic celebration
-- [[Jubilee/Schedule_Day_1]] - Day 1 Inauguration, Keynote, & Tech Expos
-- [[Jubilee/Schedule_Day_2]] - Day 2 Tech Symposium, Competitions, & Sports Gala
-- [[Jubilee/Schedule_Day_3]] - Day 3 Grand Alumni Meet, Valedictory, & Cultural Night
-- [[Jubilee/Inauguration_Ceremony]] - Formal opening ceremony and lamp lighting
-- [[Jubilee/Valedictory_Function]] - Closing ceremony, prize distributions, and vote of thanks
-- [[Jubilee/Cultural_Night]] - Musical concerts, dance performances, and celebrity acts
-- [[Jubilee/Tech_Symposium]] - Innovation displays, hackathons, and project showcases
-- [[Jubilee/Alumni_Meet]] - Silver/Golden alumni homecoming and networking dinner
+## 📍 Core Sections & Verified Documentation
 
-### 2. 🏛️ College Heritage & History
-- [[History/Founding_and_Heritage]] - The journey from inception to excellence
-- [[History/Milestones_and_Timeline]] - Key historical achievements across decades
-- [[History/Vision_and_Mission]] - Institutional values, goals, and legacy
-- [[History/Accreditations_and_Rankings]] - NAAC A++ accreditation, NIRF rank, NBA badges
+### 1. 📅 [[Jubilee/Inauguration_Ceremony|Jubilee Celebrations & Inaugural Event]]
+- [[Jubilee/Inauguration_Ceremony]] — Grand Inaugural Ceremony details, venue, time, inaugurator, and presidential address
+- [[Jubilee/Program_Schedule]] — Complete 15-step chronological agenda and speaker schedule
 
-### 3. 👥 Administration & Leadership
-- [[Administration/Management_and_Patrons]] - Board of Trustees and Founders
-- [[Administration/Principal_and_Deans]] - Academic and administrative leadership
-- [[Administration/Jubilee_Steering_Committee]] - Organizers, faculty conveners, and student leads
-- [[Administration/Emergency_and_Helpdesk_Contacts]] - 24/7 helpdesk, medical, and security numbers
+### 2. 🎖️ [[Dignitaries/Guests_of_Honour|Dignitaries & Honoured Guests]]
+- [[Dignitaries/Chief_Guest_VD_Satheesan]] — Profile of Hon'ble Chief Minister Shri V. D. Satheesan (Inaugurator)
+- [[Dignitaries/Patron_Mar_Pauly_Kannookadan]] — Profile of His Excellency Mar Pauly Kannookadan (Presidential Address)
+- [[Dignitaries/Guests_of_Honour]] — Union & State Ministers, Members of Parliament, MLAs, Vice Chancellor, and Civic Leaders
+- [[Dignitaries/Institutional_Leaders]] — Fr. Dr. Anto Chungath, Dr. Ramkumar S., Msgr. Wilson Erathara, Smt. Anjana Rajendran, and Shri A. C. Varghese Master
 
-### 4. 🎖️ Dignitaries & Honorees
-- [[Dignitaries/Chief_Guests]] - Profiles of the Governor, Ministers, and industry titans
-- [[Dignitaries/Keynote_Speakers]] - Eminent researchers and keynote addresses
-- [[Dignitaries/Distinguished_Alumni_Awardees]] - Outstanding alumni recipients
+### 3. 🚀 [[Flagship_Projects/Overview|Milestone Flagship Projects]]
+- [[Flagship_Projects/Brand_Identity]] — Official Silver Jubilee Brand Identity launch by Shri Suresh Gopi
+- [[Flagship_Projects/Academic_Programs]] — New Academic Programs launched by Shri Roji M. John
+- [[Flagship_Projects/Sports_Complex]] — State-of-the-art Sports Complex launched by Shri O.J. Janeesh
+- [[Flagship_Projects/Honours_and_Awards]] — Silver Jubilee Honours & Awards launched by Shri Benny Behanan
+- [[Flagship_Projects/Smart_Kerala_Hackathon]] — Smart Kerala Hackathon launched by Dr. Ciza Thomas (VC, APJAKTU)
+- [[Flagship_Projects/School_Adoption_Program]] — Community School Adoption Program launched by Shri Thomas Unniyadan
+- [[Flagship_Projects/Sahrdayam_Housing_Project]] — Sahrdayam Housing Project launched by Shri K. Rajan
+- [[Flagship_Projects/Gramvista_Project]] — Gramvista Project launched by Shri Joy Nellissery
+- [[Flagship_Projects/CelerSCET_ERP]] — CelerSCET ERP Solution launched by Smt. Anjana Rajendran
+- [[Flagship_Projects/Silver_Jubilee_Marathon]] — Marathon Flag Release by Shri A. C. Varghese Master
 
-### 5. 🔬 Academic Departments
-- [[Departments/Biomedical_Engineering]] - Flagship medical devices & clinical instrumentation
-- [[Departments/Biotechnology]] - Molecular biology, bioprocess & genetic research
-- [[Departments/Computer_Science_and_Engg]] - CSE & AI department computing labs & hackathon
-- [[Departments/Electronics_and_Communication]] - ECE robotics, VLSI, and signal processing
-- [[Departments/Mechanical_Engineering]] - Automotive, robotics, and workshop exhibits
-- [[Departments/Civil_Engineering]] - Green infrastructure and structural designs
+### 4. 🏛️ [[Institution/About_Sahrdaya|Institutional Profile & Contact]]
+- [[Institution/About_Sahrdaya]] — Autonomous institution profile, 25-year journey from 2002 to 2026, IDET foundation
+- [[Institution/Administration_and_Contacts]] — Official helpline, office address, and contact numbers
 
-### 6. 📍 Campus Venues & Navigation
-- [[Campus_and_Venues/Main_Auditorium]] - Central AC auditorium (Capacity: 2,500)
-- [[Campus_and_Venues/Open_Air_Theatre]] - Grand amphitheatre for Cultural Night (Capacity: 5,000)
-- [[Campus_and_Venues/Sports_Complex]] - Indoor stadium, grounds, and pavilions
-- [[Campus_and_Venues/Seminar_Halls_and_Rooms]] - Mini-auditoriums and conference suites
-- [[Campus_and_Venues/Food_Courts_and_Dining]] - Food stalls, multi-cuisine dining, and refreshment hubs
-- [[Campus_and_Venues/Parking_and_Entry_Gates]] - Gate 1 (VIP), Gate 2 (General), and parking zones
+---
 
-### 7. 🏆 Competitions & Registration
-- [[Competitions_and_Registration/Hackathon_and_Tech_Events]] - 24-hr Hackathon, RoboWars, Coding
-- [[Competitions_and_Registration/Cultural_and_Art_Competitions]] - Battle of Bands, Classical Dance, Drama
-- [[Competitions_and_Registration/Paper_Presentations_and_Expos]] - Research paper tracks and prototype expo
-- [[Competitions_and_Registration/Registration_and_Delegate_Passes]] - How to register, QR badge collection
-- [[Competitions_and_Registration/Prize_Pool_and_Awards]] - Total prize pool of ₹15,00,000+
+## 🌱 Future Additions Roadmap
 
-### 8. ℹ️ FAQs, Guidelines & Rules
-- [[FAQs_and_Rules/General_Jubilee_FAQ]] - Common questions and answers for attendees
-- [[FAQs_and_Rules/Dress_Code_and_ID_Guidelines]] - Official dress code and badge mandate
-- [[FAQs_and_Rules/Accommodation_and_Transport]] - Hostel stays, shuttle schedules, and hotels
-- [[FAQs_and_Rules/Campus_Code_of_Conduct]] - Safety protocols, discipline, and campus norms
+As the Silver Jubilee year progresses, verified information will be incrementally added into the tree under the following planned branches:
+- **`Departments/`**: Departmental exhibits, academic achievements, research showcases (Biomedical, Biotech, CSE, ECE, Civil, etc.)
+- **`Campus_and_Venues/`**: Detailed campus maps, auditorium seating, transport routes, and hospitality arrangements
+- **`Competitions/`**: Detailed problem statements, guidelines, eligibility, and schedules for the Smart Kerala Hackathon and tech symposiums
+- **`Cultural_Programs/`**: Cultural night performances, artist line-ups, and jubilee valedictory ceremonies
+- **`Alumni/`**: Silver Jubilee Alumni Global Reunion, networking portals, and distinguished alumni awards
