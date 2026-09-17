@@ -505,26 +505,6 @@ html, body {
     box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
 }
 
-.header-icon-btn {
-    background: none;
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
-    cursor: pointer;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-fast);
-}
-
-.header-icon-btn:hover {
-    background-color: var(--blue-light);
-    border-color: var(--border-blue);
-    color: var(--blue-primary);
-}
-
 /* --- Scrollable Chat Viewport --- */
 .chat-viewport {
     flex: 1;

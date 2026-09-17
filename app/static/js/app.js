@@ -34,7 +34,6 @@ class JubileeApp {
         this.btnStopStream = document.getElementById('btnStopStream');
 
         this.btnNewChat = document.getElementById('btnNewChat');
-        this.btnHeaderNewChat = document.getElementById('btnHeaderNewChat');
         this.btnClearHistory = document.getElementById('btnClearHistory');
         this.historyList = document.getElementById('historyList');
 
@@ -902,7 +901,6 @@ class JubileeApp {
 
         // Sidebar Actions
         this.btnNewChat.addEventListener('click', () => this.startNewChat());
-        this.btnHeaderNewChat.addEventListener('click', () => this.startNewChat());
         this.btnClearHistory.addEventListener('click', () => this.clearAllHistory());
         this.btnToggleSidebar.addEventListener('click', () => this.toggleSidebar());
         this.sidebarCloseBtn.addEventListener('click', () => this.toggleSidebar());
