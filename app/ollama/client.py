@@ -64,10 +64,19 @@ class StreamingThinkFilter:
 
 
 class OllamaClient:
-    def __init__(self, base_url: str = "http://100.117.204.55:11434", timeout: float = 60.0, max_concurrency: int = 8):
+    def __init__(
+        self,
+        base_url: str = "http://100.117.204.55:11434",
+        timeout: float = 60.0,
+        max_concurrency: int = 8,
+        num_predict: int = 512,
+        num_ctx: int = 4096
+    ):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         self.max_concurrency = max_concurrency
+        self.num_predict = num_predict
+        self.num_ctx = num_ctx
         self._limits = httpx.Limits(
             max_keepalive_connections=50,
             max_connections=200,
@@ -172,7 +181,8 @@ class OllamaClient:
             "think": think,
             "options": {
                 "temperature": temperature,
-                "num_predict": 512,
+                "num_predict": self.num_predict,
+                "num_ctx": self.num_ctx,
                 "top_k": 40,
                 "top_p": 0.9
             }

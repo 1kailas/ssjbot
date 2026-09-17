@@ -21,7 +21,7 @@ def get_local_ip():
     except Exception:
         return "127.0.0.1"
 
-def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bool):
+def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bool, enable_settings: bool):
     local_ip = get_local_ip()
     print("=" * 72)
     print("  🎓 COLLEGE JUBILEE RAG AI ASSISTANT & KNOWLEDGE ENGINE (SSJ-V3) 🎓")
@@ -32,6 +32,7 @@ def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bo
     print(f"  • Remote Ollama Host: {ollama_url}")
     print(f"  • Active Model:       {model}")
     print(f"  • Thinking/Reasoning: {'Enabled' if thinking else 'Disabled (Direct Fast Response)'}")
+    print(f"  • Dev Settings UI:    {'Enabled (Debug/Dev Mode)' if enable_settings else 'Disabled (Production Mode)'}")
     print(f"  • Obsidian Vault:     {Path(__file__).parent / 'obsidian_vault'}")
     print("=" * 72)
     print("  ⭐ Ready! Open the Web UI in your browser to start chatting.")
@@ -39,14 +40,18 @@ def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bo
 
 def main():
     default_thinking = os.getenv("OLLAMA_THINKING", "false").lower() in ("true", "1", "yes")
+    default_settings = os.getenv("ENABLE_SETTINGS", os.getenv("ENABLE_DEV_SETTINGS", "false")).lower() in ("true", "1", "yes")
     parser = argparse.ArgumentParser(description="College Jubilee RAG Chatbot Server")
-    parser.add_argument("--host", type=str, default=os.getenv("HOST", "0.0.0.0"), help="Host IP to bind to")
-    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", 8000)), help="Port to listen on")
+    parser.add_argument("--host", type=str, default=os.getenv("HOST", os.getenv("APP_HOST", "0.0.0.0")), help="Host IP to bind to")
+    parser.add_argument("--port", type=int, default=int(os.getenv("PORT", os.getenv("APP_PORT", 8000))), help="Port to listen on")
     parser.add_argument("--ollama-url", type=str, default=os.getenv("OLLAMA_BASE_URL", "http://100.117.204.55:11434"), help="Remote Ollama LAN base URL")
     parser.add_argument("--model", type=str, default=os.getenv("OLLAMA_MODEL", "qwen3:8b"), help="Ollama model name")
     parser.add_argument("--thinking", dest="thinking", action="store_true", help="Enable model thinking mode")
     parser.add_argument("--no-thinking", dest="thinking", action="store_false", help="Disable model thinking mode")
     parser.set_defaults(thinking=default_thinking)
+    parser.add_argument("--enable-settings", dest="enable_settings", action="store_true", help="Enable debug/dev settings modal in Web UI")
+    parser.add_argument("--disable-settings", dest="enable_settings", action="store_false", help="Disable debug/dev settings modal in Web UI")
+    parser.set_defaults(enable_settings=default_settings)
     parser.add_argument("--workers", type=int, default=int(os.getenv("WORKERS", 1)), help="Number of worker processes for crowd concurrency")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload on code change")
 
@@ -58,8 +63,9 @@ def main():
     os.environ["OLLAMA_BASE_URL"] = args.ollama_url
     os.environ["OLLAMA_MODEL"] = args.model
     os.environ["OLLAMA_THINKING"] = "true" if args.thinking else "false"
+    os.environ["ENABLE_SETTINGS"] = "true" if args.enable_settings else "false"
 
-    print_banner(args.host, args.port, args.ollama_url, args.model, args.thinking)
+    print_banner(args.host, args.port, args.ollama_url, args.model, args.thinking, args.enable_settings)
 
     uv_kwargs = {
         "app": "app.server.main:app",

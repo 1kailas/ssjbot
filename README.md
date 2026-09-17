@@ -463,18 +463,24 @@ All parameters can be set in `.env` or passed via system environment variables:
 
 | Variable | Type | Default Value | Description |
 |---|---|---|---|
-| `OLLAMA_BASE_URL` | String | `http://100.117.204.55:11434` | Network address of the Ollama server |
-| `OLLAMA_MODEL` | String | `qwen3:8b` | LLM model identifier on the Ollama host |
-| `OLLAMA_THINKING` | Boolean | `false` | When false, suppresses internal thinking delay |
-| `APP_HOST` | String | `0.0.0.0` | Bind IP for the FastAPI server |
-| `APP_PORT` | Integer | `8000` | HTTP port for the FastAPI server |
-| `TEMPERATURE` | Float | `0.2` | Sampling temperature (lower = more deterministic) |
-| `TOP_P` | Float | `0.9` | Nucleus sampling probability |
-| `MAX_TOKENS` | Integer | `1024` | Maximum tokens per generated response |
-| `HYBRID_SEARCH_ALPHA` | Float | `0.5` | Weight between Vector similarity (1.0) and BM25 (0.0) |
-| `TOP_K_CHUNKS` | Integer | `4` | Number of chunks retrieved per query |
-| `GRAPH_HOPS` | Integer | `1` | Graph neighbor traversal depth |
-| `STRICT_COLLEGE_GUARDRAIL` | Boolean | `true` | When true, rejects queries unrelated to Sahrdaya |
+| `ENABLE_SETTINGS` | Boolean | `false` | When true, enables the Debug & Dev Settings cog and modal in the Web UI. Set to `false` in production. |
+| `OLLAMA_MODEL` | String | `qwen3:8b` | LLM model identifier on the Ollama host (e.g., `qwen3:8b`, `llama3.1:8b`, `mistral:7b`, `deepseek-r1:8b`) |
+| `OLLAMA_BASE_URL` | String | `http://100.117.204.55:11434` | Network address of the Ollama inference server |
+| `OLLAMA_EMBED_MODEL` | String | `nomic-embed-text` | Embedding model identifier for vector store indexing |
+| `OLLAMA_THINKING` | Boolean | `false` | When false, suppresses internal reasoning delays for direct fast responses |
+| `TEMPERATURE` | Float | `0.2` | Sampling temperature (lower = more factual/deterministic, higher = creative) |
+| `OLLAMA_NUM_PREDICT` | Integer | `512` | Maximum tokens per generated response (alias: `MAX_TOKENS`) |
+| `OLLAMA_NUM_CTX` | Integer | `4096` | Context window size in tokens allocated on the Ollama host |
+| `TOP_K_CHUNKS` | Integer | `5` | Number of context chunks retrieved per query |
+| `HYBRID_ALPHA` | Float | `0.65` | Weight between Vector similarity (1.0) and BM25 keywords (0.0) |
+| `GRAPH_EXPANSION_DEPTH` | Integer | `1` | Knowledge graph traversal hops (alias: `GRAPH_HOPS`) |
+| `MIN_SIMILARITY_SCORE` | Float | `0.25` | Minimum cosine similarity threshold for vector retrieval |
+| `CACHE_TTL_SECONDS` | Float | `7200.0` | In-memory response cache time-to-live in seconds (2 hours) |
+| `STRICT_COLLEGE_GUARDRAIL` | Boolean | `true` | When true, rejects queries outside the college & jubilee scope |
+| `COLLEGE_NAME` | String | `Sahrdaya College...` | Official college name for prompts and boundaries |
+| `APP_TITLE` | String | `College Jubilee AI Assistant` | Web interface and API header title |
+| `HOST` | String | `0.0.0.0` | Bind IP for the FastAPI server (alias: `APP_HOST`) |
+| `PORT` | Integer | `8000` | HTTP port for the FastAPI server (alias: `APP_PORT`) |
 
 ---
 

@@ -17,8 +17,14 @@ router = APIRouter()
 # Global engine and client instances
 # Global engine, client, and response cache instances
 retriever_engine = HybridRetrieverEngine(settings.VAULT_PATH, settings.CACHE_PATH)
-ollama_client = OllamaClient(base_url=settings.OLLAMA_BASE_URL, timeout=settings.OLLAMA_TIMEOUT)
-response_cache = ResponseCache(max_size=500, ttl_seconds=7200.0)
+ollama_client = OllamaClient(
+    base_url=settings.OLLAMA_BASE_URL,
+    timeout=settings.OLLAMA_TIMEOUT,
+    max_concurrency=settings.OLLAMA_MAX_CONCURRENCY,
+    num_predict=settings.OLLAMA_NUM_PREDICT,
+    num_ctx=settings.OLLAMA_NUM_CTX
+)
+response_cache = ResponseCache(max_size=500, ttl_seconds=settings.CACHE_TTL_SECONDS)
 
 # Initial indexing
 retriever_engine.reindex()
@@ -46,15 +52,16 @@ class NoteSaveRequest(BaseModel):
 
 @router.get("/status")
 async def get_status():
-    """Returns system status, Ollama connectivity, and knowledge base stats."""
-    """Returns system status, Ollama connectivity, knowledge base stats, and cache telemetry."""
+    """Returns system status, Ollama connectivity, knowledge base stats, and settings visibility."""
     ollama_status = await ollama_client.health_check()
     vault_stats = retriever_engine.get_stats()
     cache_stats = response_cache.get_stats()
     
     return {
         "app_title": settings.APP_TITLE,
+        "app_subtitle": settings.APP_SUBTITLE,
         "college_name": settings.COLLEGE_NAME,
+        "enable_settings": settings.ENABLE_SETTINGS,
         "ollama": {
             "base_url": ollama_client.base_url,
             "active_model": settings.OLLAMA_MODEL,
@@ -68,13 +75,21 @@ async def get_status():
             "strict_mode": settings.STRICT_COLLEGE_GUARDRAIL,
             "hybrid_alpha": settings.HYBRID_ALPHA,
             "top_k": settings.TOP_K_CHUNKS,
-            "thinking": settings.OLLAMA_THINKING
+            "thinking": settings.OLLAMA_THINKING,
+            "model": settings.OLLAMA_MODEL,
+            "enable_settings": settings.ENABLE_SETTINGS
         }
     }
 
 @router.post("/config")
 async def update_config(req: ConfigUpdateRequest):
-    """Updates runtime configuration settings."""
+    """Updates runtime configuration settings (only allowed if ENABLE_SETTINGS is True)."""
+    if not settings.ENABLE_SETTINGS:
+        raise HTTPException(
+            status_code=403,
+            detail="Settings modification is disabled. Set ENABLE_SETTINGS=true in .env to enable."
+        )
+
     if req.ollama_base_url is not None:
         settings.OLLAMA_BASE_URL = req.ollama_base_url
         ollama_client.update_base_url(req.ollama_base_url)
@@ -196,9 +211,14 @@ async def chat_endpoint(req: ChatRequest):
     Main SSE streaming chat endpoint with Guardrails, RAG, and Ollama integration.
     """
     query = req.message.strip()
-    model = req.model or settings.OLLAMA_MODEL
-    temp = req.temperature if req.temperature is not None else settings.TEMPERATURE
-    think = req.think if req.think is not None else settings.OLLAMA_THINKING
+    if settings.ENABLE_SETTINGS:
+        model = req.model or settings.OLLAMA_MODEL
+        temp = req.temperature if req.temperature is not None else settings.TEMPERATURE
+        think = req.think if req.think is not None else settings.OLLAMA_THINKING
+    else:
+        model = settings.OLLAMA_MODEL
+        temp = settings.TEMPERATURE
+        think = settings.OLLAMA_THINKING
     
     # 1. Guardrail Check
     is_allowed, predefined_resp = retriever_engine.guardrails.check_query_scope(query)

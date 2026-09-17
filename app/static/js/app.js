@@ -60,6 +60,7 @@ class JubileeApp {
         this.systemStatus = document.getElementById('systemStatus');
         this.statusClickCount = 0;
         this.statusClickTimer = null;
+        this.enableSettings = false; // Synchronized from server .env
 
         this.settingOllamaUrl = document.getElementById('settingOllamaUrl');
         this.settingOllamaModel = document.getElementById('settingOllamaModel');
@@ -67,6 +68,10 @@ class JubileeApp {
         this.settingStrictGuardrail = document.getElementById('settingStrictGuardrail');
         this.settingTemperature = document.getElementById('settingTemperature');
         this.tempValueDisplay = document.getElementById('tempValueDisplay');
+        this.settingTopK = document.getElementById('settingTopK');
+        this.topKValueDisplay = document.getElementById('topKValueDisplay');
+        this.settingHybridAlpha = document.getElementById('settingHybridAlpha');
+        this.alphaValueDisplay = document.getElementById('alphaValueDisplay');
         this.connectionFeedback = document.getElementById('connectionFeedback');
         this.syncStatusMsg = document.getElementById('syncStatusMsg');
 
@@ -77,7 +82,6 @@ class JubileeApp {
         this.bindEvents();
         this.renderHistory();
         this.fetchSystemStatus();
-        this.applySettingsPortalVisibility();
 
         // Resume last session or open clean chat
         if (this.sessions.length > 0) {
@@ -88,6 +92,13 @@ class JubileeApp {
     }
 
     applySettingsPortalVisibility() {
+        if (!this.enableSettings) {
+            if (this.btnOpenSettings) {
+                this.btnOpenSettings.style.display = 'none';
+            }
+            return;
+        }
+
         const urlParams = new URLSearchParams(window.location.search);
         const forceAdmin = urlParams.get('admin') === '1' || urlParams.get('settings') === '1';
         const isVisible = forceAdmin || localStorage.getItem('show_settings_portal') !== 'false';
@@ -732,17 +743,24 @@ class JubileeApp {
             if (!resp.ok) return;
             const data = await resp.json();
 
+            this.enableSettings = (data.enable_settings === true);
+            this.applySettingsPortalVisibility();
+
             const health = data.ollama?.health;
             if (health?.status === 'online') {
                 this.statusDot.className = 'status-indicator-dot online';
-                this.statusModel.textContent = 'Campus Knowledge Portal';
-                this.statusSub.textContent = 'System Active · Online';
+                this.statusModel.textContent = data.app_title || 'Campus Knowledge Portal';
+                if (this.enableSettings) {
+                    this.statusSub.textContent = `Active: ${data.ollama?.active_model || 'Online'} (Dev Mode)`;
+                } else {
+                    this.statusSub.textContent = data.app_subtitle || 'Silver Jubilee 2002 – 2026';
+                }
                 if (this.headerBadge) {
                     this.headerBadge.querySelector('.badge-label').textContent = 'Official Jubilee Guide';
                 }
             } else {
                 this.statusDot.className = 'status-indicator-dot offline';
-                this.statusModel.textContent = 'Campus Knowledge Portal';
+                this.statusModel.textContent = data.app_title || 'Campus Knowledge Portal';
                 this.statusSub.textContent = 'Reconnecting...';
                 if (this.headerBadge) {
                     this.headerBadge.querySelector('.badge-label').textContent = 'Connecting...';
@@ -759,6 +777,7 @@ class JubileeApp {
     }
 
     openSettings() {
+        if (!this.enableSettings) return;
         this.settingsModal.classList.add('open');
         this.connectionFeedback.textContent = '';
         this.syncStatusMsg.textContent = '';
@@ -772,6 +791,7 @@ class JubileeApp {
     }
 
     async loadSettingsForm() {
+        if (!this.enableSettings) return;
         try {
             if (this.settingShowPortal) {
                 this.settingShowPortal.checked = localStorage.getItem('show_settings_portal') !== 'false';
@@ -786,7 +806,15 @@ class JubileeApp {
             if (this.settingStrictGuardrail) this.settingStrictGuardrail.checked = (data.config?.strict_mode !== false);
             if (this.settingTemperature) {
                 this.settingTemperature.value = data.config?.temperature ?? 0.2;
-                this.tempValueDisplay.textContent = data.config?.temperature ?? 0.2;
+                if (this.tempValueDisplay) this.tempValueDisplay.textContent = data.config?.temperature ?? 0.2;
+            }
+            if (this.settingTopK) {
+                this.settingTopK.value = data.config?.top_k ?? 5;
+                if (this.topKValueDisplay) this.topKValueDisplay.textContent = data.config?.top_k ?? 5;
+            }
+            if (this.settingHybridAlpha) {
+                this.settingHybridAlpha.value = data.config?.hybrid_alpha ?? 0.65;
+                if (this.alphaValueDisplay) this.alphaValueDisplay.textContent = data.config?.hybrid_alpha ?? 0.65;
             }
         } catch (e) {
             console.warn('Failed to load settings data:', e);
@@ -794,26 +822,33 @@ class JubileeApp {
     }
 
     async loadAvailableModels() {
+        if (!this.enableSettings) return;
         try {
             const resp = await fetch('/api/models');
             if (!resp.ok) return;
             const data = await resp.json();
 
             this.settingOllamaModel.innerHTML = '';
+            let foundActive = false;
             if (data.models && data.models.length > 0) {
                 for (const m of data.models) {
                     const opt = document.createElement('option');
                     opt.value = m.name;
                     const gb = (m.size / (1024 * 1024 * 1024)).toFixed(1);
                     opt.textContent = `${m.name} (${gb} GB)`;
-                    if (m.name === data.active) opt.selected = true;
+                    if (m.name === data.active) {
+                        opt.selected = true;
+                        foundActive = true;
+                    }
                     this.settingOllamaModel.appendChild(opt);
                 }
-            } else {
+            }
+            if (!foundActive && data.active) {
                 const opt = document.createElement('option');
-                opt.value = data.active || 'qwen3:8b';
-                opt.textContent = `${data.active || 'qwen3:8b'} (Active)`;
-                this.settingOllamaModel.appendChild(opt);
+                opt.value = data.active;
+                opt.textContent = `${data.active} (Active)`;
+                opt.selected = true;
+                this.settingOllamaModel.prepend(opt);
             }
         } catch (e) {
             console.warn('Failed to load models list:', e);
@@ -852,6 +887,8 @@ class JubileeApp {
     }
 
     async saveSettings() {
+        if (!this.enableSettings) return;
+
         if (this.settingShowPortal) {
             localStorage.setItem('show_settings_portal', this.settingShowPortal.checked ? 'true' : 'false');
             this.applySettingsPortalVisibility();
@@ -862,7 +899,9 @@ class JubileeApp {
             ollama_model: this.settingOllamaModel.value,
             ollama_thinking: this.settingThinkingMode.checked,
             strict_college_guardrail: this.settingStrictGuardrail.checked,
-            temperature: parseFloat(this.settingTemperature.value)
+            temperature: parseFloat(this.settingTemperature.value),
+            top_k_chunks: this.settingTopK ? parseInt(this.settingTopK.value, 10) : 5,
+            hybrid_alpha: this.settingHybridAlpha ? parseFloat(this.settingHybridAlpha.value) : 0.65
         };
 
         try {
@@ -875,6 +914,9 @@ class JubileeApp {
             if (resp.ok) {
                 this.closeSettings();
                 this.fetchSystemStatus();
+            } else {
+                const errData = await resp.json().catch(() => ({ detail: `HTTP ${resp.status}` }));
+                alert(`Failed to save settings: ${errData.detail || resp.statusText}`);
             }
         } catch (e) {
             alert('Failed to save settings: ' + e.message);
@@ -976,15 +1018,31 @@ class JubileeApp {
             if (e.target === this.settingsModal) this.closeSettings();
         });
 
-        this.settingTemperature.addEventListener('input', (e) => {
-            this.tempValueDisplay.textContent = e.target.value;
-        });
+        if (this.settingTemperature) {
+            this.settingTemperature.addEventListener('input', (e) => {
+                if (this.tempValueDisplay) this.tempValueDisplay.textContent = e.target.value;
+            });
+        }
+
+        if (this.settingTopK) {
+            this.settingTopK.addEventListener('input', (e) => {
+                if (this.topKValueDisplay) this.topKValueDisplay.textContent = e.target.value;
+            });
+        }
+
+        if (this.settingHybridAlpha) {
+            this.settingHybridAlpha.addEventListener('input', (e) => {
+                if (this.alphaValueDisplay) this.alphaValueDisplay.textContent = e.target.value;
+            });
+        }
 
         // Keyboard Shortcuts (Ctrl+K for new chat, Ctrl+Shift+S for settings portal)
         document.addEventListener('keydown', (e) => {
             if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 's') {
                 e.preventDefault();
-                this.openSettings();
+                if (this.enableSettings) {
+                    this.openSettings();
+                }
             } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
                 this.startNewChat();
@@ -995,9 +1053,10 @@ class JubileeApp {
             }
         });
 
-        // Discreet Admin Backdoor: Triple click system status to access settings if button is hidden
+        // Discreet Admin Backdoor: Triple click system status to access settings if enabled
         if (this.systemStatus) {
             this.systemStatus.addEventListener('click', () => {
+                if (!this.enableSettings) return;
                 this.statusClickCount++;
                 clearTimeout(this.statusClickTimer);
                 this.statusClickTimer = setTimeout(() => {
