@@ -1,105 +1,541 @@
-# 🎓 College Jubilee AI Assistant & Knowledge Engine (SSJ-V3)
+# 🎓 Sahrdaya Silver Jubilee AI Knowledge Engine (SSJ-V3)
 
-A fast, state-of-the-art **Retrieval-Augmented Generation (RAG)** knowledge engine and interactive chatbot custom-built for our **College Jubilee Celebrations**. 
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.109+-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
+[![Ollama](https://img.shields.io/badge/Ollama-qwen3:8b-black.svg?logo=ollama)](https://ollama.ai)
+[![RAG](https://img.shields.io/badge/RAG-Graph%20%2B%20Hybrid%20BM25-orange.svg)]()
+[![Architecture](https://img.shields.io/badge/Architecture-Clean%20Production-1e40af.svg)]()
 
-Powered by **Obsidian Link Tree Graph Traversal**, **Hybrid Vector + BM25 Search**, **Strict College Boundary Guardrails**, and **Remote Ollama LAN Integration**.
+An enterprise-grade, offline-capable, and privacy-first **Retrieval-Augmented Generation (RAG)** knowledge engine and conversational assistant built for the **Sahrdaya College of Engineering & Technology Silver Jubilee Celebrations (2002–2027)**.
 
----
-
-## 🌟 Key Features
-
-1. **🌳 Obsidian Knowledge Vault & Link Graph**
-   - Stores all college history, schedules, dignitaries, venues, departments, and rules as standard Obsidian Markdown notes (`obsidian_vault/`).
-   - Parses `[[WikiLinks]]`, `#tags`, YAML frontmatter, and builds a **NetworkX Knowledge Graph**.
-   - When a note is retrieved during RAG, its **1-hop connected notes are dynamically injected into context**, giving the AI full associative understanding of campus connections!
-   - Features an **interactive 2D Force-Directed Graph Visualizer** and an **in-browser Note Editor** to add or remove events in real-time.
-
-2. **⚡ Blazing Fast Hybrid RAG Search**
-   - **Semantic Vector Similarity** (supports Remote Ollama embeddings or fast local TF-IDF cosine matching).
-   - **BM25 Keyword Scoring** (for pinpoint accuracy on exact event names, room numbers, dates, and times).
-   - Instant response latency (< 15ms retrieval time).
-
-3. **🛡️ Strict College Scope Guardrails**
-   - Multi-layer guardrail that **strictly enforces college and jubilee context**.
-   - Automatically deflects general world queries, coding assignments, recipes, foreign politics, and adversarial jailbreaks with polite, celebratory guidance.
-   - Suppresses hallucinations by binding the LLM strictly to verified knowledge base records.
-
-4. **🌐 Remote Ollama LAN Integration**
-   - Seamlessly connects to an **Ollama instance running on another PC in the same local network (Wi-Fi/LAN)**.
-   - Configurable in the UI or `.env` (e.g. `http://192.168.1.50:11434`).
-   - One-click **LAN Connection Test** with live latency (ms) reporting and automatic model discovery from `/api/tags`.
-   - Real-time token streaming with Server-Sent Events (SSE).
-
-5. **🎉 Festive Jubilee User Interface**
-   - Golden Jubilee celebration aesthetic with dark/light glassmorphism.
-   - Interactive source citation cards with match percentage scores and direct note preview.
-   - One-click quick prompt chips for Day 1/2/3 schedules, Chief Guests, and Venues.
+The system combines **Obsidian Graph Traversal**, **BM25 + TF-IDF Hybrid Search**, **Multi-Layer Guardrails**, a **Streaming Think Filter**, and a **Production Blue & White Interface** that communicates directly with a remote **Ollama (`qwen3:8b`)** LAN instance.
 
 ---
 
-## 🚀 Quick Start Guide
+## 📑 Table of Contents
 
-### 1. Start the Chatbot Server
-Run the one-command launcher:
+1. [High-Level Architecture](#-high-level-architecture)
+2. [End-to-End Execution Flow](#-end-to-end-execution-flow)
+3. [Core Subsystems & Technical Details](#-core-subsystems--technical-details)
+   - [1. Obsidian Knowledge Vault & Graph Engine](#1-obsidian-knowledge-vault--graph-engine)
+   - [2. Hybrid Retrieval Engine (BM25 + Vector)](#2-hybrid-retrieval-engine-bm25--vector)
+   - [3. Multi-Layer Guardrails](#3-multi-layer-guardrails)
+   - [4. Remote Ollama Client & Streaming Think Filter](#4-remote-ollama-client--streaming-think-filter)
+   - [5. Production Blue & White User Interface](#5-production-blue--white-user-interface)
+4. [Project Directory Layout](#-project-directory-layout)
+5. [Knowledge Base Organization](#-knowledge-base-organization)
+6. [REST & SSE API Reference](#-rest--sse-api-reference)
+7. [Installation & Setup Guide](#-installation--setup-guide)
+8. [Configuration & Environment Variables](#-configuration--environment-variables)
+9. [Troubleshooting & Best Practices](#-troubleshooting--best-practices)
+
+---
+
+## 🏛️ High-Level Architecture
+
+The platform is structured into modular layers, separating presentation, retrieval orchestration, graph traversal, and inference:
+
+```mermaid
+flowchart TD
+    subgraph ClientLayer["🖥️ Production Client Layer"]
+        UI["Single Page Application (index.html)"]
+        CSS["Collegiate Blue & White Theme (style.css)"]
+        JS["State & SSE Client Engine (app.js)"]
+    end
+
+    subgraph ServerLayer["⚡ Backend API Gateway (FastAPI)"]
+        API["FastAPI App (app/server/main.py)"]
+        Router["REST & SSE Endpoints (app/server/api.py)"]
+        Config["Pydantic Settings (app/config.py)"]
+    end
+
+    subgraph RAGLayer["🧠 Retrieval & Graph Engine"]
+        Guard["Guardrails Manager (app/rag/guardrails.py)"]
+        Retriever["Hybrid Retriever (app/rag/hybrid_retriever.py)"]
+        VectorStore["Hybrid Vector Store: BM25 + TF-IDF (app/rag/vector_store.py)"]
+        GraphEngine["Knowledge Graph Builder (app/parser/graph_builder.py)"]
+        Chunker["Markdown Chunker (app/parser/chunker.py)"]
+        VaultLoader["Obsidian Vault Loader (app/parser/obsidian_loader.py)"]
+    end
+
+    subgraph DataLayer["📁 Knowledge Base (Markdown)"]
+        Vault[("obsidian_vault/\n29 Notes · 9 Categories\n129 Chunks · 166 Links")]
+    end
+
+    subgraph InferenceLayer["🤖 Remote Inference (Ollama)"]
+        OllamaClient["Ollama Client (app/ollama/client.py)"]
+        ThinkFilter["Streaming Think Filter (Regex & FSM)"]
+        LLM[("Remote Ollama Host\n100.117.204.55:11434\nModel: qwen3:8b")]
+    end
+
+    UI <--> |HTTP / SSE Streams| Router
+    Router --> Config
+    Router --> Guard
+    Router --> Retriever
+    Retriever --> VectorStore
+    Retriever --> GraphEngine
+    GraphEngine --> VaultLoader
+    VectorStore --> Chunker
+    Chunker --> VaultLoader
+    VaultLoader --> Vault
+    Router --> OllamaClient
+    OllamaClient --> ThinkFilter
+    ThinkFilter <--> |JSON Stream| LLM
+```
+
+---
+
+## 🔄 End-to-End Execution Flow
+
+When an attendee or guest submits a query, the system follows a deterministic pipeline to guarantee factual grounding and sub-second retrieval:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User as Campus Guest
+    participant UI as Web Client (app.js)
+    participant API as FastAPI Router (/api/chat)
+    participant Guard as Guardrails Manager
+    participant Retriever as Hybrid Retriever
+    participant Graph as Knowledge Graph (NetworkX)
+    participant Ollama as Remote Ollama (qwen3:8b)
+
+    User->>UI: Types inquiry & clicks Send
+    UI->>API: POST /api/chat {message, history}
+    API->>Guard: Validate query boundary
+
+    alt Festive Greeting
+        Guard-->>API: Instant greeting response
+        API-->>UI: SSE Event: start -> chunk -> end
+    else Out-of-Scope Query
+        Guard-->>API: Politely deflect outside college scope
+        API-->>UI: SSE Event: deflection chunk -> end
+    else Valid Jubilee Query
+        API->>Retriever: query(text, top_k=4)
+        Retriever->>Retriever: BM25 + TF-IDF Vector scoring
+        Retriever->>Graph: Traverse 1-hop connected neighbors
+        Graph-->>Retriever: Injected related context chunks
+        Retriever-->>API: Formatted Grounded Context + Citations
+        API-->>UI: SSE Event: {"type": "start", "citations": [...]}
+        API->>Ollama: POST /api/chat {model: qwen3:8b, think: false, stream: true}
+        loop Streaming Response
+            Ollama-->>API: Raw token chunk
+            API->>API: StreamingThinkFilter suppresses <think> tags
+            API-->>UI: SSE Event: {"type": "chunk", "content": token}
+            UI->>UI: DOMPurify + marked render markdown in real-time
+        end
+        API-->>UI: SSE Event: {"type": "end", "elapsed_s": 1.2}
+    end
+```
+
+---
+
+## 🔬 Core Subsystems & Technical Details
+
+### 1. Obsidian Knowledge Vault & Graph Engine
+- **Files**: [`app/parser/obsidian_loader.py`](file:///home/workshop/jublee-chatbot/app/parser/obsidian_loader.py), [`app/parser/graph_builder.py`](file:///home/workshop/jublee-chatbot/app/parser/graph_builder.py)
+- **Technology**: `networkx`, `PyYAML`, Regular Expressions.
+- **How it works**:
+  1. The loader reads all `.md` documents in `obsidian_vault/`, parsing YAML frontmatter headers (e.g., `title`, `tags`, `category`, `aliases`).
+  2. Extracts all internal wiki-style connections: `[[Target Note]]` or `[[Target Note|Custom Anchor]]`.
+  3. Builds a directed multigraph using **NetworkX** where nodes represent notes and edges represent explicit thematic associations.
+  4. **Graph-Augmented Retrieval (1-Hop Traversal)**: When a chunk from note $A$ is selected via lexical or vector search, the engine queries the graph for all neighboring notes linked to $A$ (e.g., `Inauguration` links to `Chief Guests` and `Main Auditorium`). Their summaries are injected directly into the LLM context prompt, eliminating isolated knowledge silos.
+
+---
+
+### 2. Hybrid Retrieval Engine (BM25 + Vector)
+- **Files**: [`app/parser/chunker.py`](file:///home/workshop/jublee-chatbot/app/parser/chunker.py), [`app/rag/vector_store.py`](file:///home/workshop/jublee-chatbot/app/rag/vector_store.py), [`app/rag/hybrid_retriever.py`](file:///home/workshop/jublee-chatbot/app/rag/hybrid_retriever.py)
+- **Chunking Strategy**:
+  - `MarkdownChunker` splits notes on structural header boundaries (`#`, `##`, `###`) to preserve topical integrity.
+  - Chunks retain their structural path (e.g., `Jubilee Schedule > Day 1 > Inauguration Ceremony`) as metadata.
+  - Sliding window overlap (50 tokens) prevents sentence truncation across chunk borders.
+- **Dual Retrieval Mechanics**:
+  - **BM25 (RankBM25)**: Computes frequency-penalized keyword matches. Ideal for exact proper nouns, room numbers (e.g., `Room 302`), dates (`October 24`), and specific event names (`Hackathon 2027`).
+  - **TF-IDF Vector Space**: Scored using sub-linear term frequency scaling and Cosine Similarity. Provides semantic matching without requiring a dense embedding model on the inference server.
+  - **Hybrid Fusion**:
+    $$\text{Score}(d, q) = \alpha \cdot \text{Sim}_{\text{vector}}(d, q) + (1 - \alpha) \cdot \text{Score}_{\text{BM25}}(d, q)$$
+    Configurable via `HYBRID_SEARCH_ALPHA` (default: `0.5`).
+
+---
+
+### 3. Multi-Layer Guardrails
+- **File**: [`app/rag/guardrails.py`](file:///home/workshop/jublee-chatbot/app/rag/guardrails.py)
+- **Design Objective**: Prevent hallucinations, protect against prompt injection, and politely keep conversations strictly on campus-related subjects.
+- **Layers**:
+  1. **Greeting & Courtesy Filter**: Catches greetings like *"Hi"*, *"Good morning"*, *"Namaskaram"* and produces an instant warm welcome message in $<1\text{ms}$ with zero LLM overhead.
+  2. **Boundary Gatekeeper**: Pattern-matches and detects off-topic queries (e.g., general programming requests, world politics, medical prescriptions, stock advice). Deflects them politely:
+     > *"I am the official Sahrdaya Silver Jubilee Assistant. I can only assist with questions regarding Sahrdaya College of Engineering & Technology, our 25-year history, jubilee schedules, events, and campus facilities."*
+  3. **Context Grounding Rule**: Injects a strict system prompt constraint into `qwen3:8b`, demanding that answers rely solely on the supplied context and explicitly state when information is unavailable.
+
+---
+
+### 4. Remote Ollama Client & Streaming Think Filter
+- **File**: [`app/ollama/client.py`](file:///home/workshop/jublee-chatbot/app/ollama/client.py)
+- **Remote Host**: `http://100.117.204.55:11434` (configurable via `.env`).
+- **Model**: `qwen3:8b`.
+- **Reasoning / Think-Tag Suppression**:
+  - `qwen3:8b` natively emits internal chain-of-thought tokens inside `<think>...</think>` tags.
+  - To provide immediate, clean production responses, the engine suppresses thinking mode on two independent layers:
+    1. **API Parameter**: Passes `"think": False` in the Ollama request payload.
+    2. **Stateful Streaming Filter (`StreamingThinkFilter`)**: A finite-state buffer tracks partial tag boundaries across streaming token chunks, buffering and stripping any `<think>...</think>` content before tokens are emitted to the client.
+    3. **Client-Side Fallback Sanitizer**: `app.js` runs a regex pass on accumulated text to guarantee that no raw tags ever reach the user's screen.
+
+---
+
+### 5. Production Blue & White User Interface
+- **Files**: [`app/static/index.html`](file:///home/workshop/jublee-chatbot/app/static/index.html), [`app/static/css/style.css`](file:///home/workshop/jublee-chatbot/app/static/css/style.css), [`app/static/js/app.js`](file:///home/workshop/jublee-chatbot/app/static/js/app.js)
+- **Aesthetic**: Executive collegiate Blue & White palette inspired by modern AI conversational interfaces (ChatGPT/Claude).
+- **Core Elements**:
+  - **Left Sidebar**:
+    - Sahrdaya crest logo and jubilee branding.
+    - **`+ New Chat`** button with `⌘K` / `Ctrl+K` keyboard shortcut.
+    - Scrollable conversation history grouped with local persistence in `localStorage`.
+    - Active conversation indicator with soft ice-blue tint and royal blue accent bar.
+    - Status footer: **`Campus Knowledge Portal`** · `Silver Jubilee 2002 – 2027`.
+  - **Main Chat Canvas**:
+    - Clean top navigation bar displaying consultation title and **`Official Jubilee Guide`** verified badge.
+    - Welcome Hero screen with 4 prompt starter cards (*Day 1 Schedule*, *Chief Guests*, *College Heritage*, *Competitions*).
+    - User message bubbles rendered in vibrant royal blue gradient (`#2563eb` $\to$ `#1d4ed8`).
+    - Assistant message bubbles rendered in crisp white cards with deep navy headings and full markdown support (tables, lists, blockquotes, code blocks).
+    - **`📖 Sources (N)`** interactive drawer pill to inspect grounded reference notes without UI clutter.
+    - Action bar: Instant clipboard **Copy** with confirmation and **Read Aloud (Web Speech API TTS)**.
+  - **Input Box**:
+    - Floating white card with royal blue focus ring (`rgba(37, 99, 235, 0.14)`).
+    - Auto-growing textarea up to 160px.
+    - Dual-state action button: **Send** arrow when typing, and **Stop** square when streaming.
+
+---
+
+## 📁 Project Directory Layout
+
+```
+jublee-chatbot/
+├── app/
+│   ├── config.py                  # Pydantic Settings & environment variable configuration
+│   ├── ollama/
+│   │   ├── __init__.py
+│   │   └── client.py              # Ollama REST client & StreamingThinkFilter
+│   ├── parser/
+│   │   ├── __init__.py
+│   │   ├── chunker.py             # Header-aware markdown chunking
+│   │   ├── graph_builder.py       # NetworkX knowledge graph & [[WikiLink]] extractor
+│   │   └── obsidian_loader.py     # Obsidian vault reader & YAML frontmatter parser
+│   ├── rag/
+│   │   ├── __init__.py
+│   │   ├── guardrails.py          # Intent classification & boundary protection
+│   │   ├── hybrid_retriever.py    # Master retriever combining Graph + BM25 + Vector
+│   │   └── vector_store.py        # In-memory BM25 index & TF-IDF vector matrix
+│   ├── server/
+│   │   ├── __init__.py
+│   │   ├── api.py                 # FastAPI route handlers & SSE streaming generator
+│   │   └── main.py                # ASGI application entrypoint & static mount
+│   └── static/
+│       ├── css/
+│       │   └── style.css          # Collegiate Blue & White production stylesheet
+│       ├── images/
+│       │   ├── logo.png           # Sahrdaya crest logo (PNG)
+│       │   └── logo.webp          # High-efficiency webp crest logo
+│       ├── js/
+│       │   └── app.js             # Modular chat engine, session manager, & SSE handler
+│       └── index.html             # Clean production single-page application (SPA)
+├── obsidian_vault/                # Knowledge Base (29 markdown records across 9 folders)
+│   ├── Administration/            # College leadership, management, and steering committees
+│   ├── Campus_and_Venues/         # Auditoriums, seminar halls, dining, sports complex
+│   ├── Competitions_and_Registration/ # Hackathons, robotics expos, guidelines, passes
+│   ├── Departments/               # BME, Biotech, CSE, ECE, Civil, Mechanical
+│   ├── Dignitaries/               # Chief guests, keynote speakers, alumni awardees
+│   ├── FAQs_and_Rules/            # Dress code, code of conduct, entry rules
+│   ├── History/                   # 2002 founding, 25-year timeline, NAAC & NBA accreditations
+│   ├── Jubilee/                   # Day 1, 2, and 3 event timelines, inaugural ceremony
+│   └── Index.md                   # Central root navigation index
+├── .env                           # Active environment configuration
+├── .env.example                   # Template environment variables
+├── requirements.txt               # Pinned Python package dependencies
+├── run.py                         # Production server launcher with CLI argument parser
+└── README.md                      # System architecture and operational manual
+```
+
+---
+
+## 📚 Knowledge Base Organization
+
+The knowledge base in [`obsidian_vault/`](file:///home/workshop/jublee-chatbot/obsidian_vault) contains **29 curated markdown documents** organized into 9 categories:
+
+| Category Folder | Key Documents | Content Summary |
+|---|---|---|
+| `Jubilee/` | `Day1_Schedule.md`, `Day2_Schedule.md`, `Day3_Schedule.md`, `Inauguration.md`, `Cultural_Concert.md` | Minute-by-minute timeline, lamp lighting ceremony, cultural performances, pro-shows. |
+| `Dignitaries/` | `Chief_Guests.md`, `Keynote_Speakers.md`, `Alumni_Honorees.md` | Profiles of ISRO scientists, university chancellors, industrial leaders, and honored alumni. |
+| `History/` | `Founding_Story.md`, `Accreditations.md`, `25_Year_Milestones.md` | Established in 2002, NAAC 'A' Grade, NBA accredited programs, institutional milestones. |
+| `Departments/` | `Biomedical_Engineering.md`, `Biotechnology.md`, `Computer_Science.md`, `Electronics_ECE.md` | Department achievements, patented research, student innovations, laboratory showcases. |
+| `Campus_and_Venues/` | `Auditoriums.md`, `Open_Air_Theatre.md`, `Campus_Map.md`, `Dining_and_Refreshments.md` | Venue capacities, parking zones, food courts, registration counters. |
+| `Competitions_and_Registration/` | `Hackathon_24h.md`, `Robotics_Expo.md`, `Registration_Guidelines.md` | Prize pools, rules, submission deadlines, judging criteria, delegate passes. |
+| `Administration/` | `Executive_Leadership.md`, `Steering_Committee.md`, `Helpdesk_Contacts.md` | Patron, Executive Director, Principal, organizing convenors, emergency contacts. |
+| `FAQs_and_Rules/` | `General_FAQs.md`, `Visitor_Guidelines.md`, `Security_and_Parking.md` | Wi-Fi access, dress codes, ID requirements, transport schedules. |
+| Root | `Index.md` | Central navigation index linking all major hubs via `[[WikiLinks]]`. |
+
+---
+
+## 📡 REST & SSE API Reference
+
+### 1. Chat Stream (`POST /api/chat`)
+Streams LLM tokens back to the client using **Server-Sent Events (SSE)**.
+
+- **Request Body**:
+  ```json
+  {
+    "message": "Who is the Chief Guest for the Inauguration?",
+    "history": [
+      {"role": "user", "content": "Hello"},
+      {"role": "assistant", "content": "Welcome to Sahrdaya Silver Jubilee!"}
+    ],
+    "think": false
+  }
+  ```
+
+- **Response Stream (`text/event-stream`)**:
+  ```http
+  data: {"type": "start", "citations": [{"note_title": "Chief Guests", "heading_path": "Inauguration", "score": 0.88, "preview": "Dr. A. S. Kiran, former Chairman of ISRO..."}]}
+
+  data: {"type": "chunk", "content": "The "}
+  data: {"type": "chunk", "content": "Chief "}
+  data: {"type": "chunk", "content": "Guest "}
+  data: {"type": "chunk", "content": "is Dr. A. S. Kiran..."}
+
+  data: {"type": "end", "elapsed_s": 0.82, "citations": [...]}
+  ```
+
+---
+
+### 2. System Status (`GET /api/status`)
+Reports current connectivity status, active model, and knowledge vault metrics.
+
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "app": "Sahrdaya Jubilee AI (SSJ-V3)",
+    "status": "ready",
+    "ollama": {
+      "base_url": "http://100.117.204.55:11434",
+      "active_model": "qwen3:8b",
+      "health": {
+        "status": "online",
+        "latency_ms": 2,
+        "version": "0.18.2"
+      }
+    },
+    "vault": {
+      "total_notes": 29,
+      "total_chunks": 129,
+      "total_links": 166
+    },
+    "config": {
+      "temperature": 0.2,
+      "thinking": false,
+      "strict_mode": true
+    }
+  }
+  ```
+
+---
+
+### 3. Live Model Catalog (`GET /api/models`)
+Queries the remote Ollama server tags endpoint to discover all pulled models.
+
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "models": [
+      {"name": "qwen3:8b", "size": 5242880000, "modified_at": "2026-09-17T08:00:00Z"}
+    ],
+    "active": "qwen3:8b"
+  }
+  ```
+
+---
+
+### 4. Dynamic Configuration Update (`POST /api/config`)
+Allows runtime updates to the Ollama endpoint, model name, and generation parameters without server restarts.
+
+- **Request Body**:
+  ```json
+  {
+    "ollama_base_url": "http://100.117.204.55:11434",
+    "ollama_model": "qwen3:8b",
+    "ollama_thinking": false,
+    "temperature": 0.2,
+    "strict_college_guardrail": true
+  }
+  ```
+
+---
+
+### 5. Re-index Knowledge Vault (`POST /api/reindex`)
+Hot-reloads all `.md` files in `obsidian_vault/`, re-chunks them, and rebuilds the BM25 index and knowledge graph in $<50\text{ms}$.
+
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "message": "Knowledge vault re-indexed successfully",
+    "stats": {
+      "total_notes": 29,
+      "total_chunks": 129,
+      "total_links": 166
+    }
+  }
+  ```
+
+---
+
+## 🚀 Installation & Setup Guide
+
+### 1. Prerequisites
+- **Python**: Version 3.10 or higher.
+- **Operating System**: Linux, macOS, or Windows.
+- **Ollama**: An accessible Ollama instance on your local machine or local area network (LAN).
+
+---
+
+### 2. Setup Virtual Environment
+```bash
+# Navigate to the project root
+cd jublee-chatbot
+
+# Create a dedicated virtual environment
+python3 -m venv venv
+
+# Activate the virtual environment
+# On Linux / macOS:
+source venv/bin/activate
+# On Windows:
+# .\venv\Scripts\activate
+```
+
+---
+
+### 3. Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+---
+
+### 4. Configure Environment
+Copy the example environment template and review your settings:
+```bash
+cp .env.example .env
+```
+
+Ensure your `.env` contains the remote or local Ollama IP:
+```ini
+OLLAMA_BASE_URL=http://100.117.204.55:11434
+OLLAMA_MODEL=qwen3:8b
+OLLAMA_THINKING=false
+APP_PORT=8000
+```
+
+---
+
+### 5. Launch the Server
+Start the application using the launcher script:
 ```bash
 python3 run.py
 ```
-*(Or specify custom port / remote Ollama URL: `python3 run.py --port 8000 --ollama-url http://192.168.1.50:11434`)*
 
-### 2. Open in Your Web Browser
-- **On this computer**: [http://localhost:8000](http://localhost:8000)
-- **On other PCs or mobile phones in the same Wi-Fi network**: `http://<YOUR_LAN_IP>:8000` (the exact IP is displayed in the terminal banner when `run.py` starts).
-
----
-
-## 📡 Connecting to Remote Ollama in Local Network (LAN)
-
-If your Ollama model is running on another PC near you in the same network:
-
-1. **On the PC running Ollama**, make sure Ollama is listening on all network interfaces by starting it with:
-   - **Linux / macOS**: `OLLAMA_HOST=0.0.0.0 ollama serve`
-   - **Windows**: In Environment Variables, set `OLLAMA_HOST` to `0.0.0.0` and restart the Ollama app.
-2. Find the IP of that PC (e.g. `192.168.1.100` via `ipconfig` or `ifconfig`).
-3. **In the Jubilee Chatbot Web UI**:
-   - Click the **⚙️ Settings icon** or the **Ollama status pill** at the top right.
-   - Enter `http://192.168.1.100:11434` in the **Ollama Base URL** field.
-   - Click **"Test LAN"** to verify connection and round-trip latency.
-   - Select your preferred active model (e.g. `llama3.2`, `mistral`, `gemma2`, `phi3`) from the dropdown and click **"Apply Settings"**.
-
----
-
-## 📁 Managing Knowledge Data via Obsidian
-
-The knowledge base is located in [`obsidian_vault/`](file:///home/student/Documents/SSJ-V3/obsidian_vault):
-
-```
-obsidian_vault/
-├── Index.md                                # Central navigation hub
-├── Jubilee/                                # Schedules, themes, inauguration, concert
-├── History/                                # Founding, 25-year timeline, accreditations
-├── Administration/                         # Leadership, steering committee, helpdesk
-├── Dignitaries/                            # Chief Guests, keynote speakers, alumni awards
-├── Departments/                            # CSE, ECE, Mechanical, Civil, etc.
-├── Campus_and_Venues/                      # Main Audi, OAT, Sports Complex, Dining, Gates
-├── Competitions_and_Registration/          # Hackathon, Cultural competitions, Passes
-└── FAQs_and_Rules/                         # General FAQs, Dress code, Code of conduct
+Optional CLI overrides:
+```bash
+# Run on a custom port with a different Ollama host
+python3 run.py --port 8080 --ollama-url http://192.168.1.100:11434 --model qwen3:8b --no-thinking
 ```
 
-### Adding or Modifying Notes:
-- **Option A (In the Web UI)**: Click the **"Knowledge Vault"** tab in the top navigation bar to create, edit, or delete markdown notes directly in your browser.
-- **Option B (In Obsidian App)**: Open the `obsidian_vault/` folder as a vault in the Obsidian desktop application. Add new notes, insert `[[WikiLinks]]` to connect concepts, and save.
-- **To Re-index**: Click the **🔄 Re-index** button in the top navbar. The vector index and knowledge graph will rebuild in under 50ms.
+When started, access the application in your browser:
+- **Local Machine**: [http://localhost:8000](http://localhost:8000)
+- **Campus / LAN Network**: `http://<YOUR_LOCAL_IP>:8000` (printed in the terminal banner)
 
 ---
 
-## 🛠️ REST API Endpoints
+## ⚙️ Configuration & Environment Variables
 
-- `POST /api/chat` - Real-time SSE streaming chat with Guardrails & Hybrid RAG context
-- `GET /api/status` - Live Ollama connectivity and vault statistics
-- `POST /api/config` - Runtime updates for Ollama IP, active model, and temperature
-- `GET /api/models` - Fetches models installed on remote Ollama
-- `POST /api/reindex` - Scans vault, updates embeddings, and rebuilds link graph
-- `GET /api/graph` - D3-compatible node-link data for the Obsidian graph visualizer
-- `GET /api/notes` - Lists all notes grouped by folder
-- `GET /api/notes/{path}` - Retrieves note content and metadata
-- `POST /api/notes` - Creates or edits a markdown note in the vault
+All parameters can be set in `.env` or passed via system environment variables:
+
+| Variable | Type | Default Value | Description |
+|---|---|---|---|
+| `OLLAMA_BASE_URL` | String | `http://100.117.204.55:11434` | Network address of the Ollama server |
+| `OLLAMA_MODEL` | String | `qwen3:8b` | LLM model identifier on the Ollama host |
+| `OLLAMA_THINKING` | Boolean | `false` | When false, suppresses internal thinking delay |
+| `APP_HOST` | String | `0.0.0.0` | Bind IP for the FastAPI server |
+| `APP_PORT` | Integer | `8000` | HTTP port for the FastAPI server |
+| `TEMPERATURE` | Float | `0.2` | Sampling temperature (lower = more deterministic) |
+| `TOP_P` | Float | `0.9` | Nucleus sampling probability |
+| `MAX_TOKENS` | Integer | `1024` | Maximum tokens per generated response |
+| `HYBRID_SEARCH_ALPHA` | Float | `0.5` | Weight between Vector similarity (1.0) and BM25 (0.0) |
+| `TOP_K_CHUNKS` | Integer | `4` | Number of chunks retrieved per query |
+| `GRAPH_HOPS` | Integer | `1` | Graph neighbor traversal depth |
+| `STRICT_COLLEGE_GUARDRAIL` | Boolean | `true` | When true, rejects queries unrelated to Sahrdaya |
+
+---
+
+## 🛠️ Troubleshooting & Best Practices
+
+### 1. Ollama Connection Issues
+- **Symptom**: Sidebar footer shows *"Campus Knowledge Portal · Offline"*.
+- **Fix**:
+  1. Confirm the host machine running Ollama has network exposure enabled:
+     ```bash
+     # Linux / macOS
+     OLLAMA_HOST=0.0.0.0:11434 ollama serve
+     ```
+  2. Ping the host from the chatbot machine:
+     ```bash
+     curl http://100.117.204.55:11434/api/tags
+     ```
+  3. Ensure no firewall (UFW / Windows Defender) is blocking TCP port `11434`.
+
+---
+
+### 2. Updating Campus Knowledge Without Restarting
+- **Workflow**:
+  1. Edit, add, or delete any `.md` file in `obsidian_vault/`.
+  2. In the web interface, click the **Settings Cog (⚙️)** in the sidebar footer and click **"Sync Knowledge Vault"**, or send a POST request:
+     ```bash
+     curl -X POST http://localhost:8000/api/reindex
+     ```
+  3. The knowledge graph and BM25 index reload instantly with zero downtime.
+
+---
+
+### 3. Production Deployment with systemd
+To run the server continuously in production as a Linux systemd service:
+
+```ini
+# /etc/systemd/system/jubilee-chatbot.service
+[Unit]
+Description=Sahrdaya Silver Jubilee AI Knowledge Engine
+After=network.target
+
+[Service]
+User=workshop
+WorkingDirectory=/home/workshop/jublee-chatbot
+ExecStart=/home/workshop/jublee-chatbot/venv/bin/python3 run.py
+Restart=always
+RestartSec=3
+EnvironmentFile=/home/workshop/jublee-chatbot/.env
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start the service:
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable jubilee-chatbot
+sudo systemctl start jubilee-chatbot
+```
+
+---
+
+## 📜 License & Credits
+
+- **Institution**: [Sahrdaya College of Engineering & Technology](https://sahrdaya.ac.in), Kodakara, Thrissur, Kerala.
+- **Event**: Sahrdaya Silver Jubilee Celebrations (2002–2027).
+- **Core Engine**: Built with FastAPI, NetworkX, BM25, and Ollama.
