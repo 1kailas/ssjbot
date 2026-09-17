@@ -3,552 +3,294 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sahrdaya Silver Jubilee AI | SSJ-V3 Knowledge Portal</title>
+    <title>Sahrdaya Jubilee AI — Official Knowledge Assistant</title>
     
-    <!-- Typography & Icons -->
+    <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     
-    <!-- Client Libraries -->
+    <!-- Markdown & Sanitization -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
     
     <link rel="stylesheet" href="/static/css/style.css">
 </head>
-<body class="theme-dark">
-    <!-- Main Shell -->
-    <div class="app-shell">
-        
-        <!-- 1. LEFT SIDEBAR NAVIGATION -->
-        <aside class="app-sidebar" id="appSidebar">
-            <!-- Brand & Crest -->
-            <div class="sidebar-brand">
-                <div class="brand-crest">
-                    <img src="/static/images/logo.png" alt="Sahrdaya Logo" class="sahrdaya-sidebar-logo">
-                </div>
-                <div class="brand-info">
-                    <div class="brand-name-wrap">
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Backdrop for Mobile -->
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Left Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="brand-logo">
+                    <div class="brand-text">
                         <span class="brand-name">SAHRDAYA</span>
-                        <span class="badge-tag">SSJ-V3</span>
+                        <span class="brand-badge">SILVER JUBILEE</span>
                     </div>
-                    <span class="brand-sub">Silver Jubilee Portal</span>
                 </div>
-                <button class="sidebar-toggle-btn" id="btnToggleSidebar" title="Collapse Sidebar">
-                    <i class="fa-solid fa-bars-staggered"></i>
+                <button class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Close sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             </div>
 
-            <!-- New Chat Action -->
-            <div class="sidebar-action-wrap">
+            <div class="sidebar-action">
                 <button class="btn-new-chat" id="btnNewChat">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>New Consultation</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>New Chat</span>
+                    <kbd class="shortcut-kbd">⌘K</kbd>
                 </button>
             </div>
 
-            <!-- Category Fast Jump -->
-            <div class="sidebar-section">
-                <div class="sidebar-section-title">
-                    <span>EXPLORE TOPICS</span>
+            <!-- Chat History -->
+            <div class="sidebar-history">
+                <div class="history-label-row">
+                    <span class="history-label">Recent Conversations</span>
+                    <button class="btn-clear-all" id="btnClearHistory" title="Clear all chat history">Clear</button>
                 </div>
-                <nav class="sidebar-nav">
-                    <button class="nav-item-btn" data-topic="schedule">
-                        <i class="fa-regular fa-calendar-check" style="color: #B39238;"></i>
-                        <span>Event Schedules</span>
-                    </button>
-                    <button class="nav-item-btn" data-topic="inauguration">
-                        <i class="fa-solid fa-landmark-dome" style="color: #182668;"></i>
-                        <span>Inauguration & Guests</span>
-                    </button>
-                    <button class="nav-item-btn" data-topic="cultural">
-                        <i class="fa-solid fa-masks-theater" style="color: #C5A64E;"></i>
-                        <span>Cultural Night Concert</span>
-                    </button>
-                    <button class="nav-item-btn" data-topic="hackathon">
-                        <i class="fa-solid fa-code" style="color: #4F63AC;"></i>
-                        <span>24h Hackathon & Prizes</span>
-                    </button>
-                    <button class="nav-item-btn" data-topic="history">
-                        <i class="fa-solid fa-building-columns" style="color: #8C6D23;"></i>
-                        <span>History & Accreditations</span>
-                    </button>
-                    <button class="nav-item-btn" data-topic="venues">
-                        <i class="fa-solid fa-map-location-dot" style="color: #2A3B8F;"></i>
-                        <span>Venues & Campus Map</span>
-                    </button>
-                    <button class="nav-item-btn" data-topic="faq">
-                        <i class="fa-regular fa-circle-question" style="color: #9CA3AF;"></i>
-                        <span>Guidelines & FAQ</span>
-                    </button>
-                </nav>
-            </div>
-
-            <!-- Chat Session History -->
-            <div class="sidebar-section flex-fill">
-                <div class="sidebar-section-title">
-                    <span>RECENT INQUIRIES</span>
-                    <button class="btn-text-xs" id="btnClearHistory" title="Clear Inquiries">Clear</button>
-                </div>
-                <div class="chat-history-list" id="chatHistoryList">
-                    <!-- Dynamic chat item list -->
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">No previous conversations</div>
                 </div>
             </div>
 
-            <!-- Status Footer -->
+            <!-- Sidebar Footer -->
             <div class="sidebar-footer">
-                <div class="status-indicator-card" id="sidebarStatusCard" title="Ollama & Knowledge Engine Status">
-                    <div class="status-indicator-dot online" id="globalStatusDot"></div>
-                    <div class="status-indicator-text">
-                        <div class="status-title" id="statusTitle">Ollama Local (Online)</div>
-                        <div class="status-meta" id="statusMeta">qwen2.5:3b • 27 Vault Notes</div>
+                <div class="system-status" id="systemStatus">
+                    <span class="status-indicator-dot online" id="statusDot"></span>
+                    <div class="status-info">
+                        <div class="status-model" id="statusModel">qwen3:8b</div>
+                        <div class="status-sub" id="statusSub">Remote Ollama · Online</div>
                     </div>
                 </div>
+                <button class="btn-settings-trigger" id="btnOpenSettings" title="Settings & Parameters" aria-label="Open Settings">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
             </div>
         </aside>
 
-        <!-- 2. MAIN WORKSPACE -->
-        <div class="app-main">
-            
+        <!-- Main Workspace -->
+        <main class="main-content">
             <!-- Top App Bar -->
-            <header class="app-topbar">
-                <div class="topbar-left">
-                    <button class="mobile-menu-btn" id="btnMobileMenu">
-                        <i class="fa-solid fa-bars"></i>
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="btn-toggle-sidebar" id="btnToggleSidebar" aria-label="Toggle Sidebar">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
                     </button>
-                    
-                    <!-- Segmented View Tabs -->
-                    <div class="segmented-tabs">
-                        <button class="seg-tab active" data-view="chat">
-                            <i class="fa-solid fa-comments"></i>
-                            <span>Sahrdaya Assistant</span>
-                        </button>
-                        <button class="seg-tab" data-view="timeline">
-                            <i class="fa-solid fa-timeline"></i>
-                            <span>Jubilee Timeline</span>
-                        </button>
-                        <button class="seg-tab" data-view="graph">
-                            <i class="fa-solid fa-diagram-project"></i>
-                            <span>Obsidian Graph</span>
-                        </button>
-                        <button class="seg-tab" data-view="vault">
-                            <i class="fa-solid fa-book-open"></i>
-                            <span>Knowledge Vault</span>
-                        </button>
+                    <div class="conversation-title-wrap">
+                        <h1 class="conversation-title" id="conversationTitle">New Consultation</h1>
+                        <span class="conversation-subtitle" id="conversationSubtitle">Sahrdaya Silver Jubilee Official AI Guide</span>
                     </div>
                 </div>
 
-                <div class="topbar-right">
-                    <!-- Quick Info Stats Pill -->
-                    <div class="stats-counter-pill" id="vaultStatsPill">
-                        <i class="fa-solid fa-database"></i>
-                        <span>27 Notes</span>
-                        <span class="sep">•</span>
-                        <span>156 Links</span>
+                <div class="header-right">
+                    <div class="model-badge" id="headerModelBadge" title="Active LLM Engine">
+                        <span class="badge-dot"></span>
+                        <span class="badge-label">qwen3:8b</span>
                     </div>
-
-                    <!-- Reindex Button -->
-                    <button class="topbar-btn" id="btnReindexVault" title="Re-index Obsidian Knowledge Vault">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                        <span class="btn-label-desktop">Sync Index</span>
-                    </button>
-
-                    <!-- Settings Button -->
-                    <button class="topbar-btn" id="btnOpenSettingsModal" title="Settings & Parameters">
-                        <i class="fa-solid fa-sliders"></i>
+                    <button class="header-icon-btn" id="btnHeaderNewChat" title="New Chat" aria-label="Start New Chat">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                     </button>
                 </div>
             </header>
 
-            <!-- Workspace Body Views -->
-            <main class="app-viewport">
-                
-                <!-- VIEW 1: CHAT & CONSULTATION VIEW -->
-                <section class="viewport-view active" id="view-chat">
-                    <div class="chat-workspace">
-                        
-                        <!-- Chat Stream Pane -->
-                        <div class="chat-stream-pane">
-                            <div class="messages-container" id="messagesContainer">
-                                
-                                <!-- Hero Welcome Banner -->
-                                <div class="jubilee-hero-card" id="jubileeHero">
-                                    <div class="hero-logo-banner">
-                                        <img src="/static/images/logo.png" alt="Sahrdaya Logo" class="hero-sahrdaya-logo">
-                                    </div>
-                                    <div class="hero-badge">
-                                        <i class="fa-solid fa-certificate"></i>
-                                        <span>SAHRDAYA SILVER JUBILEE (2002 - 2027)</span>
-                                    </div>
-                                    <h2 class="hero-title">Sahrdaya College of Engineering & Technology</h2>
-                                    <p class="hero-desc">
-                                        Welcome to the official <strong>Sahrdaya Silver Jubilee AI Assistant (SSJ-V3)</strong>. Ask anything about our Jubilee celebration schedule, college history, Biomedical & Biotech achievements, CSE/ECE innovations, dignitaries, cultural concerts, and campus facilities at Kodakara.
-                                    </p>
-
-                                    <!-- Quick Highlight Stats -->
-                                    <div class="hero-stats-row">
-                                        <div class="hero-stat-card">
-                                            <div class="stat-num">25+</div>
-                                            <div class="stat-label">Years of Excellence</div>
-                                        </div>
-                                        <div class="hero-stat-card">
-                                            <div class="stat-num">3 Days</div>
-                                            <div class="stat-label">Grand Celebration</div>
-                                        </div>
-                                        <div class="hero-stat-card">
-                                            <div class="stat-num">Top 15</div>
-                                            <div class="stat-label">Engg College Kerala</div>
-                                        </div>
-                                        <div class="hero-stat-card">
-                                            <div class="stat-num">1800+</div>
-                                            <div class="stat-label">Students & Alumni</div>
-                                        </div>
-                                    </div>
-
-                                    <!-- Categorized Prompt Cards -->
-                                    <div class="prompt-cards-grid">
-                                        <button class="action-prompt-card" data-prompt="What is the complete schedule and timeline for Day 1 of the Jubilee?">
-                                            <div class="prompt-card-icon" style="color: #182668; background: rgba(24, 38, 104, 0.1);">
-                                                <i class="fa-solid fa-calendar-day"></i>
-                                            </div>
-                                            <div class="prompt-card-body">
-                                                <div class="prompt-card-title">Day 1 Inauguration Schedule</div>
-                                                <div class="prompt-card-sub">Timings, lamp lighting & keynotes</div>
-                                            </div>
-                                        </button>
-
-                                        <button class="action-prompt-card" data-prompt="Who is the Chief Guest for the Inauguration Ceremony and what are their credentials?">
-                                            <div class="prompt-card-icon" style="color: #4F63AC; background: rgba(79, 99, 172, 0.1);">
-                                                <i class="fa-solid fa-user-tie"></i>
-                                            </div>
-                                            <div class="prompt-card-body">
-                                                <div class="prompt-card-title">Chief Guest Profile</div>
-                                                <div class="prompt-card-sub">ISRO Visionary Dr. A. S. Kiran</div>
-                                            </div>
-                                        </button>
-
-                                        <button class="action-prompt-card" data-prompt="Where and when is the Grand Cultural Night happening, and who is performing?">
-                                            <div class="prompt-card-icon" style="color: #C5A64E; background: rgba(197, 166, 78, 0.12);">
-                                                <i class="fa-solid fa-microphone-lines"></i>
-                                            </div>
-                                            <div class="prompt-card-body">
-                                                <div class="prompt-card-title">Grand Cultural Concert</div>
-                                                <div class="prompt-card-sub">Celebrity concert at Open Air Theatre</div>
-                                            </div>
-                                        </button>
-
-                                        <button class="action-prompt-card" data-prompt="What are the details, tracks, and cash prizes for the 24-Hour Jubilee Hackathon?">
-                                            <div class="prompt-card-icon" style="color: #1A2978; background: rgba(26, 41, 120, 0.1);">
-                                                <i class="fa-solid fa-laptop-code"></i>
-                                            </div>
-                                            <div class="prompt-card-body">
-                                                <div class="prompt-card-title">24-Hour Hackathon</div>
-                                                <div class="prompt-card-sub">AI & IoT tracks, ₹1.5L 1st prize</div>
-                                            </div>
-                                        </button>
-
-                                        <button class="action-prompt-card" data-prompt="Tell me about Sahrdaya's founding history, IDET trust, and NAAC accreditation.">
-                                            <div class="prompt-card-icon" style="color: #B39238; background: rgba(179, 146, 56, 0.1);">
-                                                <i class="fa-solid fa-award"></i>
-                                            </div>
-                                            <div class="prompt-card-body">
-                                                <div class="prompt-card-title">Heritage & Accreditations</div>
-                                                <div class="prompt-card-sub">2002 IDET founding to Silver Jubilee</div>
-                                            </div>
-                                        </button>
-
-                                        <button class="action-prompt-card" data-prompt="Where are the main parking zones, entry gates, and dining areas located?">
-                                            <div class="prompt-card-icon" style="color: #2A3B8F; background: rgba(42, 59, 143, 0.1);">
-                                                <i class="fa-solid fa-square-parking"></i>
-                                            </div>
-                                            <div class="prompt-card-body">
-                                                <div class="prompt-card-title">Parking & Campus Map</div>
-                                                <div class="prompt-card-sub">Gates 1, 2, 3 & Dining Lawns guide</div>
-                                            </div>
-                                        </button>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                            <!-- Input Bar Area -->
-                            <div class="chat-input-container">
-                                <form id="mainChatForm" class="input-form-card">
-                                    <div class="input-prefix-icon">
-                                        <i class="fa-solid fa-sparkles"></i>
-                                    </div>
-                                    <textarea 
-                                        id="chatQueryInput" 
-                                        rows="1" 
-                                        placeholder="Ask about Jubilee schedules, dignitaries, history, competitions, venues..."
-                                        autocomplete="off"
-                                    ></textarea>
-                                    <div class="input-btn-group">
-                                        <button type="button" class="btn-input-icon" id="btnVoiceReadToggle" title="Audio Speech Toggle">
-                                            <i class="fa-solid fa-volume-high"></i>
-                                        </button>
-                                        <button type="submit" class="btn-input-send" id="btnSendMessage" title="Send Question">
-                                            <i class="fa-solid fa-arrow-up"></i>
-                                        </button>
-                                    </div>
-                                </form>
-                                <div class="input-footer-note">
-                                    <span><i class="fa-solid fa-shield-halved"></i> Strict College Boundary Active</span>
-                                    <span class="sep">•</span>
-                                    <span>Hybrid RAG + Obsidian Knowledge Graph</span>
-                                </div>
-                            </div>
+            <!-- Scrollable Messages Container -->
+            <div class="chat-viewport" id="chatViewport">
+                <div class="messages-container" id="messagesContainer">
+                    <!-- Welcome Hero (shown when 0 messages) -->
+                    <div class="welcome-hero" id="welcomeHero">
+                        <div class="welcome-crest">
+                            <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="welcome-logo">
                         </div>
+                        <div class="welcome-tag">OFFICIAL KNOWLEDGE ENGINE</div>
+                        <h2 class="welcome-title">Sahrdaya Silver Jubilee Assistant</h2>
+                        <p class="welcome-desc">
+                            Ask anything about the 25-year milestone celebration: 3-day event schedules, chief guests,
+                            cultural concerts, tech symposium, departments, venues, and campus guidelines.
+                        </p>
 
-                        <!-- Right Citations & Graph Context Sidebar -->
-                        <aside class="citations-sidebar" id="citationsSidebar">
-                            <div class="citations-sidebar-header">
-                                <div class="sidebar-header-title">
-                                    <i class="fa-solid fa-quote-left"></i>
-                                    <span>Verified Citations</span>
+                        <!-- Prompt Starter Cards -->
+                        <div class="starter-cards-grid">
+                            <button class="starter-card" data-prompt="What is the complete schedule of events for Day 1 of the Jubilee?">
+                                <div class="starter-icon">📅</div>
+                                <div class="starter-content">
+                                    <div class="starter-title">Day 1 Schedule</div>
+                                    <div class="starter-sub">Inauguration, MedTech &amp; AI expos</div>
                                 </div>
-                                <span class="badge-counter" id="sourcesCounterBadge">0 sources</span>
-                            </div>
+                            </button>
 
-                            <div class="citations-sidebar-body" id="citationsCardsList">
-                                <div class="sidebar-empty-state">
-                                    <div class="empty-icon-wrap">
-                                        <i class="fa-solid fa-network-wired"></i>
-                                    </div>
-                                    <h4>No Active References</h4>
-                                    <p>When you ask a question, matching document chunks and confidence scores will appear here.</p>
+                            <button class="starter-card" data-prompt="Who is the Chief Guest for the Jubilee Inauguration Ceremony?">
+                                <div class="starter-icon">🌟</div>
+                                <div class="starter-content">
+                                    <div class="starter-title">Chief Guests</div>
+                                    <div class="starter-sub">ISRO scientists &amp; keynote dignitaries</div>
                                 </div>
-                            </div>
+                            </button>
 
-                            <!-- 1-Hop Connected Topics Section -->
-                            <div class="connected-topics-box" id="connectedTopicsBox" style="display: none;">
-                                <div class="topics-box-header">
-                                    <i class="fa-solid fa-diagram-successor"></i>
-                                    <span>Graph Connected Notes</span>
+                            <button class="starter-card" data-prompt="Tell me about Sahrdaya College's history, founding year, and accreditations.">
+                                <div class="starter-icon">🏛️</div>
+                                <div class="starter-content">
+                                    <div class="starter-title">College Heritage</div>
+                                    <div class="starter-sub">Founded 2002, NAAC, NBA, and milestones</div>
                                 </div>
-                                <div class="topics-tags-cloud" id="connectedNotesCloud"></div>
-                            </div>
-                        </aside>
+                            </button>
 
-                    </div>
-                </section>
-
-                <!-- VIEW 2: INTERACTIVE CELEBRATION TIMELINE -->
-                <section class="viewport-view" id="view-timeline">
-                    <div class="timeline-workspace">
-                        <div class="timeline-header-bar">
-                            <div>
-                                <h2 class="section-heading">Jubilee Celebration Timeline (Oct 24 - 26)</h2>
-                                <p class="section-sub">Comprehensive multi-day schedule of inaugurations, symposiums, alumni meets, and concerts.</p>
-                            </div>
-                            <div class="timeline-day-filter">
-                                <button class="btn-day-tab active" data-day="1">Day 1 (Oct 24)</button>
-                                <button class="btn-day-tab" data-day="2">Day 2 (Oct 25)</button>
-                                <button class="btn-day-tab" data-day="3">Day 3 (Oct 26)</button>
-                            </div>
-                        </div>
-
-                        <div class="timeline-events-container" id="timelineEventsContainer">
-                            <!-- Populated dynamically via JS -->
+                            <button class="starter-card" data-prompt="What technical competitions, hackathons, and prize pools are organized?">
+                                <div class="starter-icon">🏆</div>
+                                <div class="starter-content">
+                                    <div class="starter-title">Competitions &amp; Hackathon</div>
+                                    <div class="starter-sub">24h Hackathon, registration rules &amp; awards</div>
+                                </div>
+                            </button>
                         </div>
                     </div>
-                </section>
-
-                <!-- VIEW 3: OBSIDIAN FORCE GRAPH VIEW -->
-                <section class="viewport-view" id="view-graph">
-                    <div class="graph-workspace">
-                        <div class="graph-control-bar">
-                            <div class="graph-info-group">
-                                <span class="graph-title"><i class="fa-solid fa-circle-nodes"></i> Knowledge Graph Visualizer</span>
-                                <span class="stat-badge" id="graphNodesCount">27 Notes</span>
-                                <span class="stat-badge" id="graphEdgesCount">156 Relationships</span>
-                            </div>
-                            <div class="graph-actions-group">
-                                <div class="graph-search-input-wrap">
-                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                    <input type="text" id="graphSearchInput" placeholder="Find note in graph...">
-                                </div>
-                                <button class="btn-icon-control" id="btnCenterGraph" title="Reset Zoom & Center">
-                                    <i class="fa-solid fa-compress"></i>
-                                </button>
-                                <button class="btn-icon-control" id="btnReloadGraph" title="Reload Graph Physics">
-                                    <i class="fa-solid fa-arrows-rotate"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="graph-canvas-wrap" id="graphCanvasWrap">
-                            <canvas id="obsidianGraphCanvas"></canvas>
-                            <div class="canvas-tooltip" id="canvasTooltip"></div>
-                        </div>
-
-                        <!-- Graph Note Drawer Inspector -->
-                        <div class="graph-drawer" id="graphDrawer">
-                            <div class="drawer-header">
-                                <h3 id="drawerNoteTitle">Note Overview</h3>
-                                <button class="btn-drawer-close" id="btnCloseDrawer"><i class="fa-solid fa-xmark"></i></button>
-                            </div>
-                            <div class="drawer-meta" id="drawerNoteMeta"></div>
-                            <div class="drawer-body markdown-rendered" id="drawerNoteBody"></div>
-                            <div class="drawer-footer">
-                                <button class="btn-secondary-sm" id="btnOpenInVaultFromDrawer">
-                                    <i class="fa-solid fa-book-open"></i> Open in Vault Explorer
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- VIEW 4: OBSIDIAN VAULT EXPLORER & EDITOR -->
-                <section class="viewport-view" id="view-vault">
-                    <div class="vault-workspace">
-                        
-                        <!-- Vault File Tree -->
-                        <aside class="vault-tree-pane">
-                            <div class="pane-header">
-                                <h3><i class="fa-solid fa-folder-tree"></i> Vault Notes</h3>
-                                <button class="btn-primary-sm" id="btnCreateNewNote">
-                                    <i class="fa-solid fa-plus"></i> New Note
-                                </button>
-                            </div>
-                            <div class="pane-search-box">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                                <input type="text" id="vaultFilterInput" placeholder="Search notes...">
-                            </div>
-                            <div class="tree-scroll-container" id="vaultTreeContainer"></div>
-                        </aside>
-
-                        <!-- Vault Note Preview & Editor Pane -->
-                        <div class="vault-content-pane">
-                            <div class="content-pane-header">
-                                <div class="note-breadcrumb-wrap">
-                                    <i class="fa-regular fa-file-lines"></i>
-                                    <span id="activeNotePathDisplay">Select a note to read or edit</span>
-                                </div>
-                                <div class="note-action-btns">
-                                    <button class="btn-secondary-sm" id="btnToggleNoteEdit">
-                                        <i class="fa-solid fa-pen-to-square"></i> Edit Note
-                                    </button>
-                                    <button class="btn-primary-sm" id="btnSaveNoteChanges" style="display: none;">
-                                        <i class="fa-solid fa-floppy-disk"></i> Save & Re-index
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="content-pane-body">
-                                <div class="rendered-markdown-view" id="vaultNotePreviewArea">
-                                    <div class="empty-vault-prompt">
-                                        <i class="fa-regular fa-file-lines"></i>
-                                        <p>Select any note from the tree on the left to read its full markdown content and cross-references.</p>
-                                    </div>
-                                </div>
-                                <textarea id="vaultRawEditor" class="raw-markdown-textarea" style="display: none;"></textarea>
-                            </div>
-                        </div>
-
-                    </div>
-                </section>
-
-            </main>
-        </div>
-
-    </div>
-
-    <!-- 3. GLOBAL SETTINGS MODAL -->
-    <div class="modal-backdrop" id="globalSettingsModal">
-        <div class="modal-card">
-            <div class="modal-card-header">
-                <div class="modal-title-wrap">
-                    <i class="fa-solid fa-sliders"></i>
-                    <h3>Engine & Knowledge Settings</h3>
                 </div>
-                <button class="btn-modal-close" id="btnCloseModal"><i class="fa-solid fa-xmark"></i></button>
             </div>
 
-            <div class="modal-card-body">
-                <!-- Ollama Connection -->
-                <div class="form-group">
-                    <label class="form-label" for="settingOllamaUrl">
-                        <span class="label-main">Ollama Endpoint URL</span>
-                        <span class="label-hint">Local (`http://localhost:11434`) or LAN IP (`http://192.168.x.x:11434`)</span>
+            <!-- Sticky Message Input Area -->
+            <div class="input-container">
+                <div class="input-card">
+                    <form class="input-form" id="chatForm">
+                        <textarea
+                            id="chatInput"
+                            class="chat-textarea"
+                            placeholder="Ask anything about the Silver Jubilee events, history, venues..."
+                            rows="1"
+                            autofocus
+                        ></textarea>
+                        
+                        <div class="input-actions">
+                            <button type="button" class="btn-stop-stream" id="btnStopStream" title="Stop generating" style="display: none;">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                            </button>
+                            <button type="submit" class="btn-send" id="btnSend" disabled aria-label="Send message">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                                    <polyline points="5 12 12 5 19 12"></polyline>
+                                </svg>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="input-disclaimer">
+                    Sahrdaya Jubilee AI retrieves verified records from campus archives. Check official campus bulletin boards for live updates.
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Citations Drawer / Modal -->
+    <div class="citations-modal-overlay" id="citationsModal">
+        <div class="citations-sheet">
+            <div class="citations-sheet-header">
+                <div class="citations-sheet-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>Verified Knowledge Sources</span>
+                </div>
+                <button class="btn-close-sheet" id="btnCloseCitations" aria-label="Close citations">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="citations-sheet-body" id="citationsList">
+                <!-- Dynamic Citations Content -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Production Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <h3 class="modal-title">System Settings</h3>
+                    <span class="modal-subtitle">Configure AI model, Ollama host, and guardrails</span>
+                </div>
+                <button class="modal-close-btn" id="btnCloseSettings" aria-label="Close settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Host URL -->
+                <div class="setting-item">
+                    <label class="setting-label" for="settingOllamaUrl">
+                        <span class="setting-label-text">Ollama Host Address</span>
+                        <span class="setting-label-desc">LAN or remote IP hosting the Ollama daemon</span>
                     </label>
-                    <div class="input-addon-group">
-                        <input type="text" id="settingOllamaUrl" class="form-control" placeholder="http://100.117.204.55:11434">
-                        <button type="button" class="btn-primary-sm" id="btnTestOllamaConnection">
-                            <i class="fa-solid fa-satellite-dish"></i> Test
-                        </button>
+                    <div class="input-with-button">
+                        <input type="text" id="settingOllamaUrl" class="text-input" placeholder="http://100.117.204.55:11434">
+                        <button type="button" class="btn-secondary-action" id="btnTestConnection">Test</button>
                     </div>
-                    <div class="connection-status-msg" id="settingConnectionFeedback"></div>
+                    <div class="connection-feedback" id="connectionFeedback"></div>
                 </div>
 
-                <!-- Model Selector -->
-                <div class="form-group">
-                    <label class="form-label" for="settingOllamaModel">
-                        <span class="label-main">Active LLM Model</span>
-                        <span class="label-hint">Select from models available on the Ollama host</span>
+                <!-- Model Selection -->
+                <div class="setting-item">
+                    <label class="setting-label" for="settingOllamaModel">
+                        <span class="setting-label-text">Active Language Model</span>
+                        <span class="setting-label-desc">Currently loaded model on your Ollama server</span>
                     </label>
-                    <div class="input-addon-group">
-                        <select id="settingOllamaModel" class="form-control"></select>
-                        <button type="button" class="btn-secondary-sm" id="btnRefreshModelsDropdown" title="Refresh available models">
-                            <i class="fa-solid fa-arrows-rotate"></i>
+                    <div class="input-with-button">
+                        <select id="settingOllamaModel" class="select-input">
+                            <option value="qwen3:8b">qwen3:8b</option>
+                        </select>
+                        <button type="button" class="btn-icon-action" id="btnRefreshModels" title="Refresh available models">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- Model Thinking / Reasoning Switch -->
-                <div class="form-switch-row">
-                    <div class="switch-text">
-                        <div class="switch-title">Model Thinking / Reasoning Mode</div>
-                        <div class="switch-desc">Disabled for immediate, direct responses (Recommended: OFF)</div>
+                <!-- Switches -->
+                <div class="setting-switch-row">
+                    <div class="switch-info">
+                        <div class="switch-title">Direct Response Mode (No Thinking)</div>
+                        <div class="switch-desc">Eliminates reasoning delay for immediate, direct answers</div>
                     </div>
-                    <label class="modern-switch">
+                    <label class="toggle-switch">
                         <input type="checkbox" id="settingThinkingMode">
-                        <span class="switch-track"></span>
+                        <span class="toggle-track"></span>
                     </label>
                 </div>
 
-                <!-- Guardrail Strictness Switch -->
-                <div class="form-switch-row">
-                    <div class="switch-text">
-                        <div class="switch-title">Strict College Scope Guardrails</div>
-                        <div class="switch-desc">Exclusively answer questions about the College & Jubilee events</div>
+                <div class="setting-switch-row">
+                    <div class="switch-info">
+                        <div class="switch-title">Strict College Guardrails</div>
+                        <div class="switch-desc">Politely rejects out-of-scope external questions</div>
                     </div>
-                    <label class="modern-switch">
+                    <label class="toggle-switch">
                         <input type="checkbox" id="settingStrictGuardrail" checked>
-                        <span class="switch-track"></span>
+                        <span class="toggle-track"></span>
                     </label>
                 </div>
 
-                <!-- Sliders: Temperature & Hybrid Alpha -->
-                <div class="form-group">
-                    <div class="slider-label-row">
-                        <span class="label-main">Generation Temperature</span>
-                        <span class="slider-badge" id="sliderTempVal">0.2</span>
+                <!-- Temperature -->
+                <div class="setting-item">
+                    <div class="slider-header">
+                        <span class="setting-label-text">Creativity / Temperature</span>
+                        <span class="slider-val" id="tempValueDisplay">0.2</span>
                     </div>
-                    <input type="range" class="form-range" id="settingTemperature" min="0.0" max="1.0" step="0.05" value="0.2">
+                    <input type="range" id="settingTemperature" class="range-slider" min="0.0" max="1.0" step="0.05" value="0.2">
                 </div>
 
-                <div class="form-group">
-                    <div class="slider-label-row">
-                        <span class="label-main">Hybrid Search Alpha (Vector vs BM25)</span>
-                        <span class="slider-badge" id="sliderAlphaVal">0.65 (Semantic)</span>
-                    </div>
-                    <input type="range" class="form-range" id="settingHybridAlpha" min="0.0" max="1.0" step="0.05" value="0.65">
+                <!-- Knowledge Sync -->
+                <div class="setting-item">
+                    <button type="button" class="btn-sync-vault" id="btnReindexVault">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        <span>Sync Knowledge Vault (29 Notes)</span>
+                    </button>
+                    <div class="sync-status-msg" id="syncStatusMsg"></div>
                 </div>
             </div>
 
-            <div class="modal-card-footer">
-                <button class="btn-secondary" id="btnCancelModal">Cancel</button>
-                <button class="btn-primary" id="btnApplyModalSettings"><i class="fa-solid fa-check"></i> Save & Apply</button>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" id="btnCancelSettings">Cancel</button>
+                <button type="button" class="btn-save" id="btnSaveSettings">Save Changes</button>
             </div>
         </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="/static/js/graph.js"></script>
-    <script src="/static/js/settings.js"></script>
+    <!-- Application Script -->
     <script src="/static/js/app.js"></script>
 </body>
 </html>

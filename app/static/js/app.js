@@ -1,348 +1,335 @@
-// ==========================================================================
-// COLLEGE JUBILEE AI ASSISTANT (SSJ-V3) - PROFESSIONAL APPLICATION CONTROLLER
-// ==========================================================================
+/* ==========================================================================
+   SAHRDAYA SILVER JUBILEE AI — PRODUCTION APPLICATION ENGINE
+   Robust, Modular, Accessible Chat Architecture
+   ========================================================================== */
 
 class JubileeApp {
     constructor() {
-        this.history = [];
-        this.sessions = this.loadStoredSessions();
-        this.currentSessionId = Date.now().toString();
-        this.isVoiceReadingEnabled = false;
-        this.activeNotePath = null;
-        this.isEditingVaultNote = false;
+        /* --- State --- */
+        this.sessions = this.loadSessions();
+        this.currentSessionId = null;
+        this.currentMessages = [];
+        this.isStreaming = false;
+        this.abortController = null;
+        this.activeCitations = [];
+        this.speechSynthesis = window.speechSynthesis || null;
+        this.currentUtterance = null;
+        this.userScrolledUp = false;
 
-        // Cache DOM elements
-        this.appSidebar = document.getElementById('appSidebar');
+        /* --- DOM Elements --- */
+        this.sidebar = document.getElementById('sidebar');
+        this.sidebarBackdrop = document.getElementById('sidebarBackdrop');
+        this.btnToggleSidebar = document.getElementById('btnToggleSidebar');
+        this.sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+
         this.messagesContainer = document.getElementById('messagesContainer');
-        this.chatQueryInput = document.getElementById('chatQueryInput');
-        this.mainChatForm = document.getElementById('mainChatForm');
-        this.btnSendMessage = document.getElementById('btnSendMessage');
-        this.btnVoiceReadToggle = document.getElementById('btnVoiceReadToggle');
-        this.chatHistoryList = document.getElementById('chatHistoryList');
-        
-        this.citationsCardsList = document.getElementById('citationsCardsList');
-        this.sourcesCounterBadge = document.getElementById('sourcesCounterBadge');
-        this.connectedTopicsBox = document.getElementById('connectedTopicsBox');
-        this.connectedNotesCloud = document.getElementById('connectedNotesCloud');
-        
-        this.initSidebar();
-        this.initTabs();
-        this.initChat();
-        this.initTimeline();
-        this.initVaultExplorer();
-        this.renderHistoryList();
+        this.chatViewport = document.getElementById('chatViewport');
+        this.welcomeHero = document.getElementById('welcomeHero');
+        this.conversationTitle = document.getElementById('conversationTitle');
+        this.headerModelBadge = document.getElementById('headerModelBadge');
+
+        this.chatForm = document.getElementById('chatForm');
+        this.chatInput = document.getElementById('chatInput');
+        this.btnSend = document.getElementById('btnSend');
+        this.btnStopStream = document.getElementById('btnStopStream');
+
+        this.btnNewChat = document.getElementById('btnNewChat');
+        this.btnHeaderNewChat = document.getElementById('btnHeaderNewChat');
+        this.btnClearHistory = document.getElementById('btnClearHistory');
+        this.historyList = document.getElementById('historyList');
+
+        this.statusDot = document.getElementById('statusDot');
+        this.statusModel = document.getElementById('statusModel');
+        this.statusSub = document.getElementById('statusSub');
+
+        /* Citations Drawer */
+        this.citationsModal = document.getElementById('citationsModal');
+        this.citationsList = document.getElementById('citationsList');
+        this.btnCloseCitations = document.getElementById('btnCloseCitations');
+
+        /* Settings Modal */
+        this.settingsModal = document.getElementById('settingsModal');
+        this.btnOpenSettings = document.getElementById('btnOpenSettings');
+        this.btnCloseSettings = document.getElementById('btnCloseSettings');
+        this.btnCancelSettings = document.getElementById('btnCancelSettings');
+        this.btnSaveSettings = document.getElementById('btnSaveSettings');
+        this.btnTestConnection = document.getElementById('btnTestConnection');
+        this.btnRefreshModels = document.getElementById('btnRefreshModels');
+        this.btnReindexVault = document.getElementById('btnReindexVault');
+
+        this.settingOllamaUrl = document.getElementById('settingOllamaUrl');
+        this.settingOllamaModel = document.getElementById('settingOllamaModel');
+        this.settingThinkingMode = document.getElementById('settingThinkingMode');
+        this.settingStrictGuardrail = document.getElementById('settingStrictGuardrail');
+        this.settingTemperature = document.getElementById('settingTemperature');
+        this.tempValueDisplay = document.getElementById('tempValueDisplay');
+        this.connectionFeedback = document.getElementById('connectionFeedback');
+        this.syncStatusMsg = document.getElementById('syncStatusMsg');
+
+        this.init();
     }
 
-    // --- SIDEBAR & SESSION MANAGEMENT ---
-    initSidebar() {
-        document.getElementById('btnToggleSidebar')?.addEventListener('click', () => {
-            this.appSidebar?.classList.toggle('collapsed');
-        });
+    init() {
+        this.bindEvents();
+        this.renderHistory();
+        this.fetchSystemStatus();
 
-        document.getElementById('btnMobileMenu')?.addEventListener('click', () => {
-            this.appSidebar?.classList.toggle('mobile-open');
-        });
-
-        document.getElementById('btnNewChat')?.addEventListener('click', () => {
+        // Resume last session or open clean chat
+        if (this.sessions.length > 0) {
+            this.switchSession(this.sessions[0].id);
+        } else {
             this.startNewChat();
-        });
-
-        document.getElementById('btnClearHistory')?.addEventListener('click', () => {
-            if (confirm('Clear all conversation history?')) {
-                this.sessions = [];
-                localStorage.removeItem('jubilee_chat_sessions');
-                this.renderHistoryList();
-                this.startNewChat();
-            }
-        });
-
-        // Fast Topic jump buttons
-        document.querySelectorAll('.nav-item-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const topic = btn.getAttribute('data-topic');
-                this.handleTopicJump(topic);
-            });
-        });
-    }
-
-    handleTopicJump(topic) {
-        // Switch to Chat tab
-        const chatTab = document.querySelector('.seg-tab[data-view="chat"]');
-        if (chatTab) chatTab.click();
-
-        const prompts = {
-            'schedule': 'What is the full schedule for Day 1, Day 2, and Day 3 of the Jubilee?',
-            'inauguration': 'Tell me about the Inauguration Ceremony and Chief Guest Dr. A. S. Kiran.',
-            'cultural': 'Where and when is the Grand Cultural Night happening and who is performing?',
-            'hackathon': 'What are the rules, tracks, and prizes for the 24-Hour Jubilee Hackathon?',
-            'history': 'Tell me about the founding year, milestones, and NAAC A++ accreditation of our college.',
-            'venues': 'Give me an overview of the main campus venues: Main Auditorium, OAT, Sports Complex, and Gates.',
-            'faq': 'What are the essential guidelines for dress code, ID badges, accommodation, and parking?'
-        };
-
-        if (prompts[topic]) {
-            this.chatQueryInput.value = prompts[topic];
-            this.sendMessage();
         }
     }
 
-    startNewChat() {
-        this.history = [];
-        this.currentSessionId = Date.now().toString();
-        
-        // Reset messages view to hero
-        this.messagesContainer.innerHTML = `
-            <div class="jubilee-hero-card" id="jubileeHero">
-                <div class="hero-badge">
-                    <i class="fa-solid fa-certificate"></i>
-                    <span>25TH SILVER JUBILEE CELEBRATION</span>
-                </div>
-                <h2 class="hero-title">Honoring Legacy, Igniting the Future</h2>
-                <p class="hero-desc">
-                    Welcome to the official <strong>College Jubilee AI Assistant</strong>. Ask any question regarding our celebration schedule, historical milestones, dignitaries, departments, cultural concerts, and campus facilities.
-                </p>
-                <div class="hero-stats-row">
-                    <div class="hero-stat-card"><div class="stat-num">25+</div><div class="stat-label">Years of Excellence</div></div>
-                    <div class="hero-stat-card"><div class="stat-num">3 Days</div><div class="stat-label">Oct 24 - 26, 2024</div></div>
-                    <div class="hero-stat-card"><div class="stat-num">NAAC A++</div><div class="stat-label">Institutional Rank</div></div>
-                    <div class="hero-stat-card"><div class="stat-num">₹15L+</div><div class="stat-label">Prize Pool</div></div>
-                </div>
-                <div class="prompt-cards-grid">
-                    <button class="action-prompt-card" data-prompt="What is the complete schedule and timeline for Day 1 of the Jubilee?">
-                        <div class="prompt-card-icon" style="color: #F59E0B; background: rgba(245, 158, 11, 0.12);"><i class="fa-solid fa-calendar-day"></i></div>
-                        <div class="prompt-card-body"><div class="prompt-card-title">Day 1 Inauguration Schedule</div><div class="prompt-card-sub">Timings, lamp lighting & keynotes</div></div>
-                    </button>
-                    <button class="action-prompt-card" data-prompt="Who is the Chief Guest for the Inauguration Ceremony and what are their credentials?">
-                        <div class="prompt-card-icon" style="color: #3B82F6; background: rgba(59, 130, 246, 0.12);"><i class="fa-solid fa-user-tie"></i></div>
-                        <div class="prompt-card-body"><div class="prompt-card-title">Chief Guest Profile</div><div class="prompt-card-sub">ISRO Visionary Dr. A. S. Kiran</div></div>
-                    </button>
-                    <button class="action-prompt-card" data-prompt="Where and when is the Grand Cultural Night happening, and who is performing?">
-                        <div class="prompt-card-icon" style="color: #EC4899; background: rgba(236, 72, 153, 0.12);"><i class="fa-solid fa-microphone-lines"></i></div>
-                        <div class="prompt-card-body"><div class="prompt-card-title">Grand Cultural Concert</div><div class="prompt-card-sub">Celebrity concert at Open Air Theatre</div></div>
-                    </button>
-                    <button class="action-prompt-card" data-prompt="What are the details, tracks, and cash prizes for the 24-Hour Jubilee Hackathon?">
-                        <div class="prompt-card-icon" style="color: #10B981; background: rgba(16, 185, 129, 0.12);"><i class="fa-solid fa-laptop-code"></i></div>
-                        <div class="prompt-card-body"><div class="prompt-card-title">24-Hour Hackathon</div><div class="prompt-card-sub">AI & IoT tracks, ₹1.5L 1st prize</div></div>
-                    </button>
-                </div>
-            </div>
-        `;
-
-        this.initHeroPromptCards();
-        this.resetCitationsSidebar();
-    }
-
-    loadStoredSessions() {
+    /* ==========================================================================
+       SESSION PERSISTENCE & HISTORY
+       ========================================================================== */
+    loadSessions() {
         try {
-            return JSON.parse(localStorage.getItem('jubilee_chat_sessions') || '[]');
-        } catch (e) {
+            return JSON.parse(localStorage.getItem('sahrdaya_jubilee_sessions') || '[]');
+        } catch {
             return [];
         }
     }
 
-    saveSession(firstQuery) {
-        const existing = this.sessions.find(s => s.id === this.currentSessionId);
-        if (!existing) {
-            this.sessions.unshift({
-                id: this.currentSessionId,
-                title: firstQuery.slice(0, 32) + (firstQuery.length > 32 ? '...' : ''),
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-            });
-            if (this.sessions.length > 20) this.sessions.pop();
-            localStorage.setItem('jubilee_chat_sessions', JSON.stringify(this.sessions));
-            this.renderHistoryList();
+    saveSessions() {
+        try {
+            localStorage.setItem('sahrdaya_jubilee_sessions', JSON.stringify(this.sessions));
+        } catch (e) {
+            console.warn('Failed to save chat sessions to storage:', e);
         }
     }
 
-    renderHistoryList() {
-        if (!this.chatHistoryList) return;
-        this.chatHistoryList.innerHTML = '';
-        
-        if (this.sessions.length === 0) {
-            this.chatHistoryList.innerHTML = `<span style="font-size: 0.72rem; color: var(--text-muted); padding: 6px 10px;">No recent inquiries</span>`;
-            return;
-        }
+    startNewChat() {
+        if (this.isStreaming) this.stopGeneration();
 
-        this.sessions.forEach(s => {
-            const btn = document.createElement('button');
-            btn.className = 'history-item-btn';
-            btn.innerHTML = `
-                <span><i class="fa-regular fa-message" style="margin-right: 6px; opacity: 0.6;"></i>${this.escapeHtml(s.title)}</span>
-                <span style="font-size: 0.65rem; opacity: 0.5;">${s.time}</span>
-            `;
-            btn.addEventListener('click', () => {
-                this.chatQueryInput.value = s.title;
-                this.chatQueryInput.focus();
-            });
-            this.chatHistoryList.appendChild(btn);
-        });
+        this.currentSessionId = null;
+        this.currentMessages = [];
+        this.conversationTitle.textContent = 'New Consultation';
+        this.messagesContainer.innerHTML = '';
+        this.messagesContainer.appendChild(this.getWelcomeHeroClone());
+        this.renderHistory();
+
+        this.chatInput.value = '';
+        this.chatInput.style.height = 'auto';
+        this.btnSend.disabled = true;
+        this.chatInput.focus();
+
+        this.closeSidebarOnMobile();
     }
 
-    // --- TAB SWITCHING ---
-    initTabs() {
-        const tabs = document.querySelectorAll('.seg-tab');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
+    getWelcomeHeroClone() {
+        const wrap = document.createElement('div');
+        wrap.className = 'welcome-hero';
+        wrap.id = 'welcomeHero';
+        wrap.innerHTML = `
+            <div class="welcome-crest">
+                <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="welcome-logo">
+            </div>
+            <div class="welcome-tag">OFFICIAL KNOWLEDGE ENGINE</div>
+            <h2 class="welcome-title">Sahrdaya Silver Jubilee Assistant</h2>
+            <p class="welcome-desc">
+                Ask anything about the 25-year milestone celebration: 3-day event schedules, chief guests,
+                cultural concerts, tech symposium, departments, venues, and campus guidelines.
+            </p>
+            <div class="starter-cards-grid">
+                <button class="starter-card" data-prompt="What is the complete schedule of events for Day 1 of the Jubilee?">
+                    <div class="starter-icon">📅</div>
+                    <div class="starter-content">
+                        <div class="starter-title">Day 1 Schedule</div>
+                        <div class="starter-sub">Inauguration, MedTech &amp; AI expos</div>
+                    </div>
+                </button>
+                <button class="starter-card" data-prompt="Who is the Chief Guest for the Jubilee Inauguration Ceremony?">
+                    <div class="starter-icon">🌟</div>
+                    <div class="starter-content">
+                        <div class="starter-title">Chief Guests</div>
+                        <div class="starter-sub">ISRO scientists &amp; keynote dignitaries</div>
+                    </div>
+                </button>
+                <button class="starter-card" data-prompt="Tell me about Sahrdaya College's history, founding year, and accreditations.">
+                    <div class="starter-icon">🏛️</div>
+                    <div class="starter-content">
+                        <div class="starter-title">College Heritage</div>
+                        <div class="starter-sub">Founded 2002, NAAC, NBA, and milestones</div>
+                    </div>
+                </button>
+                <button class="starter-card" data-prompt="What technical competitions, hackathons, and prize pools are organized?">
+                    <div class="starter-icon">🏆</div>
+                    <div class="starter-content">
+                        <div class="starter-title">Competitions &amp; Hackathon</div>
+                        <div class="starter-sub">24h Hackathon, registration rules &amp; awards</div>
+                    </div>
+                </button>
+            </div>
+        `;
 
-                const targetView = tab.getAttribute('data-view');
-                document.querySelectorAll('.viewport-view').forEach(v => v.classList.remove('active'));
-                
-                const activeEl = document.getElementById(`view-${targetView}`);
-                if (activeEl) activeEl.classList.add('active');
-
-                if (targetView === 'graph' && window.graphVisualizer) {
-                    window.graphVisualizer.resize();
-                    window.graphVisualizer.loadGraphData();
-                } else if (targetView === 'vault') {
-                    this.loadVaultTree();
-                } else if (targetView === 'timeline') {
-                    this.renderTimelineDay(1);
-                }
-            });
-        });
-    }
-
-    // --- CHAT & STREAMING LOGIC ---
-    initChat() {
-        this.initHeroPromptCards();
-
-        this.mainChatForm?.addEventListener('submit', (e) => {
-            e.preventDefault();
-            this.sendMessage();
-        });
-
-        this.chatQueryInput?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                this.sendMessage();
-            }
-        });
-
-        // Voice TTS Toggle
-        this.btnVoiceReadToggle?.addEventListener('click', () => {
-            this.isVoiceReadingEnabled = !this.isVoiceReadingEnabled;
-            this.btnVoiceReadToggle.classList.toggle('active', this.isVoiceReadingEnabled);
-        });
-    }
-
-    initHeroPromptCards() {
-        document.querySelectorAll('.action-prompt-card').forEach(card => {
+        wrap.querySelectorAll('.starter-card').forEach(card => {
             card.addEventListener('click', () => {
                 const prompt = card.getAttribute('data-prompt');
                 if (prompt) {
-                    this.chatQueryInput.value = prompt;
+                    this.chatInput.value = prompt;
                     this.sendMessage();
                 }
             });
         });
+
+        return wrap;
     }
 
-    appendUserMessage(text) {
-        const hero = document.getElementById('jubileeHero');
-        if (hero) hero.remove();
+    switchSession(sessionId) {
+        if (this.isStreaming) this.stopGeneration();
 
-        const row = document.createElement('div');
-        row.className = 'message-bubble-row user';
-        row.innerHTML = `
-            <div class="bubble-content-wrap">
-                <div class="bubble-body">${this.escapeHtml(text)}</div>
-            </div>
-            <div class="bubble-avatar"><i class="fa-solid fa-user"></i></div>
-        `;
-        this.messagesContainer.appendChild(row);
-        this.scrollToBottom();
-    }
+        const session = this.sessions.find(s => s.id === sessionId);
+        if (!session) return;
 
-    appendAssistantPlaceholder() {
-        const row = document.createElement('div');
-        row.className = 'message-bubble-row bot';
-        row.innerHTML = `
-            <div class="bubble-avatar"><i class="fa-solid fa-crown"></i></div>
-            <div class="bubble-content-wrap">
-                <div class="bubble-body markdown-rendered">
-                    <span class="typing-pulse"><i class="fa-solid fa-circle-notch fa-spin"></i> Retrieving college records & traversing graph...</span>
-                </div>
-                <div class="bubble-meta-bar">
-                    <span>Jubilee Knowledge Engine (SSJ-V3)</span>
-                    <button class="btn-meta-action btn-copy" title="Copy message"><i class="fa-regular fa-copy"></i> Copy</button>
-                    <button class="btn-meta-action btn-speak" title="Read Aloud"><i class="fa-solid fa-volume-high"></i> Speak</button>
-                </div>
-            </div>
-        `;
-        this.messagesContainer.appendChild(row);
-        this.scrollToBottom();
+        this.currentSessionId = sessionId;
+        this.currentMessages = [...session.messages];
+        this.conversationTitle.textContent = session.title || 'Conversation';
 
-        const bubble = row.querySelector('.bubble-body');
-        const copyBtn = row.querySelector('.btn-copy');
-        const speakBtn = row.querySelector('.btn-speak');
-        let accumulatedText = '';
-
-        copyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(accumulatedText);
-            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
-            setTimeout(() => copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i> Copy', 2000);
-        });
-
-        speakBtn.addEventListener('click', () => {
-            this.speakText(accumulatedText);
-        });
-
-        return {
-            updateText: (token) => {
-                accumulatedText += token;
-                const cleanText = accumulatedText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*/gi, '').trimStart();
-                bubble.innerHTML = DOMPurify.sanitize(marked.parse(cleanText));
-                this.scrollToBottom();
-            },
-            setError: (errMsg) => {
-                bubble.innerHTML = `<div style="color: #EF4444;"><i class="fa-solid fa-triangle-exclamation"></i> ${this.escapeHtml(errMsg)}</div>`;
-            },
-            finish: () => {
-                const cleanText = accumulatedText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*/gi, '').trim();
-                if (!cleanText) {
-                    bubble.innerHTML = '<em>No response generated.</em>';
-                } else {
-                    bubble.innerHTML = DOMPurify.sanitize(marked.parse(cleanText));
-                    if (this.isVoiceReadingEnabled) {
-                        this.speakText(cleanText);
-                    }
+        this.messagesContainer.innerHTML = '';
+        if (this.currentMessages.length === 0) {
+            this.messagesContainer.appendChild(this.getWelcomeHeroClone());
+        } else {
+            for (const msg of this.currentMessages) {
+                if (msg.role === 'user') {
+                    this.appendUserMessageUI(msg.content);
+                } else if (msg.role === 'assistant') {
+                    this.appendAIMessageUI(msg.content, msg.citations, msg.elapsed_s);
                 }
-            },
-            getText: () => accumulatedText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*/gi, '').trim()
-        };
+            }
+        }
+
+        this.renderHistory();
+        this.closeSidebarOnMobile();
+        this.scrollToBottom();
     }
 
+    deleteSession(sessionId, e) {
+        if (e) e.stopPropagation();
+        this.sessions = this.sessions.filter(s => s.id !== sessionId);
+        this.saveSessions();
+
+        if (this.currentSessionId === sessionId) {
+            if (this.sessions.length > 0) {
+                this.switchSession(this.sessions[0].id);
+            } else {
+                this.startNewChat();
+            }
+        } else {
+            this.renderHistory();
+        }
+    }
+
+    clearAllHistory() {
+        if (!confirm('Are you sure you want to clear all consultation history?')) return;
+        this.sessions = [];
+        this.saveSessions();
+        this.startNewChat();
+    }
+
+    renderHistory() {
+        if (!this.historyList) return;
+
+        if (this.sessions.length === 0) {
+            this.historyList.innerHTML = '<div class="history-empty">No previous conversations</div>';
+            return;
+        }
+
+        this.historyList.innerHTML = '';
+        for (const session of this.sessions) {
+            const btn = document.createElement('button');
+            btn.className = 'history-item' + (session.id === this.currentSessionId ? ' active' : '');
+            btn.innerHTML = `
+                <span class="history-item-title">${this.escapeHTML(session.title)}</span>
+                <span class="history-item-delete" title="Delete conversation">×</span>
+            `;
+
+            btn.querySelector('.history-item-title').addEventListener('click', () => {
+                this.switchSession(session.id);
+            });
+
+            btn.querySelector('.history-item-delete').addEventListener('click', (e) => {
+                this.deleteSession(session.id, e);
+            });
+
+            this.historyList.appendChild(btn);
+        }
+    }
+
+    /* ==========================================================================
+       CHAT & SSE STREAMING ENGINE
+       ========================================================================== */
     async sendMessage() {
-        const query = this.chatQueryInput.value.trim();
-        if (!query) return;
+        const text = this.chatInput.value.trim();
+        if (!text || this.isStreaming) return;
 
-        this.saveSession(query);
-        this.chatQueryInput.value = '';
-        this.chatQueryInput.style.height = 'auto';
-        this.btnSendMessage.disabled = true;
+        // Remove welcome hero if present
+        const welcome = document.getElementById('welcomeHero');
+        if (welcome) welcome.remove();
 
-        this.appendUserMessage(query);
-        const assistantMsg = this.appendAssistantPlaceholder();
+        // Create new session if none is active
+        if (!this.currentSessionId) {
+            const newId = 'session_' + Date.now();
+            const cleanTitle = text.length > 40 ? text.substring(0, 40) + '…' : text;
+            this.currentSessionId = newId;
+            this.conversationTitle.textContent = cleanTitle;
+            this.sessions.unshift({
+                id: newId,
+                title: cleanTitle,
+                messages: [],
+                createdAt: new Date().toISOString()
+            });
+            if (this.sessions.length > 30) this.sessions.pop();
+            this.saveSessions();
+        }
+
+        // 1. Append User Message
+        this.appendUserMessageUI(text);
+        this.currentMessages.push({ role: 'user', content: text });
+
+        // Reset input box
+        this.chatInput.value = '';
+        this.chatInput.style.height = 'auto';
+        this.btnSend.disabled = true;
+
+        // 2. Set streaming state & show Stop button
+        this.isStreaming = true;
+        this.btnSend.style.display = 'none';
+        this.btnStopStream.style.display = 'flex';
+        this.abortController = new AbortController();
+
+        // 3. Create Assistant Message UI placeholder
+        const assistantPlaceholder = this.createAIBubblePlaceholder();
+
+        // Prepare conversation history payload
+        const historyPayload = this.currentMessages
+            .slice(0, -1)
+            .map(m => ({ role: m.role, content: m.content }));
+
+        let accumulatedResponse = '';
+        let streamCitations = [];
+        let elapsedSeconds = null;
 
         try {
-            const resp = await fetch('/api/chat', {
+            const response = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    message: query,
-                    history: this.history
-                })
+                    message: text,
+                    history: historyPayload
+                }),
+                signal: this.abortController.signal
             });
 
-            if (!resp.ok) {
-                assistantMsg.setError(`Server Error: HTTP ${resp.status}`);
-                this.btnSendMessage.disabled = false;
+            if (!response.ok) {
+                assistantPlaceholder.setError(`Server Error: HTTP ${response.status}`);
+                this.finalizeStream();
                 return;
             }
 
-            const reader = resp.body.getReader();
+            const reader = response.body.getReader();
             const decoder = new TextDecoder('utf-8');
             let buffer = '';
 
@@ -352,390 +339,613 @@ class JubileeApp {
 
                 buffer += decoder.decode(value, { stream: true });
                 const lines = buffer.split('\n\n');
-                buffer = lines.pop();
+                buffer = lines.pop() || '';
 
                 for (const line of lines) {
                     if (line.startsWith('data: ')) {
                         try {
                             const data = JSON.parse(line.substring(6));
+
                             if (data.type === 'start') {
-                                if (data.citations) this.renderCitations(data.citations);
-                                if (data.graph_notes) this.renderConnectedNotes(data.graph_notes);
+                                if (data.citations && data.citations.length > 0) {
+                                    streamCitations = data.citations;
+                                }
                             } else if (data.type === 'chunk') {
-                                assistantMsg.updateText(data.content);
+                                const token = data.content || '';
+                                accumulatedResponse += token;
+                                assistantPlaceholder.update(accumulatedResponse);
+                                if (!this.userScrolledUp) this.scrollToBottom();
                             } else if (data.type === 'error') {
-                                assistantMsg.setError(data.error);
+                                assistantPlaceholder.setError(data.error);
                             } else if (data.type === 'end') {
-                                assistantMsg.finish();
-                                if (data.citations && data.citations.length > 0) this.renderCitations(data.citations);
-                                if (data.graph_notes) this.renderConnectedNotes(data.graph_notes);
+                                elapsedSeconds = data.elapsed_s;
+                                if (data.citations && data.citations.length > 0) {
+                                    streamCitations = data.citations;
+                                }
                             }
-                        } catch (e) {
-                            console.error('Error parsing SSE event:', e);
+                        } catch (err) {
+                            console.warn('Error parsing SSE event:', err);
                         }
                     }
                 }
             }
-
-            assistantMsg.finish();
-            this.history.push({ role: 'user', content: query });
-            this.history.push({ role: 'assistant', content: assistantMsg.getText() });
-
         } catch (err) {
-            assistantMsg.setError('Network communication failed: ' + err.message);
-        } finally {
-            this.btnSendMessage.disabled = false;
-            this.chatQueryInput.focus();
-        }
-    }
-
-    renderCitations(citations) {
-        if (!citations || citations.length === 0) {
-            this.sourcesCounterBadge.textContent = '0 sources';
-            this.citationsCardsList.innerHTML = `
-                <div class="sidebar-empty-state">
-                    <div class="empty-icon-wrap"><i class="fa-solid fa-circle-check" style="color: var(--accent-emerald);"></i></div>
-                    <h4>Guardrail & System Answer</h4>
-                    <p>Response served directly from verified system rules.</p>
-                </div>
-            `;
-            return;
+            if (err.name === 'AbortError') {
+                if (!accumulatedResponse) {
+                    assistantPlaceholder.setError('Response stopped by user.');
+                }
+            } else {
+                assistantPlaceholder.setError(`Connection Error: ${err.message}`);
+            }
         }
 
-        this.sourcesCounterBadge.textContent = `${citations.length} sources`;
-        this.citationsCardsList.innerHTML = '';
+        // Finalize assistant message
+        const cleanedText = this.stripThinkTags(accumulatedResponse).trim();
+        assistantPlaceholder.finish(cleanedText, streamCitations, elapsedSeconds);
 
-        citations.forEach((c, idx) => {
-            const card = document.createElement('div');
-            card.className = 'citation-card-widget';
-            card.innerHTML = `
-                <div class="citation-widget-top">
-                    <span class="citation-title-text" title="${this.escapeHtml(c.note_title)}">${this.escapeHtml(c.note_title)}</span>
-                    <span class="citation-score-pill">${Math.round(c.score * 100)}% match</span>
-                </div>
-                <div class="citation-breadcrumb">
-                    <i class="fa-solid fa-hashtag"></i>
-                    <span>${this.escapeHtml(c.section || 'General')}</span>
-                </div>
-                <div class="citation-snippet">${this.escapeHtml(c.preview)}</div>
-            `;
-
-            card.addEventListener('click', () => {
-                this.openNoteInVault(c.rel_path);
-            });
-
-            this.citationsCardsList.appendChild(card);
+        // Save assistant response to session
+        this.currentMessages.push({
+            role: 'assistant',
+            content: cleanedText,
+            citations: streamCitations,
+            elapsed_s: elapsedSeconds
         });
-    }
 
-    renderConnectedNotes(graphNotes) {
-        if (!graphNotes || graphNotes.length === 0) {
-            this.connectedTopicsBox.style.display = 'none';
-            return;
+        // Update stored session
+        const currentSess = this.sessions.find(s => s.id === this.currentSessionId);
+        if (currentSess) {
+            currentSess.messages = [...this.currentMessages];
+            this.saveSessions();
         }
 
-        this.connectedTopicsBox.style.display = 'block';
-        this.connectedNotesCloud.innerHTML = '';
-
-        graphNotes.forEach(gn => {
-            const chip = document.createElement('span');
-            chip.className = 'topic-tag-chip';
-            chip.innerHTML = `<i class="fa-solid fa-link" style="font-size: 0.65rem;"></i> ${this.escapeHtml(gn.title)}`;
-            chip.title = gn.preview;
-            chip.addEventListener('click', () => {
-                this.openNoteInVault(gn.rel_path);
-            });
-            this.connectedNotesCloud.appendChild(chip);
-        });
+        this.renderHistory();
+        this.finalizeStream();
     }
 
-    resetCitationsSidebar() {
-        this.sourcesCounterBadge.textContent = '0 sources';
-        this.citationsCardsList.innerHTML = `
-            <div class="sidebar-empty-state">
-                <div class="empty-icon-wrap"><i class="fa-solid fa-network-wired"></i></div>
-                <h4>No Active References</h4>
-                <p>When you ask a question, matching document chunks and confidence scores will appear here.</p>
+    stopGeneration() {
+        if (this.abortController) {
+            this.abortController.abort();
+            this.abortController = null;
+        }
+        this.finalizeStream();
+    }
+
+    finalizeStream() {
+        this.isStreaming = false;
+        this.btnStopStream.style.display = 'none';
+        this.btnSend.style.display = 'flex';
+        this.btnSend.disabled = !this.chatInput.value.trim();
+        this.chatInput.focus();
+    }
+
+    /* ==========================================================================
+       UI RENDERING HELPERS
+       ========================================================================== */
+    appendUserMessageUI(text) {
+        const row = document.createElement('div');
+        row.className = 'message-row user';
+        row.innerHTML = `
+            <div class="message-content-wrap">
+                <div class="user-bubble">${this.escapeHTML(text)}</div>
             </div>
         `;
-        this.connectedTopicsBox.style.display = 'none';
+        this.messagesContainer.appendChild(row);
+        this.scrollToBottom();
     }
 
-    speakText(text) {
-        if (!window.speechSynthesis) return;
-        window.speechSynthesis.cancel();
-        // Strip markdown characters for smooth speech
-        const cleanText = text.replace(/[*#_`\[\]]/g, '').slice(0, 300);
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        utterance.rate = 1.0;
-        window.speechSynthesis.speak(utterance);
+    appendAIMessageUI(markdownText, citations = [], elapsed = null) {
+        const row = document.createElement('div');
+        row.className = 'message-row ai';
+
+        const cleaned = this.stripThinkTags(markdownText);
+        const parsedHTML = DOMPurify.sanitize(marked.parse(cleaned));
+
+        row.innerHTML = `
+            <div class="ai-avatar">🎓</div>
+            <div class="message-content-wrap">
+                <div class="ai-bubble">${parsedHTML}</div>
+                <div class="ai-meta-row"></div>
+            </div>
+        `;
+
+        const metaRow = row.querySelector('.ai-meta-row');
+
+        // Citations Pill
+        if (citations && citations.length > 0) {
+            const btnSources = document.createElement('button');
+            btnSources.className = 'btn-citations-pill';
+            btnSources.innerHTML = `
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                <span>Sources (${citations.length})</span>
+            `;
+            btnSources.addEventListener('click', () => {
+                this.openCitationsSheet(citations);
+            });
+            metaRow.appendChild(btnSources);
+        }
+
+        // Elapsed time
+        if (elapsed) {
+            const timeSpan = document.createElement('span');
+            timeSpan.className = 'meta-stats';
+            timeSpan.textContent = `· ${elapsed}s`;
+            metaRow.appendChild(timeSpan);
+        }
+
+        // Actions: Copy & Speak
+        const actionsBar = document.createElement('div');
+        actionsBar.className = 'message-actions-bar';
+
+        const btnCopy = document.createElement('button');
+        btnCopy.className = 'btn-msg-action';
+        btnCopy.innerHTML = `
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>Copy</span>
+        `;
+        btnCopy.addEventListener('click', () => {
+            navigator.clipboard.writeText(cleaned);
+            btnCopy.querySelector('span').textContent = 'Copied!';
+            setTimeout(() => btnCopy.querySelector('span').textContent = 'Copy', 2000);
+        });
+        actionsBar.appendChild(btnCopy);
+
+        if (this.speechSynthesis) {
+            const btnSpeak = document.createElement('button');
+            btnSpeak.className = 'btn-msg-action';
+            btnSpeak.innerHTML = `
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                <span>Speak</span>
+            `;
+            btnSpeak.addEventListener('click', () => {
+                this.toggleSpeech(cleaned, btnSpeak);
+            });
+            actionsBar.appendChild(btnSpeak);
+        }
+
+        metaRow.appendChild(actionsBar);
+        this.messagesContainer.appendChild(row);
+    }
+
+    createAIBubblePlaceholder() {
+        const row = document.createElement('div');
+        row.className = 'message-row ai';
+        row.innerHTML = `
+            <div class="ai-avatar">🎓</div>
+            <div class="message-content-wrap">
+                <div class="ai-bubble">
+                    <div class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                </div>
+                <div class="ai-meta-row"></div>
+            </div>
+        `;
+        this.messagesContainer.appendChild(row);
+        this.scrollToBottom();
+
+        const bubble = row.querySelector('.ai-bubble');
+        const metaRow = row.querySelector('.ai-meta-row');
+
+        return {
+            update: (accumulated) => {
+                const clean = this.stripThinkTags(accumulated);
+                bubble.innerHTML = DOMPurify.sanitize(marked.parse(clean));
+            },
+            setError: (errMsg) => {
+                bubble.innerHTML = `<span style="color: #dc2626;">⚠️ ${this.escapeHTML(errMsg)}</span>`;
+            },
+            finish: (finalMarkdown, citations = [], elapsed = null) => {
+                if (!finalMarkdown) {
+                    if (!bubble.querySelector('span[style]')) {
+                        bubble.innerHTML = '<em style="color: var(--text-muted);">No response generated.</em>';
+                    }
+                    return;
+                }
+
+                bubble.innerHTML = DOMPurify.sanitize(marked.parse(finalMarkdown));
+
+                // Add sources pill
+                if (citations && citations.length > 0) {
+                    const btnSources = document.createElement('button');
+                    btnSources.className = 'btn-citations-pill';
+                    btnSources.innerHTML = `
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                        <span>Sources (${citations.length})</span>
+                    `;
+                    btnSources.addEventListener('click', () => {
+                        this.openCitationsSheet(citations);
+                    });
+                    metaRow.appendChild(btnSources);
+                }
+
+                // Elapsed time
+                if (elapsed) {
+                    const timeSpan = document.createElement('span');
+                    timeSpan.className = 'meta-stats';
+                    timeSpan.textContent = `· ${elapsed}s`;
+                    metaRow.appendChild(timeSpan);
+                }
+
+                // Copy action
+                const actionsBar = document.createElement('div');
+                actionsBar.className = 'message-actions-bar';
+
+                const btnCopy = document.createElement('button');
+                btnCopy.className = 'btn-msg-action';
+                btnCopy.innerHTML = `
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span>Copy</span>
+                `;
+                btnCopy.addEventListener('click', () => {
+                    navigator.clipboard.writeText(finalMarkdown);
+                    btnCopy.querySelector('span').textContent = 'Copied!';
+                    setTimeout(() => btnCopy.querySelector('span').textContent = 'Copy', 2000);
+                });
+                actionsBar.appendChild(btnCopy);
+
+                // Speech
+                if (this.speechSynthesis) {
+                    const btnSpeak = document.createElement('button');
+                    btnSpeak.className = 'btn-msg-action';
+                    btnSpeak.innerHTML = `
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                        <span>Speak</span>
+                    `;
+                    btnSpeak.addEventListener('click', () => {
+                        this.toggleSpeech(finalMarkdown, btnSpeak);
+                    });
+                    actionsBar.appendChild(btnSpeak);
+                }
+
+                metaRow.appendChild(actionsBar);
+            }
+        };
     }
 
     scrollToBottom() {
-        this.messagesContainer.scrollTop = this.messagesContainer.scrollHeight;
+        requestAnimationFrame(() => {
+            if (this.chatViewport) {
+                this.chatViewport.scrollTop = this.chatViewport.scrollHeight;
+            }
+        });
     }
 
-    escapeHtml(str) {
+    stripThinkTags(text) {
+        if (!text) return '';
+        return text
+            .replace(/<think>[\s\S]*?<\/think>/gi, '')
+            .replace(/<think>[\s\S]*/gi, '')
+            .trim();
+    }
+
+    escapeHTML(str) {
         const div = document.createElement('div');
         div.textContent = str;
         return div.innerHTML;
     }
 
-    // --- TIMELINE TAB ---
-    initTimeline() {
-        document.querySelectorAll('.btn-day-tab').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.btn-day-tab').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                const day = parseInt(btn.getAttribute('data-day'), 10);
-                this.renderTimelineDay(day);
-            });
-        });
-    }
+    toggleSpeech(text, btn) {
+        if (!this.speechSynthesis) return;
 
-    renderTimelineDay(day) {
-        const container = document.getElementById('timelineEventsContainer');
-        if (!container) return;
+        if (this.speechSynthesis.speaking) {
+            this.speechSynthesis.cancel();
+            btn.querySelector('span').textContent = 'Speak';
+            return;
+        }
 
-        const timelineData = {
-            1: [
-                { time: '08:30 - 09:30 AM', venue: 'Registration Lounge', title: 'Delegate Registration & Kit Distribution', desc: 'Badge collection, RFID wristband issue, and commemorative Jubilee welcome bags.', tag: 'Entry' },
-                { time: '09:30 - 11:30 AM', venue: 'Main Auditorium', title: 'Grand Inauguration Ceremony & Lamp Lighting', desc: 'Inaugural Address by Chief Guest Dr. A. S. Kiran (Former ISRO Chairman) and Presidential remarks.', tag: 'Inauguration' },
-                { time: '11:30 - 12:00 PM', venue: 'Central Quadrangle', title: 'Jubilee High Tea & Networking', desc: 'Refreshments and networking for all dignitaries, alumni, and registered delegates.', tag: 'Hospitality' },
-                { time: '12:00 - 01:30 PM', venue: 'Main Auditorium', title: 'Keynote Address: "AI & Next-Gen Frontiers"', desc: 'Distinguished lecture by Dr. Priya Sharma on autonomous intelligent systems.', tag: 'Keynote' },
-                { time: '02:30 - 05:00 PM', venue: 'CSE Innovation Block', title: '24-Hour National Hackathon Kick-Off', desc: 'Over 80 top collegiate coding teams begin the 24-hour sprint for ₹1.5L prize pool.', tag: 'Hackathon' },
-                { time: '06:30 - 09:00 PM', venue: 'Open Air Theatre', title: 'Classical Fusion Symphony Night', desc: '120-piece student orchestra performing classical fusion harmonies.', tag: 'Cultural' }
-            ],
-            2: [
-                { time: '08:30 - 12:30 PM', venue: 'Sports Complex', title: 'Jubilee Sports Gala Finals', desc: 'Inter-departmental and alumni cricket, football, and athletic finals.', tag: 'Sports' },
-                { time: '09:30 - 01:00 PM', venue: 'Seminar Halls A & B', title: 'National Paper Presentation Tracks', desc: 'Research presentation tracks on AI/ML, Green Energy, and Smart Cities.', tag: 'Research' },
-                { time: '10:00 - 04:00 PM', venue: 'Sports Arena', title: 'Clash of Titans: RoboWars & Drone Prix', desc: '15kg combat bot arena battles and FPV obstacle drone racing.', tag: 'Robotics' },
-                { time: '03:00 - 06:00 PM', venue: 'Main Auditorium', title: 'Inter-Collegiate Battle of Bands', desc: 'Top university music bands compete for the Jubilee Rock Trophy.', tag: 'Cultural' },
-                { time: '06:30 - 09:30 PM', venue: 'Open Air Theatre', title: 'Stand-Up Comedy & Youth Rock Night', desc: 'Celebrity stand-up comedian performance followed by collegiate rock showcases.', tag: 'Entertainment' }
-            ],
-            3: [
-                { time: '09:00 - 11:30 AM', venue: 'Heritage Quadrangle', title: 'Grand Alumni Homecoming & Nostalgia Walk', desc: 'Reunion of 2,000+ alumni (Batches 1999–2024), batch photos, and memories exchange.', tag: 'Alumni' },
-                { time: '11:30 - 01:00 PM', venue: 'Main Auditorium', title: 'Distinguished Alumni Awards 2024', desc: 'Honoring 25 prominent leaders across tech, entrepreneurship, and public service.', tag: 'Awards' },
-                { time: '01:00 - 02:30 PM', venue: 'Royal Dining Lawns', title: 'Grand Jubilee Alumni Banquet Lunch', desc: 'Multi-cuisine grand feast honoring faculty, dignitaries, and returning alumni.', tag: 'Dining' },
-                { time: '02:30 - 04:30 PM', venue: 'Main Auditorium', title: 'Grand Valedictory & Prize Distribution', desc: 'Chief Guest Mr. Rajesh Gopinath presents the ₹15L championship trophies.', tag: 'Valedictory' },
-                { time: '06:00 - 10:30 PM', venue: 'Open Air Theatre', title: 'GRAND CULTURAL NIGHT & CELEBRITY CONCERT', desc: 'Mega live playback concert, choreography show, laser light spectacle, and grand fireworks!', tag: 'Grand Finale' }
-            ]
+        // Strip markdown syntax for natural speech
+        const cleanSpeech = text
+            .replace(/[*_#`~\[\]\(\)]/g, '')
+            .replace(/\n+/g, ' ');
+
+        this.currentUtterance = new SpeechSynthesisUtterance(cleanSpeech);
+        this.currentUtterance.rate = 1.0;
+        this.currentUtterance.pitch = 1.0;
+
+        this.currentUtterance.onend = () => {
+            btn.querySelector('span').textContent = 'Speak';
         };
 
-        const events = timelineData[day] || [];
-        container.innerHTML = '';
+        this.currentUtterance.onerror = () => {
+            btn.querySelector('span').textContent = 'Speak';
+        };
 
-        events.forEach(evt => {
-            const card = document.createElement('div');
-            card.className = 'timeline-event-card';
-            card.innerHTML = `
-                <div class="event-time-col">
-                    <span class="event-time-pill">${evt.time}</span>
-                    <span class="event-venue-text"><i class="fa-solid fa-location-dot" style="color: var(--gold-primary);"></i> ${this.escapeHtml(evt.venue)}</span>
-                </div>
-                <div class="event-body-col">
-                    <h3 class="event-title-h3">${this.escapeHtml(evt.title)}</h3>
-                    <p class="event-desc-p">${this.escapeHtml(evt.desc)}</p>
-                    <div class="event-tags-row">
-                        <span class="event-badge-tag">${evt.tag}</span>
-                        <button class="btn-ask-event" data-query="Tell me in detail about the event: ${evt.title} on Day ${day}">
-                            <i class="fa-solid fa-sparkles"></i> Ask AI about this
-                        </button>
+        btn.querySelector('span').textContent = 'Stop';
+        this.speechSynthesis.speak(this.currentUtterance);
+    }
+
+    /* ==========================================================================
+       CITATIONS SHEET MODAL
+       ========================================================================== */
+    openCitationsSheet(citations) {
+        this.citationsList.innerHTML = '';
+        if (!citations || citations.length === 0) {
+            this.citationsList.innerHTML = '<div class="history-empty">No source details available</div>';
+        } else {
+            for (const c of citations) {
+                const card = document.createElement('div');
+                card.className = 'citation-card';
+                card.innerHTML = `
+                    <div class="citation-card-header">
+                        <span class="citation-note-title">📖 ${this.escapeHTML(c.note_title || 'College Record')}</span>
+                        <span class="citation-score-badge">Match: ${Math.round((c.score || 0) * 100)}%</span>
                     </div>
-                </div>
-            `;
-
-            card.querySelector('.btn-ask-event')?.addEventListener('click', (e) => {
-                const query = e.currentTarget.getAttribute('data-query');
-                const chatTab = document.querySelector('.seg-tab[data-view="chat"]');
-                if (chatTab) chatTab.click();
-                this.chatQueryInput.value = query;
-                this.sendMessage();
-            });
-
-            container.appendChild(card);
-        });
+                    <div class="citation-section-path">Section: ${this.escapeHTML(c.heading_path || c.section || 'General')}</div>
+                    <div class="citation-preview">${this.escapeHTML(c.preview || 'Context snippet')}</div>
+                `;
+                this.citationsList.appendChild(card);
+            }
+        }
+        this.citationsModal.classList.add('open');
     }
 
-    // --- VAULT EXPLORER & EDITOR ---
-    initVaultExplorer() {
-        const searchInput = document.getElementById('vaultFilterInput');
-        searchInput?.addEventListener('input', (e) => {
-            const q = e.target.value.toLowerCase();
-            document.querySelectorAll('.tree-note-item').forEach(el => {
-                const title = el.getAttribute('data-title')?.toLowerCase() || '';
-                el.style.display = title.includes(q) ? 'flex' : 'none';
-            });
-        });
-
-        document.getElementById('btnToggleNoteEdit')?.addEventListener('click', () => this.toggleVaultEditMode());
-        document.getElementById('btnSaveNoteChanges')?.addEventListener('click', () => this.saveVaultNote());
-        document.getElementById('btnCreateNewNote')?.addEventListener('click', () => this.promptCreateNote());
+    closeCitationsSheet() {
+        this.citationsModal.classList.remove('open');
     }
 
-    async loadVaultTree() {
-        const container = document.getElementById('vaultTreeContainer');
-        if (!container) return;
-
+    /* ==========================================================================
+       SETTINGS & SYSTEM STATUS
+       ========================================================================== */
+    async fetchSystemStatus() {
         try {
-            const resp = await fetch('/api/notes');
+            const resp = await fetch('/api/status');
             if (!resp.ok) return;
             const data = await resp.json();
 
-            // Group notes by category
-            const groups = {};
-            data.notes.forEach(n => {
-                const cat = n.category || 'General';
-                if (!groups[cat]) groups[cat] = [];
-                groups[cat].push(n);
-            });
-
-            container.innerHTML = '';
-            for (const [cat, notes] of Object.entries(groups)) {
-                const folder = document.createElement('div');
-                folder.className = 'tree-folder';
-                folder.innerHTML = `
-                    <div class="folder-title"><i class="fa-regular fa-folder-open"></i> ${this.escapeHtml(cat)}</div>
-                `;
-
-                notes.forEach(n => {
-                    const item = document.createElement('div');
-                    item.className = 'tree-note-item';
-                    item.setAttribute('data-title', n.title);
-                    item.setAttribute('data-path', n.rel_path);
-                    item.innerHTML = `
-                        <i class="fa-regular fa-file-lines"></i>
-                        <span>${this.escapeHtml(n.title)}</span>
-                    `;
-                    item.addEventListener('click', () => this.openNoteInVault(n.rel_path));
-                    folder.appendChild(item);
-                });
-
-                container.appendChild(folder);
+            const health = data.ollama?.health;
+            if (health?.status === 'online') {
+                this.statusDot.className = 'status-indicator-dot online';
+                this.statusModel.textContent = data.ollama.active_model || 'qwen3:8b';
+                this.statusSub.textContent = `Online (${health.latency_ms || 2}ms)`;
+                this.headerModelBadge.querySelector('.badge-label').textContent = data.ollama.active_model || 'qwen3:8b';
+            } else {
+                this.statusDot.className = 'status-indicator-dot offline';
+                this.statusModel.textContent = 'Ollama Offline';
+                this.statusSub.textContent = 'Server Unreachable';
+                this.headerModelBadge.querySelector('.badge-label').textContent = 'Offline';
             }
-        } catch (e) {
-            console.error('Failed to load vault tree:', e);
+        } catch {
+            this.statusDot.className = 'status-indicator-dot offline';
+            this.statusModel.textContent = 'Disconnected';
+            this.statusSub.textContent = 'Connection Error';
         }
     }
 
-    async openNoteInVault(relPath) {
-        const vaultTab = document.querySelector('.seg-tab[data-view="vault"]');
-        if (vaultTab && !vaultTab.classList.contains('active')) {
-            vaultTab.click();
+    openSettings() {
+        this.settingsModal.classList.add('open');
+        this.connectionFeedback.textContent = '';
+        this.syncStatusMsg.textContent = '';
+        this.loadSettingsForm();
+        this.loadAvailableModels();
+        this.closeSidebarOnMobile();
+    }
+
+    closeSettings() {
+        this.settingsModal.classList.remove('open');
+    }
+
+    async loadSettingsForm() {
+        try {
+            const resp = await fetch('/api/status');
+            if (!resp.ok) return;
+            const data = await resp.json();
+
+            if (this.settingOllamaUrl) this.settingOllamaUrl.value = data.ollama?.base_url || 'http://100.117.204.55:11434';
+            if (this.settingThinkingMode) this.settingThinkingMode.checked = (data.config?.thinking === true);
+            if (this.settingStrictGuardrail) this.settingStrictGuardrail.checked = (data.config?.strict_mode !== false);
+            if (this.settingTemperature) {
+                this.settingTemperature.value = data.config?.temperature ?? 0.2;
+                this.tempValueDisplay.textContent = data.config?.temperature ?? 0.2;
+            }
+        } catch (e) {
+            console.warn('Failed to load settings data:', e);
         }
+    }
 
-        this.activeNotePath = relPath;
-        document.getElementById('activeNotePathDisplay').textContent = relPath;
+    async loadAvailableModels() {
+        try {
+            const resp = await fetch('/api/models');
+            if (!resp.ok) return;
+            const data = await resp.json();
 
-        document.querySelectorAll('.tree-note-item').forEach(el => {
-            el.classList.toggle('active', el.getAttribute('data-path') === relPath);
+            this.settingOllamaModel.innerHTML = '';
+            if (data.models && data.models.length > 0) {
+                for (const m of data.models) {
+                    const opt = document.createElement('option');
+                    opt.value = m.name;
+                    const gb = (m.size / (1024 * 1024 * 1024)).toFixed(1);
+                    opt.textContent = `${m.name} (${gb} GB)`;
+                    if (m.name === data.active) opt.selected = true;
+                    this.settingOllamaModel.appendChild(opt);
+                }
+            } else {
+                const opt = document.createElement('option');
+                opt.value = data.active || 'qwen3:8b';
+                opt.textContent = `${data.active || 'qwen3:8b'} (Active)`;
+                this.settingOllamaModel.appendChild(opt);
+            }
+        } catch (e) {
+            console.warn('Failed to load models list:', e);
+        }
+    }
+
+    async testOllamaConnection() {
+        const url = this.settingOllamaUrl.value.trim();
+        if (!url) return;
+
+        this.connectionFeedback.textContent = 'Testing connection...';
+        this.connectionFeedback.className = 'connection-feedback';
+
+        try {
+            const resp = await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ollama_base_url: url })
+            });
+            const data = await resp.json();
+            const health = data.ollama?.health;
+
+            if (health?.status === 'online') {
+                this.connectionFeedback.textContent = `✓ Connected! Ollama ${health.version} (${health.latency_ms}ms ping)`;
+                this.connectionFeedback.className = 'connection-feedback success';
+                this.loadAvailableModels();
+                this.fetchSystemStatus();
+            } else {
+                this.connectionFeedback.textContent = `✗ ${health?.message || 'Cannot reach host'}`;
+                this.connectionFeedback.className = 'connection-feedback error';
+            }
+        } catch (err) {
+            this.connectionFeedback.textContent = `✗ Connection error: ${err.message}`;
+            this.connectionFeedback.className = 'connection-feedback error';
+        }
+    }
+
+    async saveSettings() {
+        const payload = {
+            ollama_base_url: this.settingOllamaUrl.value.trim(),
+            ollama_model: this.settingOllamaModel.value,
+            ollama_thinking: this.settingThinkingMode.checked,
+            strict_college_guardrail: this.settingStrictGuardrail.checked,
+            temperature: parseFloat(this.settingTemperature.value)
+        };
+
+        try {
+            const resp = await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (resp.ok) {
+                this.closeSettings();
+                this.fetchSystemStatus();
+            }
+        } catch (e) {
+            alert('Failed to save settings: ' + e.message);
+        }
+    }
+
+    async reindexVault() {
+        this.btnReindexVault.disabled = true;
+        const origContent = this.btnReindexVault.innerHTML;
+        this.btnReindexVault.innerHTML = '<span>Syncing Knowledge Graph...</span>';
+        this.syncStatusMsg.textContent = '';
+
+        try {
+            const resp = await fetch('/api/reindex', { method: 'POST' });
+            const data = await resp.json();
+            this.syncStatusMsg.textContent = `✓ Synchronized! ${data.stats.total_notes} documents, ${data.stats.total_chunks} semantic chunks, ${data.stats.total_links} graph edges.`;
+            this.btnReindexVault.innerHTML = '<span>✓ Complete</span>';
+            setTimeout(() => {
+                this.btnReindexVault.innerHTML = origContent;
+                this.btnReindexVault.disabled = false;
+            }, 3000);
+        } catch (e) {
+            this.syncStatusMsg.textContent = `✗ Error: ${e.message}`;
+            this.btnReindexVault.innerHTML = origContent;
+            this.btnReindexVault.disabled = false;
+        }
+    }
+
+    /* ==========================================================================
+       SIDEBAR & MOBILE HELPERS
+       ========================================================================== */
+    toggleSidebar() {
+        this.sidebar.classList.toggle('open');
+        this.sidebarBackdrop.classList.toggle('active', this.sidebar.classList.contains('open'));
+    }
+
+    closeSidebarOnMobile() {
+        if (window.innerWidth <= 768) {
+            this.sidebar.classList.remove('open');
+            this.sidebarBackdrop.classList.remove('active');
+        }
+    }
+
+    /* ==========================================================================
+       EVENT BINDINGS
+       ========================================================================== */
+    bindEvents() {
+        // Chat Form Submission
+        this.chatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.sendMessage();
         });
 
-        try {
-            const resp = await fetch(`/api/notes/${encodeURIComponent(relPath)}`);
-            if (resp.ok) {
-                const data = await resp.json();
-                document.getElementById('vaultNotePreviewArea').innerHTML = DOMPurify.sanitize(marked.parse(data.raw_content));
-                document.getElementById('vaultRawEditor').value = data.raw_content;
+        // Input Auto-resizing & Enter key handling
+        this.chatInput.addEventListener('input', () => {
+            this.btnSend.disabled = !this.chatInput.value.trim() || this.isStreaming;
+            this.chatInput.style.height = 'auto';
+            this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 160) + 'px';
+        });
 
-                this.isEditingVaultNote = false;
-                document.getElementById('vaultNotePreviewArea').style.display = 'block';
-                document.getElementById('vaultRawEditor').style.display = 'none';
-                document.getElementById('btnToggleNoteEdit').innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Note';
-                document.getElementById('btnSaveNoteChanges').style.display = 'none';
+        this.chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
             }
-        } catch (e) {
-            console.error('Failed to fetch note:', e);
-        }
-    }
+        });
 
-    toggleVaultEditMode() {
-        if (!this.activeNotePath) return;
-        this.isEditingVaultNote = !this.isEditingVaultNote;
+        // Stop stream
+        this.btnStopStream.addEventListener('click', () => {
+            this.stopGeneration();
+        });
 
-        const previewArea = document.getElementById('vaultNotePreviewArea');
-        const rawEditor = document.getElementById('vaultRawEditor');
-        const btnToggle = document.getElementById('btnToggleNoteEdit');
-        const btnSave = document.getElementById('btnSaveNoteChanges');
+        // Sidebar Actions
+        this.btnNewChat.addEventListener('click', () => this.startNewChat());
+        this.btnHeaderNewChat.addEventListener('click', () => this.startNewChat());
+        this.btnClearHistory.addEventListener('click', () => this.clearAllHistory());
+        this.btnToggleSidebar.addEventListener('click', () => this.toggleSidebar());
+        this.sidebarCloseBtn.addEventListener('click', () => this.toggleSidebar());
+        this.sidebarBackdrop.addEventListener('click', () => this.toggleSidebar());
 
-        if (this.isEditingVaultNote) {
-            previewArea.style.display = 'none';
-            rawEditor.style.display = 'block';
-            btnToggle.innerHTML = '<i class="fa-solid fa-eye"></i> Preview';
-            btnSave.style.display = 'inline-flex';
-            rawEditor.focus();
-        } else {
-            previewArea.innerHTML = DOMPurify.sanitize(marked.parse(rawEditor.value));
-            previewArea.style.display = 'block';
-            rawEditor.style.display = 'none';
-            btnToggle.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Note';
-            btnSave.style.display = 'none';
-        }
-    }
+        // Citations Sheet
+        this.btnCloseCitations.addEventListener('click', () => this.closeCitationsSheet());
+        this.citationsModal.addEventListener('click', (e) => {
+            if (e.target === this.citationsModal) this.closeCitationsSheet();
+        });
 
-    async saveVaultNote() {
-        if (!this.activeNotePath) return;
-        const content = document.getElementById('vaultRawEditor').value;
+        // Settings Modal
+        this.btnOpenSettings.addEventListener('click', () => this.openSettings());
+        this.btnCloseSettings.addEventListener('click', () => this.closeSettings());
+        this.btnCancelSettings.addEventListener('click', () => this.closeSettings());
+        this.btnSaveSettings.addEventListener('click', () => this.saveSettings());
+        this.btnTestConnection.addEventListener('click', () => this.testOllamaConnection());
+        this.btnRefreshModels.addEventListener('click', () => this.loadAvailableModels());
+        this.btnReindexVault.addEventListener('click', () => this.reindexVault());
+        this.settingsModal.addEventListener('click', (e) => {
+            if (e.target === this.settingsModal) this.closeSettings();
+        });
 
-        try {
-            const resp = await fetch('/api/notes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    rel_path: this.activeNotePath,
-                    content: content
-                })
-            });
+        this.settingTemperature.addEventListener('input', (e) => {
+            this.tempValueDisplay.textContent = e.target.value;
+        });
 
-            if (resp.ok) {
-                alert('✅ Note updated and Knowledge Base re-indexed!');
-                this.toggleVaultEditMode();
-                this.loadVaultTree();
+        // Keyboard Shortcuts
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                this.startNewChat();
+            } else if (e.key === 'Escape') {
+                this.closeSettings();
+                this.closeCitationsSheet();
+                this.closeSidebarOnMobile();
             }
-        } catch (e) {
-            alert('Failed to save note: ' + e.message);
-        }
-    }
+        });
 
-    async promptCreateNote() {
-        const path = prompt('Enter note path (e.g. Jubilee/Special_Show.md or Dignitaries/Honored_Guest.md):');
-        if (!path) return;
-
-        const initialContent = `---
-title: ${path.replace(/\.md$/, '').split('/').pop().replace(/_/g, ' ')}
-tags: [jubilee, update]
-category: General
----
-
-# ${path.replace(/\.md$/, '').split('/').pop().replace(/_/g, ' ')}
-
-Enter notes and details here. Use [[Index]] or [[Jubilee/Schedule_Day_1]] to link to other events.
-`;
-
-        try {
-            const resp = await fetch('/api/notes', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    rel_path: path,
-                    content: initialContent
-                })
-            });
-
-            if (resp.ok) {
-                await this.loadVaultTree();
-                this.openNoteInVault(path);
-                this.toggleVaultEditMode();
-            }
-        } catch (e) {
-            alert('Error creating note: ' + e.message);
-        }
+        // Detect user scroll up in viewport
+        this.chatViewport.addEventListener('scroll', () => {
+            const distanceToBottom = this.chatViewport.scrollHeight - this.chatViewport.scrollTop - this.chatViewport.clientHeight;
+            this.userScrolledUp = distanceToBottom > 80;
+        });
     }
 }
 
-// Global App Bootstrapping
+/* ==========================================================================
+   APPLICATION ENTRY POINT
+   ========================================================================== */
 document.addEventListener('DOMContentLoaded', () => {
-    window.graphVisualizer = new ObsidianGraphVisualizer('obsidianGraphCanvas');
-    window.settingsManager = new SettingsManager();
-    window.appInstance = new JubileeApp();
+    window.jubileeApp = new JubileeApp();
 });
