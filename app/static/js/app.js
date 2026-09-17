@@ -145,6 +145,10 @@ class JubileeApp {
             <div class="welcome-crest">
                 <img src="/static/images/logo.png" alt="Sahrdaya Crest" class="welcome-logo">
             </div>
+            <div class="welcome-tag">
+                <span class="welcome-tag-pulse"></span>
+                <span>ESTD. 2002 · SILVER JUBILEE CELEBRATIONS</span>
+            </div>
             <h2 class="welcome-title">Sahrdaya Silver Jubilee Portal</h2>
             <p class="welcome-desc">
                 Official institutional guide for event schedules, visiting dignitaries, competitions, and campus heritage.
@@ -266,8 +270,11 @@ class JubileeApp {
             const btn = document.createElement('button');
             btn.className = 'history-item' + (session.id === this.currentSessionId ? ' active' : '');
             btn.innerHTML = `
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="history-item-icon"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
                 <span class="history-item-title">${this.escapeHTML(session.title)}</span>
-                <span class="history-item-delete" title="Delete conversation">×</span>
+                <span class="history-item-delete" title="Delete conversation" aria-label="Delete">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </span>
             `;
 
             btn.querySelector('.history-item-title').addEventListener('click', () => {
