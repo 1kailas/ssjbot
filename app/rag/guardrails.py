@@ -111,8 +111,10 @@ class GuardrailsManager:
                 f"======================================\n"
             )
         full_prompt += (
-            "\nREMINDER: Use ONLY the verified context above to answer. "
-            "If the question is completely unrelated to the college, refuse politely. "
-            "If the answer is not in the context, clearly state that it is not present in the current jubilee records."
+            "\nCRITICAL ACCURACY & GROUNDING DIRECTIVE:\n"
+            "- Answer using ONLY the verified facts from the context above.\n"
+            "- NEVER fabricate, hallucinate, or guess personal names, roles, or dates.\n"
+            "- If asked about a person or role that is NOT explicitly confirmed in the context, explicitly state: 'This detail is not present in the current jubilee records.'\n"
+            "- Fact check: The Principal of Sahrdaya College of Engineering & Technology (SCET) is Dr. Ramkumar S.\n"
         )
         return full_prompt

@@ -61,13 +61,6 @@ def main():
 
     print_banner(args.host, args.port, args.ollama_url, args.model, args.thinking)
 
-    uvicorn.run(
-        "app.server.main:app",
-        host=args.host,
-        port=args.port,
-        reload=args.reload,
-        log_level="info"
-    )
     uv_kwargs = {
         "app": "app.server.main:app",
         "host": args.host,

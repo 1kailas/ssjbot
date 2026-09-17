@@ -1,3 +1,4 @@
+import re
 from typing import List, Dict, Any, Optional, Set, Tuple
 from pathlib import Path
 
@@ -68,6 +69,23 @@ class HybridRetrieverEngine:
             "vault_path": str(self.vault_path)
         }
 
+    @staticmethod
+    def _normalize_query(query: str) -> str:
+        """Normalizes common college domain misspellings and synonyms."""
+        q = query
+        replacements = [
+            (r'\bprinciple\b', 'principal'),
+            (r'\bprinciples\b', 'principals'),
+            (r'\binaugration\b', 'inauguration'),
+            (r'\binaugaration\b', 'inauguration'),
+            (r'\binaguration\b', 'inauguration'),
+            (r'\bdignitories\b', 'dignitaries'),
+            (r'\bschedual\b', 'schedule'),
+        ]
+        for pattern, repl in replacements:
+            q = re.sub(pattern, repl, q, flags=re.IGNORECASE)
+        return q
+
     async def retrieve_context(
         self,
         query: str,
@@ -86,9 +104,12 @@ class HybridRetrieverEngine:
         if not self.is_indexed:
             self.reindex()
 
+        # Step 0: Query Normalization
+        search_query = self._normalize_query(query)
+
         # Step 1: Hybrid Search
         results = await self.vector_store.query(
-            query_text=query,
+            query_text=search_query,
             top_k=top_k,
             alpha=alpha,
             ollama_client=ollama_client,
