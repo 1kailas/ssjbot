@@ -292,23 +292,25 @@ class JubileeApp {
         return {
             updateText: (token) => {
                 accumulatedText += token;
-                bubble.innerHTML = DOMPurify.sanitize(marked.parse(accumulatedText));
+                const cleanText = accumulatedText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*/gi, '').trimStart();
+                bubble.innerHTML = DOMPurify.sanitize(marked.parse(cleanText));
                 this.scrollToBottom();
             },
             setError: (errMsg) => {
                 bubble.innerHTML = `<div style="color: #EF4444;"><i class="fa-solid fa-triangle-exclamation"></i> ${this.escapeHtml(errMsg)}</div>`;
             },
             finish: () => {
-                if (!accumulatedText) {
+                const cleanText = accumulatedText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*/gi, '').trim();
+                if (!cleanText) {
                     bubble.innerHTML = '<em>No response generated.</em>';
                 } else {
-                    bubble.innerHTML = DOMPurify.sanitize(marked.parse(accumulatedText));
+                    bubble.innerHTML = DOMPurify.sanitize(marked.parse(cleanText));
                     if (this.isVoiceReadingEnabled) {
-                        this.speakText(accumulatedText);
+                        this.speakText(cleanText);
                     }
                 }
             },
-            getText: () => accumulatedText
+            getText: () => accumulatedText.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/<think>[\s\S]*/gi, '').trim()
         };
     }
 

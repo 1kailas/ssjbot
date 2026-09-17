@@ -475,7 +475,7 @@
                         <span class="label-hint">Local (`http://localhost:11434`) or LAN IP (`http://192.168.x.x:11434`)</span>
                     </label>
                     <div class="input-addon-group">
-                        <input type="text" id="settingOllamaUrl" class="form-control" placeholder="http://localhost:11434">
+                        <input type="text" id="settingOllamaUrl" class="form-control" placeholder="http://100.117.204.55:11434">
                         <button type="button" class="btn-primary-sm" id="btnTestOllamaConnection">
                             <i class="fa-solid fa-satellite-dish"></i> Test
                         </button>
@@ -495,6 +495,18 @@
                             <i class="fa-solid fa-arrows-rotate"></i>
                         </button>
                     </div>
+                </div>
+
+                <!-- Model Thinking / Reasoning Switch -->
+                <div class="form-switch-row">
+                    <div class="switch-text">
+                        <div class="switch-title">Model Thinking / Reasoning Mode</div>
+                        <div class="switch-desc">Disabled for immediate, direct responses (Recommended: OFF)</div>
+                    </div>
+                    <label class="modern-switch">
+                        <input type="checkbox" id="settingThinkingMode">
+                        <span class="switch-track"></span>
+                    </label>
                 </div>
 
                 <!-- Guardrail Strictness Switch -->

@@ -16,11 +16,12 @@ class Settings(BaseModel):
     HOST: str = os.getenv("HOST", "0.0.0.0")
     PORT: int = int(os.getenv("PORT", "8000"))
     
-    # Local Ollama Settings
-    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:3b")
+    # Remote/Local Ollama Settings
+    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://100.117.204.55:11434")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen3:8b")
     OLLAMA_EMBED_MODEL: str = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
     OLLAMA_TIMEOUT: float = float(os.getenv("OLLAMA_TIMEOUT", "60.0"))
+    OLLAMA_THINKING: bool = os.getenv("OLLAMA_THINKING", "false").lower() in ("true", "1", "yes")
     TEMPERATURE: float = float(os.getenv("TEMPERATURE", "0.2"))
     
     # RAG Settings
@@ -46,7 +47,8 @@ class Settings(BaseModel):
         "you MUST POLITELY DECLINE. State that as the Sahrdaya Jubilee Assistant, you are exclusively dedicated to college and jubilee inquiries, and invite them to ask about our events or history.\n"
         "3. Base your answers strictly on the provided Context retrieved from the Sahrdaya knowledge base. Do not make up facts, dates, venues, or names not present in the context.\n"
         "4. If the provided context does not contain the specific answer, honestly acknowledge that the detail is not found in the current jubilee records, and suggest contacting the Sahrdaya Jubilee Helpdesk or organizing committee.\n"
-        "5. Maintain an encouraging, celebratory, and professional tone representing Sahrdaya."
+        "5. Maintain an encouraging, celebratory, and professional tone representing Sahrdaya.\n"
+        "6. Answer directly, clearly, and concisely. Do NOT output internal thoughts, reasoning processes, chain-of-thought, or <think> tags."
     )
 
 settings = Settings()

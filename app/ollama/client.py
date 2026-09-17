@@ -3,8 +3,67 @@ import json
 import time
 from typing import List, Dict, Any, AsyncGenerator, Optional
 
+class StreamingThinkFilter:
+    """Filters out <think>...</think> reasoning blocks from text streams."""
+    def __init__(self, enabled: bool = True):
+        self.enabled = enabled
+        self.inside_think = False
+        self.buffer = ""
+
+    def process(self, text: str) -> str:
+        if not self.enabled or not text:
+            return text
+        
+        self.buffer += text
+        output = ""
+        
+        while self.buffer:
+            if not self.inside_think:
+                start_idx = self.buffer.find("<think>")
+                if start_idx != -1:
+                    output += self.buffer[:start_idx]
+                    self.buffer = self.buffer[start_idx + len("<think>"):]
+                    self.inside_think = True
+                else:
+                    prefix_match = False
+                    for p_len in range(min(len(self.buffer), 6), 0, -1):
+                        if "<think>"[:p_len] == self.buffer[-p_len:]:
+                            output += self.buffer[:-p_len]
+                            self.buffer = self.buffer[-p_len:]
+                            prefix_match = True
+                            break
+                    if not prefix_match:
+                        output += self.buffer
+                        self.buffer = ""
+                    else:
+                        break
+            else:
+                end_idx = self.buffer.find("</think>")
+                if end_idx != -1:
+                    self.buffer = self.buffer[end_idx + len("</think>"):].lstrip("\r\n ")
+                    self.inside_think = False
+                else:
+                    prefix_match = False
+                    for p_len in range(min(len(self.buffer), 7), 0, -1):
+                        if "</think>"[:p_len] == self.buffer[-p_len:]:
+                            self.buffer = self.buffer[-p_len:]
+                            prefix_match = True
+                            break
+                    if not prefix_match:
+                        self.buffer = ""
+                    break
+        return output
+
+    def flush(self) -> str:
+        if not self.enabled or self.inside_think:
+            return ""
+        out = self.buffer
+        self.buffer = ""
+        return out
+
+
 class OllamaClient:
-    def __init__(self, base_url: str = "http://localhost:11434", timeout: float = 60.0):
+    def __init__(self, base_url: str = "http://100.117.204.55:11434", timeout: float = 60.0):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
@@ -36,7 +95,7 @@ class OllamaClient:
         except httpx.ConnectError:
             return {
                 "status": "offline",
-                "message": f"Cannot connect to Ollama at {self.base_url}. Verify the LAN IP and ensure Ollama is running with OLLAMA_HOST=0.0.0.0.",
+                "message": f"Cannot connect to Ollama at {self.base_url}. Verify the host IP and ensure Ollama is running.",
                 "base_url": self.base_url
             }
         except httpx.TimeoutException:
@@ -78,13 +137,15 @@ class OllamaClient:
         self,
         messages: List[Dict[str, str]],
         model: str = "qwen3:8b",
-        temperature: float = 0.2
+        temperature: float = 0.2,
+        think: bool = False
     ) -> AsyncGenerator[Dict[str, Any], None]:
-        """Streams chat response chunks from Ollama /api/chat."""
+        """Streams chat response chunks from Ollama /api/chat with thinking control."""
         payload = {
             "model": model,
             "messages": messages,
             "stream": True,
+            "think": think,
             "options": {
                 "temperature": temperature,
                 "num_predict": 512,
@@ -93,6 +154,7 @@ class OllamaClient:
             }
         }
         
+        think_filter = StreamingThinkFilter(enabled=(not think))
         client_timeout = httpx.Timeout(connect=15.0, read=self.timeout, write=30.0, pool=self.timeout)
         async with httpx.AsyncClient(timeout=client_timeout) as client:
             try:
@@ -115,21 +177,30 @@ class OllamaClient:
                             thinking = msg.get("thinking", "")
                             done = chunk_data.get("done", False)
                             
-                            # If content is present, yield it as token chunk
-                            if content:
+                            # Filter reasoning tags if thinking is disabled
+                            filtered_content = think_filter.process(content) if content else ""
+
+                            if filtered_content:
                                 yield {
                                     "type": "chunk",
-                                    "content": content,
+                                    "content": filtered_content,
                                     "done": done
                                 }
-                            elif thinking:
-                                # Keep connection alive while model reasons
+                            elif thinking and think:
+                                # Yield thinking only when explicitly enabled
                                 yield {
                                     "type": "thinking",
                                     "content": thinking,
                                     "done": False
                                 }
                             elif done:
+                                remaining = think_filter.flush()
+                                if remaining:
+                                    yield {
+                                        "type": "chunk",
+                                        "content": remaining,
+                                        "done": False
+                                    }
                                 yield {
                                     "type": "chunk",
                                     "content": "",
@@ -141,7 +212,7 @@ class OllamaClient:
             except httpx.ConnectError:
                 yield {
                     "type": "error",
-                    "error": f"Failed to connect to Ollama at {self.base_url}. Please check that the remote PC is on, reachable in LAN, and Ollama is running."
+                    "error": f"Failed to connect to Ollama at {self.base_url}. Please check that host 100.117.204.55 is online and Ollama is running."
                 }
             except httpx.ReadTimeout:
                 yield {

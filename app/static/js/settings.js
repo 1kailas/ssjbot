@@ -12,6 +12,7 @@ class SettingsManager {
         
         this.settingOllamaUrl = document.getElementById('settingOllamaUrl');
         this.settingOllamaModel = document.getElementById('settingOllamaModel');
+        this.settingThinkingMode = document.getElementById('settingThinkingMode');
         this.btnTestConnection = document.getElementById('btnTestOllamaConnection');
         this.connectionFeedback = document.getElementById('settingConnectionFeedback');
         this.settingStrictGuardrail = document.getElementById('settingStrictGuardrail');
@@ -73,7 +74,8 @@ class SettingsManager {
                 this.statusTitle.textContent = 'Ollama (Offline)';
             }
 
-            this.statusMeta.textContent = `${data.ollama.active_model} • ${data.vault.total_notes} Vault Notes`;
+            const thinkModeLabel = data.config.thinking ? 'Reasoning On' : 'Direct (No Think)';
+            this.statusMeta.textContent = `${data.ollama.active_model} • ${thinkModeLabel} • ${data.vault.total_notes} Vault Notes`;
             
             if (this.vaultStatsPill) {
                 this.vaultStatsPill.innerHTML = `
@@ -85,7 +87,8 @@ class SettingsManager {
             }
 
             // Populate form values
-            if (this.settingOllamaUrl) this.settingOllamaUrl.value = data.ollama.base_url || 'http://localhost:11434';
+            if (this.settingOllamaUrl) this.settingOllamaUrl.value = data.ollama.base_url || 'http://100.117.204.55:11434';
+            if (this.settingThinkingMode) this.settingThinkingMode.checked = (data.config.thinking === true);
             if (this.settingStrictGuardrail) this.settingStrictGuardrail.checked = data.config.strict_mode;
             if (this.settingTemperature) {
                 this.settingTemperature.value = data.config.temperature;
@@ -146,8 +149,8 @@ class SettingsManager {
                     });
                 } else {
                     const opt = document.createElement('option');
-                    opt.value = data.active || 'qwen2.5:3b';
-                    opt.textContent = `${data.active || 'qwen2.5:3b'} (Active Default)`;
+                    opt.value = data.active || 'qwen3:8b';
+                    opt.textContent = `${data.active || 'qwen3:8b'} (Active Default)`;
                     this.settingOllamaModel.appendChild(opt);
                 }
             }
@@ -160,6 +163,7 @@ class SettingsManager {
         const payload = {
             ollama_base_url: this.settingOllamaUrl.value.trim(),
             ollama_model: this.settingOllamaModel.value,
+            ollama_thinking: this.settingThinkingMode ? this.settingThinkingMode.checked : false,
             temperature: parseFloat(this.settingTemperature.value),
             strict_college_guardrail: this.settingStrictGuardrail.checked,
             hybrid_alpha: parseFloat(this.settingHybridAlpha.value)

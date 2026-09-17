@@ -26,10 +26,12 @@ class ChatRequest(BaseModel):
     model: Optional[str] = None
     temperature: Optional[float] = None
     strict_mode: Optional[bool] = None
+    think: Optional[bool] = None
 
 class ConfigUpdateRequest(BaseModel):
     ollama_base_url: Optional[str] = None
     ollama_model: Optional[str] = None
+    ollama_thinking: Optional[bool] = None
     temperature: Optional[float] = None
     strict_college_guardrail: Optional[bool] = None
     hybrid_alpha: Optional[float] = None
@@ -51,6 +53,7 @@ async def get_status():
         "ollama": {
             "base_url": ollama_client.base_url,
             "active_model": settings.OLLAMA_MODEL,
+            "thinking": settings.OLLAMA_THINKING,
             "health": ollama_status
         },
         "vault": vault_stats,
@@ -58,7 +61,8 @@ async def get_status():
             "temperature": settings.TEMPERATURE,
             "strict_mode": settings.STRICT_COLLEGE_GUARDRAIL,
             "hybrid_alpha": settings.HYBRID_ALPHA,
-            "top_k": settings.TOP_K_CHUNKS
+            "top_k": settings.TOP_K_CHUNKS,
+            "thinking": settings.OLLAMA_THINKING
         }
     }
 
@@ -70,6 +74,8 @@ async def update_config(req: ConfigUpdateRequest):
         ollama_client.update_base_url(req.ollama_base_url)
     if req.ollama_model is not None:
         settings.OLLAMA_MODEL = req.ollama_model
+    if req.ollama_thinking is not None:
+        settings.OLLAMA_THINKING = req.ollama_thinking
     if req.temperature is not None:
         settings.TEMPERATURE = req.temperature
     if req.strict_college_guardrail is not None:
@@ -182,6 +188,7 @@ async def chat_endpoint(req: ChatRequest):
     query = req.message.strip()
     model = req.model or settings.OLLAMA_MODEL
     temp = req.temperature if req.temperature is not None else settings.TEMPERATURE
+    think = req.think if req.think is not None else settings.OLLAMA_THINKING
     
     # 1. Guardrail Check
     is_allowed, predefined_resp = retriever_engine.guardrails.check_query_scope(query)
@@ -237,7 +244,7 @@ async def chat_endpoint(req: ChatRequest):
         stream_error = None
 
         try:
-            async for chunk_info in ollama_client.chat_stream(messages=messages, model=model, temperature=temp):
+            async for chunk_info in ollama_client.chat_stream(messages=messages, model=model, temperature=temp, think=think):
                 if chunk_info.get("type") == "chunk":
                     token = chunk_info.get("content", "")
                     full_response += token
