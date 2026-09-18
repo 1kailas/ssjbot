@@ -55,6 +55,8 @@ def main():
     parser.add_argument("--workers", type=int, default=int(os.getenv("WORKERS", 1)), help="Number of worker processes for crowd concurrency")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload on code change")
 
+    args = parser.parse_args()
+
     # Sanitize Ollama URL if invalid bind address or outdated port was passed from environment
     ollama_url = args.ollama_url.strip()
     if "0.0.0.0" in ollama_url:
