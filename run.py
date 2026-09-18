@@ -55,7 +55,18 @@ def main():
     parser.add_argument("--workers", type=int, default=int(os.getenv("WORKERS", 1)), help="Number of worker processes for crowd concurrency")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload on code change")
 
-    args = parser.parse_args()
+    # Sanitize Ollama URL if invalid bind address or outdated port was passed from environment
+    ollama_url = args.ollama_url.strip()
+    if "0.0.0.0" in ollama_url:
+        print(f"\n⚠️ WARNING: OLLAMA_BASE_URL ('{ollama_url}') uses '0.0.0.0'.")
+        print("  0.0.0.0 is a server bind address, not a valid target host for an HTTP client.")
+        print("  Auto-falling back to remote Ollama host: http://100.117.204.55:11435\n")
+        ollama_url = "http://100.117.204.55:11435"
+        args.ollama_url = ollama_url
+    elif "100.117.204.55" in ollama_url and ":11434" in ollama_url:
+        print(f"\n⚠️ NOTICE: Correcting port for 100.117.204.55 from 11434 to 11435.\n")
+        ollama_url = ollama_url.replace(":11434", ":11435")
+        args.ollama_url = ollama_url
 
     # Set environment variables for config module
     os.environ["HOST"] = args.host

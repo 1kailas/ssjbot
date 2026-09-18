@@ -39,6 +39,14 @@ DEFAULT_SYSTEM_PROMPT = (
     "6. Answer directly, clearly, and concisely. Do NOT output internal thoughts, reasoning steps, or <think> tags."
 )
 
+def _get_ollama_base_url() -> str:
+    url = os.getenv("OLLAMA_BASE_URL", "http://100.117.204.55:11435").strip()
+    if "0.0.0.0" in url:
+        return "http://100.117.204.55:11435"
+    if "100.117.204.55" in url and ":11434" in url:
+        return url.replace(":11434", ":11435")
+    return url
+
 class Settings(BaseModel):
     # App & Server Settings
     APP_TITLE: str = os.getenv("APP_TITLE", "College Jubilee AI Assistant")
@@ -51,7 +59,7 @@ class Settings(BaseModel):
     ENABLE_SETTINGS: bool = os.getenv("ENABLE_SETTINGS", os.getenv("ENABLE_DEV_SETTINGS", os.getenv("DEBUG", "false"))).lower() in ("true", "1", "yes")
 
     # Remote/Local Ollama Settings
-    OLLAMA_BASE_URL: str = os.getenv("OLLAMA_BASE_URL", "http://100.117.204.55:11435")
+    OLLAMA_BASE_URL: str = Field(default_factory=_get_ollama_base_url)
     OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen3:8b")
     OLLAMA_EMBED_MODEL: str = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
     OLLAMA_TIMEOUT: float = float(os.getenv("OLLAMA_TIMEOUT", "60.0"))
