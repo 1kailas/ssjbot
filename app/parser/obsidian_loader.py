@@ -5,7 +5,7 @@ from typing import Dict, List, Any, Optional, Set
 import yaml
 
 # Regex patterns for Obsidian Markdown parsing
-WIKILINK_PATTERN = re.compile(r'\[\[([^\]\|]+)(?:\|([^\]]+))?\]\]')
+WIKILINK_PATTERN = re.compile(r'\[\[([^\]\|]+?)(?:\\?\|([^\]]+))?\]\]')
 TAG_PATTERN = re.compile(r'(?:^|\s)#[a-zA-Z0-9_\-\/]+(?:\b|$)')
 FRONTMATTER_PATTERN = re.compile(r'^---\s*\n(.*?)\n---\s*\n', re.DOTALL)
 HEADING_PATTERN = re.compile(r'^(#{1,6})\s+(.+)$', re.MULTILINE)
@@ -140,7 +140,7 @@ class ObsidianVaultLoader:
         # Extract [[wikilinks]]
         outgoing_links: List[str] = []
         for match in WIKILINK_PATTERN.finditer(content):
-            target = match.group(1).strip()
+            target = match.group(1).rstrip('\\').strip()
             if target and target not in outgoing_links:
                 outgoing_links.append(target)
 

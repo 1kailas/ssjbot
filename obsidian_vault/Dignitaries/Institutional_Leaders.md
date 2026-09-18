@@ -15,7 +15,7 @@ The executive administrators, academic leaders, alumni ambassadors, and parent-t
 
 ### 1. Rev. Fr. Dr. Anto Chungath
 - **Position**: Executive Director, Sahrdaya College of Engineering & Technology (SCET)
-- **Official Contact**: **+91 94467 24698**
+- **Official Website**: [sahrdaya.ac.in](https://sahrdaya.ac.in)
 - **Program Duty**: Delivers the **Welcome Address** (Program Item 1 at 2:30 PM)
 - **Significance**: Official signatory of the Silver Jubilee Invitation; oversees executive administration, institutional growth, and jubilee planning.
 

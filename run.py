@@ -44,7 +44,7 @@ def main():
     parser = argparse.ArgumentParser(description="College Jubilee RAG Chatbot Server")
     parser.add_argument("--host", type=str, default=os.getenv("HOST", os.getenv("APP_HOST", "0.0.0.0")), help="Host IP to bind to")
     parser.add_argument("--port", type=int, default=int(os.getenv("PORT", os.getenv("APP_PORT", 8000))), help="Port to listen on")
-    parser.add_argument("--ollama-url", type=str, default=os.getenv("OLLAMA_BASE_URL", "http://100.117.204.55:11434"), help="Remote Ollama LAN base URL")
+    parser.add_argument("--ollama-url", type=str, default=os.getenv("OLLAMA_BASE_URL", "http://100.117.204.55:11435"), help="Remote Ollama LAN base URL")
     parser.add_argument("--model", type=str, default=os.getenv("OLLAMA_MODEL", "qwen3:8b"), help="Ollama model name")
     parser.add_argument("--thinking", dest="thinking", action="store_true", help="Enable model thinking mode")
     parser.add_argument("--no-thinking", dest="thinking", action="store_false", help="Disable model thinking mode")

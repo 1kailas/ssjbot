@@ -801,7 +801,7 @@ class JubileeApp {
             if (!resp.ok) return;
             const data = await resp.json();
 
-            if (this.settingOllamaUrl) this.settingOllamaUrl.value = data.ollama?.base_url || 'http://100.117.204.55:11434';
+            if (this.settingOllamaUrl) this.settingOllamaUrl.value = data.ollama?.base_url || 'http://100.117.204.55:11435';
             if (this.settingThinkingMode) this.settingThinkingMode.checked = (data.config?.thinking === true);
             if (this.settingStrictGuardrail) this.settingStrictGuardrail.checked = (data.config?.strict_mode !== false);
             if (this.settingTemperature) {

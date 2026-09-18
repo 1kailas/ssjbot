@@ -95,8 +95,18 @@ class ResponseCache:
         if not query or not response_text:
             return
 
-        # Do not cache error responses
-        if response_text.strip().startswith("⚠️") or "Generation error:" in response_text:
+        # Do not cache error responses, fallback notices, or negative refusal responses
+        lower_resp = response_text.lower()
+        if (
+            response_text.strip().startswith("⚠️")
+            or "generation error:" in lower_resp
+            or "notice:" in lower_resp
+            or "experiencing a brief" in lower_resp
+            or "not present in the current" in lower_resp
+            or "not found in the current" in lower_resp
+            or "no direct matching" in lower_resp
+            or "no information" in lower_resp
+        ):
             return
 
         key = self._make_key(query, history)

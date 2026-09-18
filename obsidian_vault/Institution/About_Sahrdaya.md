@@ -25,7 +25,7 @@ aliases: [About Sahrdaya, SCET, Sahrdaya, College Overview, Autonomous Status]
 | **Principal** | **[[Dignitaries/Institutional_Leaders\|Dr. Ramkumar S.]]** |
 | **Manager** | **[[Dignitaries/Institutional_Leaders\|Msgr. Wilson Erathara]]** |
 | **Campus Location** | **Irinjalakuda \| Kodakara P.O. \| PIN: 680684 \| Keralam** |
-| **Helpline / Phone** | **+91 94467 24698** |
+| **Official College Website** | **[sahrdaya.ac.in](https://sahrdaya.ac.in)** |
 
 ---
 
@@ -38,8 +38,12 @@ aliases: [About Sahrdaya, SCET, Sahrdaya, College Overview, Autonomous Status]
 ---
 
 ## 🔗 Related Knowledge Links
-- [[Jubilee/Inauguration_Ceremony]] — Silver Jubilee Inaugural Ceremony (26 Sept 2026)
-- [[Jubilee/Program_Schedule]] — Official 15-item program schedule
-- [[Institution/Administration_and_Contacts]] — Administrative directory and phone numbers
+- [[Institution/Academic_Departments_and_Programs]] — Official B.Tech engineering branches, M.Tech programs, and academic departments
+- [[Jubilee/Inauguration_Ceremony]] — Sahrdaya Silver Jubilee Inaugural Ceremony (Saturday, 26th September 2026, 2:30 PM)
+- [[Jubilee/Program_Schedule]] — 15-item chronological schedule for the 26th Sept Jubilee Inauguration
+- [[IEDC_Summit_2026/IEDC_Summit_Index]] — IEDC Summit 2026 (Monday, 28th September 2026, organized by KSUM hosted at SCET)
+- [[Institution/Administration_and_Contacts]] — Administrative directory and official portals
+- [[Campus_and_Venues/VR_AR_Experience_Centre]] — Public VR/AR Experience Centre and SAIK Training Program
+- [[Campus_and_Venues/Bus_Track]] — Bus Track smart college transportation and bus tracking system
 - [[Dignitaries/Patron_Mar_Pauly_Kannookadan]] — Bishop of Irinjalakuda & IDET Chairman
 - [[Flagship_Projects/Overview]] — Summary of all 10 milestone launches

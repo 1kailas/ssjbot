@@ -2,10 +2,11 @@ import os
 import re
 import gc
 import json
+import hashlib
 import numpy as np
 from typing import List, Dict, Any, Optional, Tuple
 from pathlib import Path
-from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
 from sklearn.metrics.pairwise import cosine_similarity
 from rank_bm25 import BM25Okapi
 
@@ -17,6 +18,7 @@ TOKEN_PATTERN = re.compile(r'\w+')
 class HybridVectorStore:
     def __init__(self, cache_dir: Path):
         self.cache_dir = Path(cache_dir)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.chunks: List[DocumentChunk] = []
         self.chunk_texts: List[str] = []
         
@@ -31,9 +33,44 @@ class HybridVectorStore:
         # Ollama Dense Embeddings
         self.dense_embeddings: Optional[np.ndarray] = None
         self.embedding_model_used: Optional[str] = None
+        self.embeddings_cache_file = self.cache_dir / "dense_embeddings.npz"
 
-    def build_index(self, chunks: List[DocumentChunk]):
-        """Builds both TF-IDF and BM25 indices on the given document chunks."""
+    def _compute_corpus_hash(self, model: str = "nomic-embed-text") -> str:
+        """Computes MD5 fingerprint of all chunk texts and embedding model."""
+        hasher = hashlib.md5()
+        hasher.update(model.encode("utf-8"))
+        for text in self.chunk_texts:
+            hasher.update(text.encode("utf-8"))
+        return hasher.hexdigest()
+
+    def _load_cached_embeddings(self, model: str = "nomic-embed-text") -> bool:
+        """Attempts to load precomputed embeddings from disk if corpus hash matches."""
+        if not self.embeddings_cache_file.exists() or not self.chunk_texts:
+            return False
+
+        try:
+            expected_hash = self._compute_corpus_hash(model)
+            with np.load(self.embeddings_cache_file, allow_pickle=True) as data:
+                cached_hash = str(data.get("corpus_hash", ""))
+                cached_model = str(data.get("model", ""))
+                cached_embs = data.get("embeddings")
+
+                if (
+                    cached_hash == expected_hash
+                    and cached_model == model
+                    and cached_embs is not None
+                    and len(cached_embs) == len(self.chunk_texts)
+                ):
+                    self.dense_embeddings = cached_embs.astype(np.float32)
+                    self.embedding_model_used = model
+                    print(f"Loaded {len(self.dense_embeddings)} dense embeddings from disk cache ({model}).")
+                    return True
+        except Exception as e:
+            print(f"Could not load dense embeddings cache: {e}")
+        return False
+
+    def build_index(self, chunks: List[DocumentChunk], default_model: str = "nomic-embed-text"):
+        """Builds TF-IDF, BM25, and attempts to load cached dense embeddings."""
         self.chunks = chunks
         self.chunk_texts = [c.full_context_text for c in chunks]
 
@@ -42,6 +79,7 @@ class HybridVectorStore:
             self.tfidf_matrix = None
             self.bm25 = None
             self.tokenized_corpus = []
+            self.dense_embeddings = None
             gc.collect()
             return
 
@@ -49,6 +87,7 @@ class HybridVectorStore:
         self.tfidf_vectorizer = TfidfVectorizer(
             ngram_range=(1, 2),
             sublinear_tf=True,
+            stop_words="english",
             max_df=0.95,
             min_df=1,
             dtype=np.float32
@@ -58,25 +97,60 @@ class HybridVectorStore:
         # 2. Build BM25
         self.tokenized_corpus = [self._tokenize(text) for text in self.chunk_texts]
         self.bm25 = BM25Okapi(self.tokenized_corpus)
+
+        # 3. Check for valid cached dense embeddings on disk
+        self._load_cached_embeddings(model=default_model)
         gc.collect()
 
     def _tokenize(self, text: str) -> List[str]:
-        # Simple fast lowercase alphanumeric tokenizer
-        import re
-        return re.findall(r'\w+', text.lower())
-        # Fast pre-compiled lowercase alphanumeric tokenizer
-        return TOKEN_PATTERN.findall(text.lower())
+        tokens = TOKEN_PATTERN.findall(text.lower())
+        filtered = [t for t in tokens if t not in ENGLISH_STOP_WORDS]
+        return filtered if filtered else tokens
 
     async def compute_ollama_embeddings(self, ollama_client: OllamaClient, model: str = "nomic-embed-text") -> bool:
-        """Attempts to compute dense vector embeddings via remote/local Ollama."""
+        """Computes dense embeddings in batches of 32 and saves to disk cache."""
         if not self.chunk_texts:
             return False
 
+        # If already loaded and valid, skip network calls
+        if self.dense_embeddings is not None and self.embedding_model_used == model:
+            if len(self.dense_embeddings) == len(self.chunk_texts):
+                return True
+
+        # Try disk cache first
+        if self._load_cached_embeddings(model=model):
+            return True
+
         try:
-            embeddings = await ollama_client.get_embeddings(self.chunk_texts, model=model)
-            if embeddings and len(embeddings) == len(self.chunk_texts):
-                self.dense_embeddings = np.array(embeddings, dtype=np.float32)
+            batch_size = 32
+            all_embeddings = []
+            total = len(self.chunk_texts)
+
+            for i in range(0, total, batch_size):
+                batch = self.chunk_texts[i:i + batch_size]
+                emb = await ollama_client.get_embeddings(batch, model=model)
+                if not emb:
+                    print(f"Batch embedding failed at index {i}/{total}")
+                    return False
+                all_embeddings.extend(emb)
+
+            if len(all_embeddings) == total:
+                self.dense_embeddings = np.array(all_embeddings, dtype=np.float32)
                 self.embedding_model_used = model
+                corpus_hash = self._compute_corpus_hash(model)
+
+                # Persist to disk cache
+                try:
+                    np.savez_compressed(
+                        self.embeddings_cache_file,
+                        embeddings=self.dense_embeddings,
+                        corpus_hash=corpus_hash,
+                        model=model
+                    )
+                    print(f"Saved {total} dense embeddings to {self.embeddings_cache_file}")
+                except Exception as save_err:
+                    print(f"Failed to persist dense embeddings cache: {save_err}")
+
                 return True
         except Exception as e:
             print(f"Failed to compute Ollama dense embeddings: {e}")
@@ -98,8 +172,6 @@ class HybridVectorStore:
             return []
 
         n = len(self.chunks)
-        vector_scores = np.zeros(n)
-        bm25_scores = np.zeros(n)
         vector_scores = np.zeros(n, dtype=np.float32)
         bm25_scores = np.zeros(n, dtype=np.float32)
 
@@ -107,7 +179,6 @@ class HybridVectorStore:
         if self.bm25:
             tokens = self._tokenize(query_text)
             if tokens:
-                raw_bm25 = np.array(self.bm25.get_scores(tokens))
                 raw_bm25 = np.array(self.bm25.get_scores(tokens), dtype=np.float32)
                 # Normalize BM25 scores to [0, 1]
                 max_bm = np.max(raw_bm25) if len(raw_bm25) > 0 else 0
@@ -116,9 +187,10 @@ class HybridVectorStore:
 
         # 2. Compute Vector scores (Dense if available, otherwise TF-IDF)
         dense_done = False
-        if self.dense_embeddings is not None and ollama_client and embed_model:
+        target_model = embed_model or self.embedding_model_used or "nomic-embed-text"
+        if self.dense_embeddings is not None and ollama_client:
             try:
-                q_emb = await ollama_client.get_embeddings([query_text], model=embed_model)
+                q_emb = await ollama_client.get_embeddings([query_text], model=target_model)
                 if q_emb and len(q_emb) > 0:
                     q_vec = np.array(q_emb[0], dtype=np.float32).reshape(1, -1)
                     sims = cosine_similarity(q_vec, self.dense_embeddings)[0]
@@ -134,10 +206,9 @@ class HybridVectorStore:
             vector_scores = np.clip(sims, 0, 1)
 
         # 3. Combine Hybrid Scores
-        # combined = alpha * vector_score + (1 - alpha) * bm25_score
         combined_scores = alpha * vector_scores + (1.0 - alpha) * bm25_scores
 
-        # Rank indices
+        # Rank top indices
         top_indices = np.argsort(combined_scores)[::-1][:top_k]
 
         results = []
@@ -149,8 +220,10 @@ class HybridVectorStore:
                 {
                     "vector_score": float(vector_scores[idx]),
                     "bm25_score": float(bm25_scores[idx]),
-                    "combined_score": score
+                    "combined_score": score,
+                    "is_dense": dense_done
                 }
             ))
 
         return results
+

@@ -66,7 +66,7 @@ class StreamingThinkFilter:
 class OllamaClient:
     def __init__(
         self,
-        base_url: str = "http://100.117.204.55:11434",
+        base_url: str = "http://100.117.204.55:11435",
         timeout: float = 60.0,
         max_concurrency: int = 8,
         num_predict: int = 512,

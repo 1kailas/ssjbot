@@ -29,7 +29,9 @@ OUT_OF_SCOPE_PATTERNS = [
 
 # Greetings and introductory questions
 GREETING_PATTERNS = [
-    r'^(?:hi|hello|hey|greetings|good\s+morning|good\s+afternoon|good\s+evening|namaste|vanakkam|hola)\b',
+    r'^(?:hi+|hello+|helo+|hey+|greetings|good\s+(?:morning|afternoon|evening)|namaste|vanakkam|hola)\b',
+    r'\b(?:are\s+(?:you|u)\s+(?:working|there|online|alive|active)|is\s+(?:this|it)\s+working|can\s+(?:you|u)\s+hear\s+me)\b',
+    r'^(?:test(?:ing)?|ping)\b',
     r'^(?:who\s+are\s+you|what\s+can\s+you\s+do|help|what\s+is\s+this|what\s+are\s+you)\b'
 ]
 
@@ -47,25 +49,27 @@ COLLEGE_KEYWORDS = {
     "janeesh", "behanan", "ciza", "thomas", "rajan", "unniyadan", "nellissery", "chungath",
     "erathara", "ramkumar", "anjana", "rajendran", "varghese", "kodakara", "irinjalakuda",
     "chalakudy", "ollur", "idet", "scet", "when", "where", "time", "timing", "timings", "date",
-    "dates", "venue", "venues"
+    "dates", "venue", "venues",
+    # IEDC Summit & Innovation keywords
+    "iedc", "ksum", "summit", "kunhalikutty", "sambasiva", "anoop", "ambika", "watsonx",
+    "ibm", "google", "bloq", "quantum", "prometheus", "fablab", "inker", "fuselage",
+    "rapidminer", "quizatma", "esaf", "tinkerhub", "harisankar", "vr", "ar", "xr"
 }
 
 OUT_OF_SCOPE_RESPONSE = (
-    "I am the official AI assistant for Sahrdaya College of Engineering & Technology, dedicated to inquiries regarding our Silver Jubilee Celebrations (2002–2026).\n\n"
-    "I can provide verified information on our upcoming Inaugural Ceremony (26th September 2026), program schedule, chief guests and dignitaries, and the 10 milestone flagship projects being unveiled.\n\n"
-    "Please let me know how I can assist you with our Jubilee celebrations."
+    "I am the official AI Knowledge Assistant for Sahrdaya College of Engineering & Technology (Autonomous).\n\n"
+    "I can only assist with verified information on our two major upcoming events and campus profile:\n\n"
+    "1. 📅 **Sahrdaya Silver Jubilee Inaugural Ceremony (Saturday, 26th September 2026, 2:30 PM)**: Celebrating 25 years of SCET, chief guests, 15-item program agenda, and the 10 flagship project launches (visit https://sahrdaya.ac.in).\n"
+    "2. 🚀 **IEDC Summit 2026 (Monday, 28th September 2026, 07:15 AM – 09:00 PM)**: Asia's largest student entrepreneurship gathering organized by KSUM and hosted at SCET, featuring 29+ workshops, hackathons, and 33+ speakers (visit https://iedcsummit.in).\n\n"
+    "Please let me know which of these events or campus facilities you would like to explore."
 )
 
 GREETING_RESPONSE = (
-    "Welcome to the Sahrdaya College of Engineering & Technology Silver Jubilee Information Portal.\n\n"
-    "I am here to assist you with verified information from our official Silver Jubilee Inauguration Invitation (2002–2026):\n\n"
-    "- **Inaugural Ceremony**: Saturday, 26th September 2026 at 2:30 PM\n"
-    "- **Dignitaries & Chief Guests**: Hon'ble Chief Minister Shri V. D. Satheesan, HE Mar Pauly Kannookadan (Bishop & IDET Chairman), Union & State Ministers, and MLAs\n"
-    "- **Program Schedule**: Complete 15-point ceremonial agenda and addresses\n"
-    "- **10 Milestone Flagship Projects**: CelerSCET ERP, Smart Kerala Hackathon, Sahrdayam Housing, Gramvista, School Adoption, New Sports Complex, Marathon flag release, and more\n"
-    "- **Institution & Contacts**: Autonomous college details, leadership directory, and official contact (+91 94467 24698)\n\n"
-    "How can I assist you with the Jubilee celebrations today?"
+    "Hello! Yes, I am fully operational and ready to assist you. "
+    "How can I help you today regarding the Sahrdaya Silver Jubilee Celebrations or the IEDC Summit 2026?"
 )
+
+
 
 class GuardrailsManager:
     def __init__(self, strict_mode: bool = True):
@@ -84,7 +88,7 @@ class GuardrailsManager:
 
         # 1. Check for friendly greetings
         for pattern in self.compiled_greetings:
-            if pattern.search(clean_query) and len(clean_query.split()) <= 6:
+            if pattern.search(clean_query) and len(clean_query.split()) <= 8:
                 return False, GREETING_RESPONSE
 
         # 2. If strict mode enabled, evaluate explicit out-of-scope rules
@@ -111,10 +115,13 @@ class GuardrailsManager:
                 f"======================================\n"
             )
         full_prompt += (
-            "\nCRITICAL ACCURACY & GROUNDING DIRECTIVE:\n"
-            "- Answer using ONLY the verified facts from the context above.\n"
-            "- NEVER fabricate, hallucinate, or guess personal names, roles, or dates.\n"
-            "- If asked about a person or role that is NOT explicitly confirmed in the context, explicitly state: 'This detail is not present in the current jubilee records.'\n"
+            "\nCRITICAL GROUNDING & ANTI-HALLUCINATION DIRECTIVES:\n"
+            "- ANSWER EXCLUSIVELY BASED ON THE VERIFIED CONTEXT ABOVE. Do NOT use outside training data to invent, hallucinate, or extrapolate facts, courses, branches, or names not present in the context.\n"
+            "- If an inquiry (such as available engineering branches, courses, or timings) is asked, list ONLY what is explicitly documented in the retrieved records. Do NOT proactively state or list branches that the college does NOT offer unless the user specifically asks about them.\n"
+            "- Sahrdaya College of Engineering & Technology (SCET Autonomous) offers B.Tech only in its verified departments: Biomedical, Biotechnology, Computer Science (CSE), CSE (AI & ML), ECE, EEE, Electrical & Computer, Civil, and Cyber Physical Systems. Never hallucinate non-existent branches.\n"
+            "- If any detail requested by the user is missing or not documented in the context, explicitly state that it is not documented in the college records and direct the user to https://sahrdaya.ac.in (or https://iedcsummit.in for the summit).\n"
             "- Fact check: The Principal of Sahrdaya College of Engineering & Technology (SCET) is Dr. Ramkumar S.\n"
+            "- Direct questions about the Jubilee to https://sahrdaya.ac.in and IEDC Summit to https://iedcsummit.in.\n"
+            "- Never provide any phone numbers.\n"
         )
         return full_prompt

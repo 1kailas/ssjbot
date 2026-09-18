@@ -29,6 +29,8 @@ Thumbs.db
 # Vector store cache
 *.pkl
 *.pickle
+.cache/
+*.npz
 
 # Logs
 *.log

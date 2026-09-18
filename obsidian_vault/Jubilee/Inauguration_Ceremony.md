@@ -25,7 +25,7 @@ The **Inaugural Ceremony** marks the grand opening of the **Silver Jubilee Celeb
 | **Presided Over By** | **[[Dignitaries/Patron_Mar_Pauly_Kannookadan\|His Excellency Mar Pauly Kannookadan]]**, Bishop of Irinjalakuda & Chairman, IDET |
 | **Welcome Address** | **[[Dignitaries/Institutional_Leaders\|Rev. Fr. Dr. Anto Chungath]]**, Executive Director, SCET |
 | **Vote of Thanks** | **[[Dignitaries/Institutional_Leaders\|Dr. Ramkumar S.]]**, Principal, SCET |
-| **Enquiries & Contact** | Executive Director: +91 94467 24698 |
+| **Official College Website** | **[sahrdaya.ac.in](https://sahrdaya.ac.in)** |
 
 ---
 
@@ -49,6 +49,7 @@ A total of **10 Flagship Projects & Major Initiatives** are being officially lau
 
 ## 🔗 Related Knowledge Links
 - [[Jubilee/Program_Schedule]] — Complete 15-item program agenda and speakers
+- [[Jubilee/Industry_Conclave]] — Landmark Concluding Industry Conclave (Vision 2030)
 - [[Dignitaries/Chief_Guest_VD_Satheesan]] — Profile of Hon'ble Chief Minister Shri V. D. Satheesan
 - [[Dignitaries/Patron_Mar_Pauly_Kannookadan]] — Profile of Patron & Bishop Mar Pauly Kannookadan
 - [[Flagship_Projects/Overview]] — Comprehensive summary of all 10 milestone launches

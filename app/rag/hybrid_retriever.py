@@ -52,10 +52,15 @@ class HybridRetrieverEngine:
         self.all_chunks = self.chunker.chunk_notes(self.all_notes)
         
         # 4. Build vector and BM25 index
-        self.vector_store.build_index(self.all_chunks)
+        self.vector_store.build_index(self.all_chunks, default_model=settings.OLLAMA_EMBED_MODEL)
         
         self.is_indexed = True
         return self.get_stats()
+
+    async def ensure_dense_embeddings(self, ollama_client: OllamaClient, model: Optional[str] = None) -> bool:
+        """Asynchronously precomputes dense embeddings using pooled Ollama connection."""
+        target_model = model or settings.OLLAMA_EMBED_MODEL
+        return await self.vector_store.compute_ollama_embeddings(ollama_client, model=target_model)
 
     def get_stats(self) -> Dict[str, Any]:
         """Returns statistics on the indexed vault and knowledge graph."""
@@ -66,6 +71,8 @@ class HybridRetrieverEngine:
             "total_links": graph_data["stats"]["total_links"],
             "categories": graph_data["stats"]["categories"],
             "is_indexed": self.is_indexed,
+            "dense_indexed": self.vector_store.dense_embeddings is not None,
+            "embedding_model": self.vector_store.embedding_model_used or "tf-idf",
             "vault_path": str(self.vault_path)
         }
 
@@ -106,6 +113,7 @@ class HybridRetrieverEngine:
 
         # Step 0: Query Normalization
         search_query = self._normalize_query(query)
+        target_embed_model = embed_model or settings.OLLAMA_EMBED_MODEL
 
         # Step 1: Hybrid Search
         results = await self.vector_store.query(
@@ -113,7 +121,7 @@ class HybridRetrieverEngine:
             top_k=top_k,
             alpha=alpha,
             ollama_client=ollama_client,
-            embed_model=embed_model
+            embed_model=target_embed_model
         )
 
         matched_chunks: List[DocumentChunk] = []
@@ -148,7 +156,7 @@ class HybridRetrieverEngine:
         context_str = "\n---\n".join(context_blocks) if context_blocks else "No direct matching records found."
 
         # Step 2: Graph Context Expansion
-        # Find neighboring notes linked in the Obsidian graph
+        # Find neighboring notes linked in the Obsidian graph (capped to top 5 to keep prompt clean and focused)
         connected_note_paths = self.graph_builder.get_connected_notes(list(source_note_paths), depth=graph_depth)
         connected_info: List[Dict[str, Any]] = []
         graph_blocks = []
@@ -162,8 +170,8 @@ class HybridRetrieverEngine:
                     "tags": c_note.tags,
                     "preview": c_note.content[:140]
                 })
-                # Add a concise summary line in prompt to aid associative reasoning
-                graph_blocks.append(f"- [[{c_note.title}]] ({c_path}): {c_note.content[:200]}...")
+                if len(graph_blocks) < 5:
+                    graph_blocks.append(f"- [[{c_note.title}]] ({c_path})")
 
         graph_context_str = "\n".join(graph_blocks)
 

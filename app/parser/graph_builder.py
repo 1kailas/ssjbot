@@ -15,9 +15,8 @@ class KnowledgeGraphBuilder:
 
         # 1. Add all nodes
         for rel_path, note in notes.items():
-            category = Path(rel_path).parent.as_posix()
-            if category == ".":
-                category = "General"
+            parts = Path(rel_path).parts
+            category = note.frontmatter.get("category") or (parts[0] if len(parts) > 1 else "General")
 
             self.graph.add_node(
                 rel_path,
@@ -79,6 +78,7 @@ class KnowledgeGraphBuilder:
             "History": "#3B82F6",               # Blue
             "Departments": "#14B8A6",           # Teal
             "Campus_and_Venues": "#6366F1",     # Indigo
+            "IEDC_Summit_2026": "#8B5CF6",      # Purple / Violet
             "Competitions_and_Registration": "#F97316", # Orange
             "FAQs_and_Rules": "#64748B",        # Slate
             "General": "#6B7280"                # Gray

@@ -301,18 +301,20 @@ async def chat_endpoint(req: ChatRequest):
             stream_error = str(e)
             yield f"data: {json.dumps({'type': 'error', 'error': f'Generation error: {stream_error}'}, ensure_ascii=False)}\n\n"
 
-        # If LLM service is temporarily offline, provide clean institutional fallback with retrieved context
+        # If LLM service is temporarily offline, provide clean institutional guidance
         if stream_error and not full_response:
             fallback_text = (
-                "*Notice: The generative service is temporarily synchronizing. "
-                "Displaying verified archival records from the Sahrdaya Knowledge Base directly:*\n\n"
-                f"{retrieval_res.context_str}"
+                "I am currently experiencing a brief delay connecting to the AI inference service. "
+                "Please try asking your question again in a moment.\n\n"
+                "For official information, you may also consult our portals:\n"
+                "- 📅 **Sahrdaya Silver Jubilee (26 Sept 2026)**: [sahrdaya.ac.in](https://sahrdaya.ac.in)\n"
+                "- 🚀 **IEDC Summit 2026 (28 Sept 2026)**: [iedcsummit.in](https://iedcsummit.in)"
             )
             yield f"data: {json.dumps({'type': 'chunk', 'content': fallback_text}, ensure_ascii=False)}\n\n"
             full_response = fallback_text
 
-        # Cache response for subsequent crowd queries
-        if full_response:
+        # Cache response for subsequent crowd queries (only cache successful responses, never errors)
+        if full_response and not stream_error:
             response_cache.set(
                 query=query,
                 response_text=full_response,

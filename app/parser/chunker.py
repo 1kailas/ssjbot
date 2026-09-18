@@ -1,5 +1,5 @@
 import re
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Tuple
 from pathlib import Path
 from .obsidian_loader import ObsidianNote
 
@@ -80,12 +80,11 @@ class MarkdownChunker:
         heading_split_pattern = re.compile(r'(?=^(?:#{1,4})\s+)', re.MULTILINE)
         sections = heading_split_pattern.split(content)
 
-        category = Path(note.rel_path).parent.as_posix()
-        if category == ".":
-            category = "General"
+        parts = Path(note.rel_path).parts
+        category = note.frontmatter.get("category") or (parts[0] if len(parts) > 1 else "General")
 
         chunk_idx = 0
-        current_heading_path = [note.title]
+        heading_stack: List[Tuple[int, str]] = [(0, note.title)]
 
         for sec in sections:
             sec = sec.strip()
@@ -101,14 +100,11 @@ class MarkdownChunker:
                 level = len(h_match.group(1))
                 h_text = h_match.group(2).strip()
                 section_title = h_text
-                # update breadcrumb hierarchy
-                if level == 1:
-                    current_heading_path = [h_text]
-                elif level == 2:
-                    current_heading_path = [current_heading_path[0], h_text] if current_heading_path else [h_text]
-                else:
-                    current_heading_path = current_heading_path[:level-1] + [h_text]
+                # Maintain true hierarchical heading stack
+                heading_stack = [(l, t) for l, t in heading_stack if l < level]
+                heading_stack.append((level, h_text))
 
+            current_heading_path = [t for l, t in heading_stack if l > 0] or [note.title]
             breadcrumb_str = " > ".join(current_heading_path)
 
             # Build enriched context text for embedding & retrieval
