@@ -26,14 +26,19 @@ ollama_client = OllamaClient(
 )
 response_cache = ResponseCache(max_size=500, ttl_seconds=settings.CACHE_TTL_SECONDS)
 
+def _reindex_and_clear_cache():
+    stats = retriever_engine.reindex()
+    response_cache.clear()
+    return stats
+
 # Initial indexing
 retriever_engine.reindex()
 
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(..., max_length=2000)
     history: List[Dict[str, str]] = []
     model: Optional[str] = None
-    temperature: Optional[float] = None
+    temperature: Optional[float] = Field(None, ge=0, le=1.0)
     strict_mode: Optional[bool] = None
     think: Optional[bool] = None
 
@@ -41,10 +46,10 @@ class ConfigUpdateRequest(BaseModel):
     ollama_base_url: Optional[str] = None
     ollama_model: Optional[str] = None
     ollama_thinking: Optional[bool] = None
-    temperature: Optional[float] = None
+    temperature: Optional[float] = Field(None, ge=0, le=1.0)
     strict_college_guardrail: Optional[bool] = None
-    hybrid_alpha: Optional[float] = None
-    top_k_chunks: Optional[int] = None
+    hybrid_alpha: Optional[float] = Field(None, ge=0, le=1.0)
+    top_k_chunks: Optional[int] = Field(None, ge=1, le=20)
 
 class NoteSaveRequest(BaseModel):
     rel_path: str
@@ -118,8 +123,7 @@ async def get_models():
 @router.post("/reindex")
 async def reindex_vault():
     """Reindexes the Obsidian vault files and rebuilds the knowledge graph."""
-    stats = retriever_engine.reindex()
-    response_cache.clear()
+    stats = _reindex_and_clear_cache()
     return {"message": "Vault successfully re-indexed!", "stats": stats}
 
 @router.get("/graph")
@@ -178,6 +182,9 @@ async def get_note_content(rel_path: str):
 @router.post("/notes")
 async def save_note(req: NoteSaveRequest):
     """Creates or edits an Obsidian markdown note and triggers reindexing."""
+    if ".." in req.rel_path:
+        raise HTTPException(status_code=400, detail="Path traversal not allowed")
+    
     clean_path = req.rel_path.strip().lstrip("/")
     if not clean_path.endswith(".md"):
         clean_path += ".md"
@@ -186,22 +193,22 @@ async def save_note(req: NoteSaveRequest):
     file_path.parent.mkdir(parents=True, exist_ok=True)
     file_path.write_text(req.content, encoding="utf-8")
 
-    # Fast reindex
     # Fast reindex & clear cache
-    stats = retriever_engine.reindex()
-    response_cache.clear()
+    stats = _reindex_and_clear_cache()
     return {"message": f"Note '{clean_path}' saved successfully!", "stats": stats}
 
 @router.delete("/notes/{rel_path:path}")
 async def delete_note(rel_path: str):
     """Deletes an Obsidian note file and triggers reindexing."""
+    if ".." in rel_path:
+        raise HTTPException(status_code=400, detail="Path traversal not allowed")
+
     clean_path = rel_path.strip().lstrip("/")
     file_path = settings.VAULT_PATH / clean_path
 
     if file_path.exists() and file_path.is_file():
         file_path.unlink()
-        stats = retriever_engine.reindex()
-        response_cache.clear()
+        stats = _reindex_and_clear_cache()
         return {"message": f"Note '{clean_path}' deleted.", "stats": stats}
     raise HTTPException(status_code=404, detail="Note not found")
 

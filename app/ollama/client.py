@@ -2,7 +2,10 @@ import asyncio
 import httpx
 import json
 import time
+import logging
 from typing import List, Dict, Any, AsyncGenerator, Optional
+
+logger = logging.getLogger(__name__)
 
 class StreamingThinkFilter:
     """Filters out <think>...</think> reasoning blocks from text streams."""
@@ -163,7 +166,7 @@ class OllamaClient:
                 ]
             return []
         except Exception as e:
-            print(f"Failed to list Ollama models: {e}")
+            logger.error(f"Failed to list Ollama models: {e}")
             return []
 
     async def chat_stream(
@@ -289,5 +292,5 @@ class OllamaClient:
                     return None
             return embeddings
         except Exception as e:
-            print(f"Ollama embedding error: {e}")
+            logger.error(f"Ollama embedding error: {e}")
             return None

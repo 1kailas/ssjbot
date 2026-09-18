@@ -8,8 +8,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
 import asyncio
+import logging
 from ..config import settings
 from .api import router as api_router, ollama_client, retriever_engine
+
+logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,7 +21,7 @@ async def lifespan(app: FastAPI):
         await ollama_client.get_client()
         asyncio.create_task(retriever_engine.ensure_dense_embeddings(ollama_client, settings.OLLAMA_EMBED_MODEL))
     except Exception as e:
-        print(f"Warning: Startup init: {e}")
+        logger.warning(f"Startup init: {e}")
     yield
     # Cleanly close pooled connections on shutdown
     await ollama_client.close()

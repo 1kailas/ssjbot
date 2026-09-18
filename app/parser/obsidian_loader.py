@@ -1,8 +1,11 @@
 import re
 import os
+import logging
 from pathlib import Path
 from typing import Dict, List, Any, Optional, Set
 import yaml
+
+logger = logging.getLogger(__name__)
 
 # Regex patterns for Obsidian Markdown parsing
 WIKILINK_PATTERN = re.compile(r'\[\[([^\]\|]+?)(?:\\?\|([^\]]+))?\]\]')
@@ -82,7 +85,7 @@ class ObsidianVaultLoader:
             try:
                 raw_text = md_file.read_text(encoding="utf-8")
             except Exception as e:
-                print(f"Error reading {md_file}: {e}")
+                logger.error(f"Error reading {md_file}: {e}")
                 continue
 
             note = self._parse_markdown(rel_path, md_file, raw_text)

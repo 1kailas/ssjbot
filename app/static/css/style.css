@@ -376,10 +376,36 @@ html, body {
     padding: 12px 14px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
     background-color: var(--bg-sidebar);
 }
+
+.btn-report-issue {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px;
+    width: 100%;
+    border-radius: 6px;
+    background-color: var(--bg-surface);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--border-subtle);
+    transition: all var(--transition-fast);
+}
+
+.btn-report-issue:hover {
+    color: var(--blue-primary);
+    border-color: var(--blue-primary);
+    background-color: rgba(37, 99, 235, 0.05);
+}
+
 
 .system-status {
     display: flex;
@@ -1153,6 +1179,17 @@ html, body {
     color: var(--text-muted);
     margin-top: 9px;
     padding: 0 10px;
+}
+
+.inline-report-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+}
+
+.inline-report-link:hover {
+    color: var(--blue-primary);
+    text-decoration: underline;
 }
 
 /* ==========================================================================

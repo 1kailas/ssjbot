@@ -3,7 +3,11 @@ import re
 import gc
 import json
 import hashlib
+import tempfile
+import logging
 import numpy as np
+
+logger = logging.getLogger(__name__)
 from typing import List, Dict, Any, Optional, Tuple
 from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer, ENGLISH_STOP_WORDS
@@ -63,10 +67,10 @@ class HybridVectorStore:
                 ):
                     self.dense_embeddings = cached_embs.astype(np.float32)
                     self.embedding_model_used = model
-                    print(f"Loaded {len(self.dense_embeddings)} dense embeddings from disk cache ({model}).")
+                    logger.info(f"Loaded {len(self.dense_embeddings)} dense embeddings from disk cache ({model}).")
                     return True
         except Exception as e:
-            print(f"Could not load dense embeddings cache: {e}")
+            logger.warning(f"Could not load dense embeddings cache: {e}")
         return False
 
     def build_index(self, chunks: List[DocumentChunk], default_model: str = "nomic-embed-text"):
@@ -130,7 +134,7 @@ class HybridVectorStore:
                 batch = self.chunk_texts[i:i + batch_size]
                 emb = await ollama_client.get_embeddings(batch, model=model)
                 if not emb:
-                    print(f"Batch embedding failed at index {i}/{total}")
+                    logger.warning(f"Batch embedding failed at index {i}/{total}")
                     return False
                 all_embeddings.extend(emb)
 
@@ -141,19 +145,28 @@ class HybridVectorStore:
 
                 # Persist to disk cache
                 try:
+                    # Atomic write: save to temp file first, then rename
+                    fd, tmp_path = tempfile.mkstemp(dir=str(self.cache_dir), suffix='.npz')
+                    os.close(fd)
                     np.savez_compressed(
-                        self.embeddings_cache_file,
+                        tmp_path,
                         embeddings=self.dense_embeddings,
                         corpus_hash=corpus_hash,
                         model=model
                     )
-                    print(f"Saved {total} dense embeddings to {self.embeddings_cache_file}")
+                    os.replace(tmp_path, str(self.embeddings_cache_file))
+                    logger.info(f"Saved {total} dense embeddings to {self.embeddings_cache_file}")
                 except Exception as save_err:
-                    print(f"Failed to persist dense embeddings cache: {save_err}")
+                    logger.error(f"Failed to persist dense embeddings cache: {save_err}")
+                    # Clean up temp file if it exists
+                    try:
+                        os.unlink(tmp_path)
+                    except OSError:
+                        pass
 
                 return True
         except Exception as e:
-            print(f"Failed to compute Ollama dense embeddings: {e}")
+            logger.error(f"Failed to compute Ollama dense embeddings: {e}")
         return False
 
     async def query(
