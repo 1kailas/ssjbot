@@ -21,7 +21,7 @@ def get_local_ip():
     except Exception:
         return "127.0.0.1"
 
-def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bool, enable_settings: bool):
+def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bool, enable_settings: bool, report_email: str = ""):
     local_ip = get_local_ip()
     print("=" * 72)
     print("  🎓 COLLEGE JUBILEE RAG AI ASSISTANT & KNOWLEDGE ENGINE (SSJ-V3) 🎓")
@@ -33,6 +33,8 @@ def print_banner(host: str, port: int, ollama_url: str, model: str, thinking: bo
     print(f"  • Active Model:       {model}")
     print(f"  • Thinking/Reasoning: {'Enabled' if thinking else 'Disabled (Direct Fast Response)'}")
     print(f"  • Dev Settings UI:    {'Enabled (Debug/Dev Mode)' if enable_settings else 'Disabled (Production Mode)'}")
+    if report_email:
+        print(f"  • Report Issue Email: {report_email}")
     print(f"  • Obsidian Vault:     {Path(__file__).parent / 'obsidian_vault'}")
     print("=" * 72)
     print("  ⭐ Ready! Open the Web UI in your browser to start chatting.")
@@ -52,6 +54,7 @@ def main():
     parser.add_argument("--enable-settings", dest="enable_settings", action="store_true", help="Enable debug/dev settings modal in Web UI")
     parser.add_argument("--disable-settings", dest="enable_settings", action="store_false", help="Disable debug/dev settings modal in Web UI")
     parser.set_defaults(enable_settings=default_settings)
+    parser.add_argument("--report-email", type=str, default=os.getenv("REPORT_EMAIL", os.getenv("REPORT_ISSUE_EMAIL", "coderclub@sahrdaya.ac.in")), help="Report issue contact email")
     parser.add_argument("--workers", type=int, default=int(os.getenv("WORKERS", 1)), help="Number of worker processes for crowd concurrency")
     parser.add_argument("--reload", action="store_true", help="Enable auto-reload on code change")
 
@@ -77,8 +80,9 @@ def main():
     os.environ["OLLAMA_MODEL"] = args.model
     os.environ["OLLAMA_THINKING"] = "true" if args.thinking else "false"
     os.environ["ENABLE_SETTINGS"] = "true" if args.enable_settings else "false"
+    os.environ["REPORT_EMAIL"] = args.report_email
 
-    print_banner(args.host, args.port, args.ollama_url, args.model, args.thinking, args.enable_settings)
+    print_banner(args.host, args.port, args.ollama_url, args.model, args.thinking, args.enable_settings, args.report_email)
 
     uv_kwargs = {
         "app": "app.server.main:app",

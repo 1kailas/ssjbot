@@ -43,6 +43,7 @@ aliases: [About Sahrdaya, SCET, Sahrdaya, College Overview, Autonomous Status]
 - [[Jubilee/Program_Schedule]] — 15-item chronological schedule for the 26th Sept Jubilee Inauguration
 - [[IEDC_Summit_2026/IEDC_Summit_Index]] — IEDC Summit 2026 (Monday, 28th September 2026, organized by KSUM hosted at SCET)
 - [[Institution/Administration_and_Contacts]] — Administrative directory and official portals
+- [[Campus_and_Venues/Campus_Location_and_How_to_Reach]] — Campus location, NH 544 Kodakara, Google Maps directions & transit guide
 - [[Campus_and_Venues/VR_AR_Experience_Centre]] — Public VR/AR Experience Centre and SAIK Training Program
 - [[Campus_and_Venues/Bus_Track]] — Bus Track smart college transportation and bus tracking system
 - [[Dignitaries/Patron_Mar_Pauly_Kannookadan]] — Bishop of Irinjalakuda & IDET Chairman

@@ -3,7 +3,7 @@ from pathlib import Path
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
@@ -64,9 +64,18 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/")
 async def serve_spa():
-    """Serves the single page application."""
+    """Serves the single page application with configured mailto email."""
     index_file = STATIC_DIR / "index.html"
     if index_file.exists():
-        return FileResponse(index_file)
+        content = index_file.read_text(encoding="utf-8")
+        if settings.mailto_url:
+            content = content.replace(
+                "mailto:coderclub@sahdaya.ac.in?subject=Jubilee%20AI%20Assistant%20-%20Issue%20Report",
+                settings.mailto_url
+            ).replace(
+                "mailto:coderclub@sahrdaya.ac.in?subject=Jubilee%20AI%20Assistant%20-%20Issue%20Report",
+                settings.mailto_url
+            )
+        return HTMLResponse(content=content, media_type="text/html")
     return {"message": f"Welcome to {settings.APP_TITLE}. Static frontend not yet compiled."}
 

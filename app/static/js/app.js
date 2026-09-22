@@ -3,6 +3,16 @@
    Robust, Modular, Accessible Chat Architecture
    ========================================================================== */
 
+// Configure DOMPurify to open links in a new tab safely
+if (window.DOMPurify && DOMPurify.addHook) {
+    DOMPurify.addHook('afterSanitizeAttributes', function (node) {
+        if ('target' in node && node.tagName === 'A') {
+            node.setAttribute('target', '_blank');
+            node.setAttribute('rel', 'noopener noreferrer');
+        }
+    });
+}
+
 class JubileeApp {
     constructor() {
         /* --- State --- */
@@ -26,7 +36,6 @@ class JubileeApp {
         this.chatViewport = document.getElementById('chatViewport');
         this.welcomeHero = document.getElementById('welcomeHero');
         this.conversationTitle = document.getElementById('conversationTitle');
-        this.headerBadge = document.getElementById('headerBadge');
 
         this.chatForm = document.getElementById('chatForm');
         this.chatInput = document.getElementById('chatInput');
@@ -45,6 +54,12 @@ class JubileeApp {
         this.citationsModal = document.getElementById('citationsModal');
         this.citationsList = document.getElementById('citationsList');
         this.btnCloseCitations = document.getElementById('btnCloseCitations');
+
+        /* Campus Map Modal */
+        this.mapModal = document.getElementById('mapModal');
+        this.btnCampusMap = document.getElementById('btnCampusMap');
+        this.btnCloseMap = document.getElementById('btnCloseMap');
+        this.btnCloseMapFooter = document.getElementById('btnCloseMapFooter');
 
         /* Settings Modal */
         this.settingsModal = document.getElementById('settingsModal');
@@ -72,6 +87,7 @@ class JubileeApp {
         this.topKValueDisplay = document.getElementById('topKValueDisplay');
         this.settingHybridAlpha = document.getElementById('settingHybridAlpha');
         this.alphaValueDisplay = document.getElementById('alphaValueDisplay');
+        this.settingReportEmail = document.getElementById('settingReportEmail');
         this.connectionFeedback = document.getElementById('connectionFeedback');
         this.syncStatusMsg = document.getElementById('syncStatusMsg');
 
@@ -164,6 +180,7 @@ class JubileeApp {
             <p class="welcome-desc">
                 Official Institutional Information Portal for the 25th Anniversary Celebrations. Inquire about schedules, guest dignitaries, campus facilities, and academic departments.
             </p>
+
             <div class="starter-cards-grid">
                 <button class="starter-card" data-prompt="When and where is the Silver Jubilee Inauguration taking place?">
                     <div class="starter-icon">
@@ -174,6 +191,7 @@ class JubileeApp {
                         <div class="starter-sub">Date, timing, venue &amp; celebration theme</div>
                     </div>
                 </button>
+
                 <button class="starter-card" data-prompt="Who is the Chief Guest and which dignitaries are attending the Inauguration?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
@@ -183,6 +201,7 @@ class JubileeApp {
                         <div class="starter-sub">Hon'ble CM Shri V. D. Satheesan, Bishop &amp; Ministers</div>
                     </div>
                 </button>
+
                 <button class="starter-card" data-prompt="What are the 10 milestone flagship projects being launched at the Jubilee?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
@@ -192,6 +211,7 @@ class JubileeApp {
                         <div class="starter-sub">CelerSCET ERP, Hackathon, Housing &amp; Sports Complex</div>
                     </div>
                 </button>
+
                 <button class="starter-card" data-prompt="What is the complete 15-point program schedule for the ceremony?">
                     <div class="starter-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
@@ -735,6 +755,21 @@ class JubileeApp {
     }
 
     /* ==========================================================================
+       CAMPUS LOCATION & GOOGLE MAP MODAL
+       ========================================================================== */
+    openMapModal() {
+        if (!this.mapModal) return;
+        this.mapModal.classList.add('open');
+        this.closeSidebarOnMobile();
+    }
+
+    closeMapModal() {
+        if (!this.mapModal) return;
+        this.mapModal.classList.remove('open');
+    }
+
+
+    /* ==========================================================================
        SETTINGS & SYSTEM STATUS
        ========================================================================== */
     async fetchSystemStatus() {
@@ -746,6 +781,10 @@ class JubileeApp {
             this.enableSettings = (data.enable_settings === true);
             this.applySettingsPortalVisibility();
 
+            if (data.mailto_url) {
+                this.updateReportEmailLinks(data.mailto_url);
+            }
+
             const health = data.ollama?.health;
             if (health?.status === 'online') {
                 this.statusDot.className = 'status-indicator-dot online';
@@ -755,25 +794,24 @@ class JubileeApp {
                 } else {
                     this.statusSub.textContent = data.app_subtitle || 'Silver Jubilee 2002 – 2026';
                 }
-                if (this.headerBadge) {
-                    this.headerBadge.querySelector('.badge-label').textContent = 'Official Jubilee Guide';
-                }
             } else {
                 this.statusDot.className = 'status-indicator-dot offline';
                 this.statusModel.textContent = data.app_title || 'Campus Knowledge Portal';
                 this.statusSub.textContent = 'Reconnecting...';
-                if (this.headerBadge) {
-                    this.headerBadge.querySelector('.badge-label').textContent = 'Connecting...';
-                }
             }
         } catch {
             this.statusDot.className = 'status-indicator-dot offline';
             this.statusModel.textContent = 'Campus Knowledge Portal';
             this.statusSub.textContent = 'Offline';
-            if (this.headerBadge) {
-                this.headerBadge.querySelector('.badge-label').textContent = 'Offline';
-            }
         }
+    }
+
+    updateReportEmailLinks(mailtoUrl) {
+        if (!mailtoUrl) return;
+        const reportLinks = document.querySelectorAll('.btn-report-issue, .inline-report-link, [data-report-issue]');
+        reportLinks.forEach(el => {
+            el.setAttribute('href', mailtoUrl);
+        });
     }
 
     openSettings() {
@@ -815,6 +853,9 @@ class JubileeApp {
             if (this.settingHybridAlpha) {
                 this.settingHybridAlpha.value = data.config?.hybrid_alpha ?? 0.65;
                 if (this.alphaValueDisplay) this.alphaValueDisplay.textContent = data.config?.hybrid_alpha ?? 0.65;
+            }
+            if (this.settingReportEmail) {
+                this.settingReportEmail.value = data.report_email || data.config?.report_email || '';
             }
         } catch (e) {
             console.warn('Failed to load settings data:', e);
@@ -901,7 +942,8 @@ class JubileeApp {
             strict_college_guardrail: this.settingStrictGuardrail.checked,
             temperature: parseFloat(this.settingTemperature.value),
             top_k_chunks: this.settingTopK ? parseInt(this.settingTopK.value, 10) : 5,
-            hybrid_alpha: this.settingHybridAlpha ? parseFloat(this.settingHybridAlpha.value) : 0.65
+            hybrid_alpha: this.settingHybridAlpha ? parseFloat(this.settingHybridAlpha.value) : 0.65,
+            report_email: this.settingReportEmail ? this.settingReportEmail.value.trim() : undefined
         };
 
         try {
@@ -1006,6 +1048,16 @@ class JubileeApp {
             if (e.target === this.citationsModal) this.closeCitationsSheet();
         });
 
+        // Campus Map Modal
+        if (this.btnCampusMap) this.btnCampusMap.addEventListener('click', () => this.openMapModal());
+        if (this.btnCloseMap) this.btnCloseMap.addEventListener('click', () => this.closeMapModal());
+        if (this.btnCloseMapFooter) this.btnCloseMapFooter.addEventListener('click', () => this.closeMapModal());
+        if (this.mapModal) {
+            this.mapModal.addEventListener('click', (e) => {
+                if (e.target === this.mapModal) this.closeMapModal();
+            });
+        }
+
         // Settings Modal
         this.btnOpenSettings.addEventListener('click', () => this.openSettings());
         this.btnCloseSettings.addEventListener('click', () => this.closeSettings());
@@ -1049,6 +1101,7 @@ class JubileeApp {
             } else if (e.key === 'Escape') {
                 this.closeSettings();
                 this.closeCitationsSheet();
+                this.closeMapModal();
                 this.closeSidebarOnMobile();
             }
         });

@@ -481,6 +481,8 @@ All parameters can be set in `.env` or passed via system environment variables:
 | `APP_TITLE` | String | `College Jubilee AI Assistant` | Web interface and API header title |
 | `HOST` | String | `0.0.0.0` | Bind IP for the FastAPI server (alias: `APP_HOST`) |
 | `PORT` | Integer | `8000` | HTTP port for the FastAPI server (alias: `APP_PORT`) |
+| `REPORT_EMAIL` | String | `coderclub@sahrdaya.ac.in` | Support email address for 'Report Issue' buttons (alias: `REPORT_ISSUE_EMAIL`, `MAILTO_EMAIL`) |
+| `REPORT_EMAIL_SUBJECT` | String | `Jubilee AI Assistant - Issue Report` | Default email subject line for issue report links |
 
 ---
 

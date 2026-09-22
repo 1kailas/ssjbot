@@ -84,6 +84,7 @@ img {
 
 html, body {
     height: 100%;
+    height: 100dvh;
     width: 100%;
     overflow: hidden;
     background-color: var(--bg-app);
@@ -102,7 +103,9 @@ html, body {
 .app-layout {
     display: flex;
     height: 100vh;
+    height: 100dvh;
     width: 100vw;
+    width: 100dvw;
     overflow: hidden;
     position: relative;
     background-color: var(--bg-app);
@@ -242,6 +245,7 @@ html, body {
     border: 1px solid rgba(255, 255, 255, 0.25);
     font-family: inherit;
 }
+
 
 /* History Section */
 .sidebar-history {
@@ -555,41 +559,43 @@ html, body {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
-/* Clean Verified Badge */
-.header-badge {
+/* Header Map Button */
+.btn-header-map {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px 6px 12px;
-    background-color: var(--blue-light);
+    gap: 6px;
+    padding: 6px 13px;
+    background-color: var(--bg-card);
     border: 1px solid var(--border-blue);
     border-radius: var(--radius-full);
     font-size: 12px;
     font-weight: 600;
-    color: var(--blue-dark);
+    color: var(--blue-navy);
+    cursor: pointer;
+    font-family: inherit;
     box-shadow: 0 1px 3px rgba(37, 99, 235, 0.08);
+    transition: all var(--transition-fast);
     line-height: 1;
     max-height: 32px;
     flex-shrink: 0;
 }
 
-.badge-label {
-    display: inline-block;
-    line-height: 1;
-    white-space: nowrap;
+.btn-header-map:hover {
+    background-color: var(--blue-light);
+    border-color: var(--blue-primary);
+    color: var(--blue-primary);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.16);
 }
 
-.badge-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--status-online);
-    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+.btn-header-map svg {
+    color: var(--blue-primary);
     flex-shrink: 0;
 }
+
 
 /* --- Scrollable Chat Viewport --- */
 .chat-viewport {
@@ -708,8 +714,9 @@ html, body {
     color: var(--text-secondary);
     max-width: 540px;
     line-height: 1.6;
-    margin-bottom: 34px;
+    margin-bottom: 22px;
 }
+
 
 /* Starter Prompt Cards Grid */
 .starter-cards-grid {
@@ -956,9 +963,13 @@ html, body {
 
 .ai-bubble table {
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
     margin: 14px 0;
     font-size: 13.5px;
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .ai-bubble th, .ai-bubble td {
@@ -1191,6 +1202,7 @@ html, body {
     color: var(--blue-primary);
     text-decoration: underline;
 }
+
 
 /* ==========================================================================
    CITATIONS DRAWER MODAL
@@ -1725,17 +1737,169 @@ html, body {
 }
 
 /* ==========================================================================
+   CAMPUS LOCATION & GOOGLE MAP MODAL
+   ========================================================================== */
+.modal-map-dialog {
+    max-width: 680px;
+    width: 94%;
+}
+
+.map-modal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.map-modal-crest {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    background-color: var(--blue-light);
+    color: var(--blue-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.modal-map-body {
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 78vh;
+    overflow-y: auto;
+}
+
+/* Map Frame Wrapper */
+.map-frame-wrapper {
+    position: relative;
+    width: 100%;
+    height: 250px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--border-blue);
+    background-color: #f1f5f9;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+.map-embed-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+.map-frame-overlay-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background-color: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(4px);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-full);
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--blue-navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    pointer-events: none;
+}
+
+.map-pulse-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+    animation: badgePulse 2s infinite ease-in-out;
+}
+
+/* Google Maps Action & Details */
+.map-simple-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.map-address-line {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    background-color: var(--bg-ice);
+    border: 1px solid var(--border-blue);
+    padding: 12px 16px;
+    border-radius: var(--radius-md);
+}
+
+.map-address-line strong {
+    color: var(--blue-navy);
+}
+
+.map-action-single {
+    width: 100%;
+}
+
+.btn-gmap-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 100%);
+    border: 1px solid #1d4ed8;
+    border-radius: var(--radius-md);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    transition: all var(--transition-fast);
+}
+
+.btn-gmap-primary:hover {
+    background: linear-gradient(135deg, #1e40af 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
+    transform: translateY(-1px);
+    color: #ffffff;
+}
+
+.btn-gmap-full {
+    width: 100%;
+    justify-content: center;
+}
+
+/* ==========================================================================
    RESPONSIVE BREAKPOINTS (MOBILE & TABLET)
    ========================================================================== */
+
+/* --- Tablet & Mobile (<= 768px) --- */
 @media (max-width: 768px) {
+    /* Layout & Viewport */
+    .app-layout {
+        height: 100dvh;
+        width: 100dvw;
+    }
+
+    /* Off-canvas Drawer Navigation */
     .sidebar {
         position: fixed;
         left: 0;
         top: 0;
         bottom: 0;
+        width: min(84vw, 300px);
+        min-width: unset;
+        height: 100%;
+        height: 100dvh;
         margin-left: 0 !important;
         transform: translateX(-100%);
-        box-shadow: var(--shadow-dialog);
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        z-index: 60;
     }
 
     .sidebar.open {
@@ -1743,43 +1907,443 @@ html, body {
     }
 
     .sidebar-close-btn {
-        display: block;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
     }
 
     .sidebar-backdrop {
         display: none;
         position: fixed;
         inset: 0;
-        background-color: rgba(15, 23, 42, 0.4);
-        backdrop-filter: blur(2px);
-        z-index: 40;
+        background-color: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(3px);
+        z-index: 55;
     }
 
     .sidebar-backdrop.active {
         display: block;
     }
 
+    /* Top App Header */
+    .chat-header {
+        height: 54px;
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .header-left {
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .btn-toggle-sidebar {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .conversation-title {
+        font-size: 13.5px;
+        max-width: 175px;
+    }
+
+    .header-right {
+        gap: 6px;
+    }
+
+
+    .btn-header-map {
+        height: 34px;
+        padding: 0 11px;
+        gap: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    /* Viewport & Messages */
     .messages-container {
-        padding: 16px 14px 24px;
+        padding: 14px 12px 20px;
+    }
+
+    .message-row {
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .ai-avatar {
+        width: 30px;
+        height: 30px;
+        min-width: 30px;
+        min-height: 30px;
+    }
+
+    .ai-avatar-logo {
+        width: 26px;
+        height: 26px;
+    }
+
+    .message-content-wrap {
+        max-width: 92%;
+    }
+
+    .user-bubble {
+        padding: 10px 14px;
+        font-size: 14px;
+        line-height: 1.5;
+        border-radius: 16px 16px 4px 16px;
+    }
+
+    .ai-bubble {
+        padding: 14px 16px;
+        font-size: 14px;
+        line-height: 1.6;
+        border-radius: 4px 16px 16px 16px;
+    }
+
+    /* Welcome Hero on Mobile */
+    .welcome-hero {
+        padding: 14px 0;
+        margin: auto 0;
+    }
+
+    .welcome-logo {
+        width: 68px;
+        height: 68px;
+        max-width: 68px;
+        max-height: 68px;
+    }
+
+    .welcome-crest {
+        margin-bottom: 12px;
+    }
+
+    .welcome-tag {
+        font-size: 10px;
+        padding: 4px 10px;
+        letter-spacing: 0.5px;
+        margin-bottom: 10px;
+    }
+
+    .welcome-title {
+        font-size: 20px;
+        letter-spacing: -0.3px;
+        margin-bottom: 6px;
+    }
+
+    .welcome-desc {
+        font-size: 13px;
+        line-height: 1.5;
+        margin-bottom: 16px;
+        padding: 0 4px;
     }
 
     .starter-cards-grid {
         grid-template-columns: 1fr;
+        gap: 10px;
     }
 
+    .starter-card {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .starter-icon {
+        width: 34px;
+        height: 34px;
+        min-width: 34px;
+    }
+
+    .starter-title {
+        font-size: 13px;
+    }
+
+    .starter-sub {
+        font-size: 11.5px;
+        line-height: 1.35;
+    }
+
+    /* Floating Input Area */
     .input-container {
-        padding: 0 12px 14px;
+        padding: 0 12px max(12px, env(safe-area-inset-bottom, 12px));
     }
 
-    .message-content-wrap {
-        max-width: 90%;
+    .input-card {
+        padding: 6px 8px 6px 14px;
+        border-radius: var(--radius-lg);
     }
 
-    .header-badge {
-        display: none;
+    .chat-textarea {
+        font-size: 16px; /* Prevents auto-zoom on iOS */
+        padding: 7px 0;
+        min-height: 24px;
+        max-height: 130px;
+    }
+
+    .btn-send,
+    .btn-stop-stream {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+    }
+
+    .input-disclaimer {
+        font-size: 10.5px;
+        margin-top: 6px;
     }
 
     .shortcut-kbd {
         display: none;
+    }
+
+    /* Dialogs & Campus Map Modal */
+    .modal-overlay {
+        padding: 12px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-dialog {
+        width: 100%;
+        max-height: calc(100dvh - 24px);
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        border-radius: var(--radius-lg);
+    }
+
+    .modal-map-dialog {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .modal-header {
+        padding: 12px 16px;
+    }
+
+    .modal-title {
+        font-size: 14.5px;
+        line-height: 1.35;
+    }
+
+    .modal-subtitle {
+        font-size: 11px;
+    }
+
+    .modal-close-btn {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        min-height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .modal-body,
+    .modal-map-body {
+        flex: 1;
+        min-height: 0;
+        max-height: none;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 14px 16px;
+        gap: 12px;
+    }
+
+    .map-frame-wrapper {
+        height: clamp(170px, 32vh, 230px);
+        border-radius: var(--radius-md);
+    }
+
+    .map-address-line {
+        font-size: 12px;
+        line-height: 1.45;
+        padding: 10px 12px;
+    }
+
+    .btn-gmap-primary.btn-gmap-full {
+        min-height: 46px;
+        font-size: 13px;
+        padding: 12px 14px;
+        gap: 7px;
+    }
+
+    .modal-footer {
+        padding: 10px 16px;
+    }
+
+    .btn-cancel {
+        min-height: 38px;
+        padding: 8px 18px;
+        font-size: 13px;
+    }
+
+    /* Citations Drawer */
+    .citations-sheet {
+        max-height: 85vh;
+        max-height: 85dvh;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .citations-sheet-header {
+        padding: 14px 16px;
+    }
+
+    .citations-sheet-body {
+        padding: 12px 16px;
+        gap: 10px;
+    }
+
+    .citation-card {
+        padding: 11px 13px;
+    }
+}
+
+/* --- Small Mobile Phones (<= 480px) --- */
+@media (max-width: 480px) {
+    .chat-header {
+        padding: 0 10px;
+    }
+
+    .conversation-title {
+        font-size: 13px;
+        max-width: 140px;
+    }
+
+    /* Icon-only button on tight screens */
+    .btn-header-map span {
+        display: none;
+    }
+
+    .btn-header-map {
+        width: 36px;
+        height: 36px;
+        min-width: 36px;
+        padding: 0;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .messages-container {
+        padding: 10px 8px 16px;
+    }
+
+    .welcome-logo {
+        width: 58px;
+        height: 58px;
+        max-width: 58px;
+        max-height: 58px;
+    }
+
+    .welcome-title {
+        font-size: 18.5px;
+    }
+
+    .welcome-desc {
+        font-size: 12.5px;
+        margin-bottom: 14px;
+    }
+
+    .starter-card {
+        padding: 11px 12px;
+        gap: 9px;
+    }
+
+    .starter-icon {
+        width: 32px;
+        height: 32px;
+        min-width: 32px;
+    }
+
+    .starter-title {
+        font-size: 12.5px;
+    }
+
+    .starter-sub {
+        font-size: 11px;
+    }
+
+    .input-container {
+        padding: 0 8px max(10px, env(safe-area-inset-bottom, 10px));
+    }
+
+    .input-card {
+        padding: 5px 6px 5px 12px;
+    }
+
+    .modal-overlay {
+        padding: 8px;
+    }
+
+    .modal-header {
+        padding: 10px 14px;
+    }
+
+    .modal-title {
+        font-size: 13.5px;
+    }
+
+    .modal-map-body {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .map-frame-wrapper {
+        height: clamp(160px, 30vh, 200px);
+    }
+
+    .btn-gmap-primary.btn-gmap-full {
+        font-size: 12.5px;
+        padding: 11px 12px;
+    }
+
+    .modal-footer {
+        padding: 8px 14px;
+    }
+}
+
+/* --- Mobile Landscape / Low-Height Devices --- */
+@media (max-height: 520px) and (orientation: landscape) {
+    .welcome-hero {
+        padding: 6px 0;
+    }
+
+    .welcome-logo {
+        width: 44px;
+        height: 44px;
+        max-width: 44px;
+        max-height: 44px;
+    }
+
+    .welcome-crest {
+        margin-bottom: 6px;
+    }
+
+    .welcome-title {
+        font-size: 16px;
+        margin-bottom: 2px;
+    }
+
+    .welcome-desc {
+        display: none;
+    }
+
+    .map-frame-wrapper {
+        height: 140px;
+    }
+
+    .chat-header {
+        height: 46px;
     }
 }

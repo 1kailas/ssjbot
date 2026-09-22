@@ -10,23 +10,23 @@ tags:
 
 # Travel & Transit Guide: How to Reach Sahrdaya
 
-The summit venue is **Sahrdaya College of Engineering & Technology (Autonomous)**, situated in Kodakara along National Highway 544 (NH 544) in Thrissur District, Kerala.
+> **Institutional Note**: The venue is **Sahrdaya College of Engineering & Technology (Autonomous)** in Kodakara, **NOT** the management studies institute (SIMS).
 
-- **Address**: Sahrdaya College of Engineering & Technology, PB No. 12, Kodakara, Thrissur, Kerala — 680684.
-- **GPS Coordinates**: `10.3604945° N, 76.2842346° E`
-- **Google Maps Link**: [Open Google Maps Directions](https://www.google.com/maps/search/?api=1&query=Sahrdaya+College+of+Engineering+and+Technology+Kodakara+Thrissur)
+- **Address**: Sahrdaya College of Engineering & Technology (Main Block), PB No. 12, Kodakara, Thrissur, Kerala — 680684 (NH 544).
+- **GPS Coordinates**: `10.359508° N, 76.286030° E` (Main Block)
+- **Google Maps Directions Link**: [Open Google Maps Directions](https://www.google.com/maps/dir/?api=1&destination=10.359508,76.286030)
 
 ```
                     ┌───────────────────────────────┐
                     │    Sahrdaya Campus Kodakara   │
                     └───────────────┬───────────────┘
                                     │
-         ┌──────────────────────────┼──────────────────────────┐
-         ▼                          ▼                          ▼
-  ┌──────────────┐           ┌──────────────┐           ┌──────────────┐
-  │ Irinjalakuda │           │ Thrissur Jct │           │ Cochin Intl  │
-  │ Rail (9 km)  │           │ Rail (24 km) │           │ Airport (COK)│
-  └──────────────┘           └──────────────┘           └──────────────┘
+                    ┌───────────────┴───────────────┐
+                    ▼                               ▼
+             ┌──────────────┐                ┌──────────────┐
+             │ Irinjalakuda │                │ Thrissur Jct │
+             │ Rail (9 km)  │                │ Rail (24 km) │
+             └──────────────┘                └──────────────┘
 ```
 
 ---
@@ -72,15 +72,7 @@ Two major railway stations serve attendees:
 
 ---
 
-## 3. Arriving by Air
-
-- **Nearest International Airport**: **Cochin International Airport (Nedumbassery - Code: `COK`)**.
-- **Distance**: ~45 km south of Kodakara (~45–50 minutes drive via NH 544).
-- **Airport Transfer**: Prepaid airport taxis, Uber/Ola, or airport buses connecting straight to Kodakara along the highway.
-
----
-
-## 4. Campus Parking & Accessibility
+## 3. Campus Parking & Accessibility
 
 - **Designated Parking**: Main grounds outside the administrative gate provide dedicated zones for 2-wheelers, college buses, and private four-wheelers.
 - **Volunteer Escorts**: Student traffic marshals manage access along the campus approach road starting at 06:45 AM.

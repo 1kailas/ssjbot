@@ -27,7 +27,7 @@ The **IEDC Summit 2026** is Kerala's flagship student-led startup innovation gat
 | **Event Timings** | 07:15 AM – 09:00 PM IST |
 | **Primary Venue** | Sahrdaya College of Engineering & Technology (Autonomous) |
 | **Location** | Kodakara, Thrissur District, Kerala, India — PIN 680684 |
-| **GPS Coordinates** | `10.3604945° N, 76.2842346° E` |
+| **GPS Coordinates** | `10.359508° N, 76.286030° E` (Main Block) |
 | **Host Organizations** | Kerala Startup Mission (KSUM) & Sahrdaya College of Engineering & Technology |
 | **Official Website** | [iedcsummit.in](https://iedcsummit.in) |
 | **Official Registration** | [tickets.startupmission.in/iedc-summit-2026](https://tickets.startupmission.in/iedc-summit-2026) |
@@ -55,4 +55,4 @@ The **IEDC Summit 2026** is Kerala's flagship student-led startup innovation gat
 - [[02-Passes-and-Perks]] — Student pass benefits, kit inclusions, and access privileges.
 - [[03-Partners-and-Organizers]] — Participating institutions, governmental wings, and sponsors.
 - [[00-Schedule-Overview]] — Full chronological timetable of summit day.
-- [[00-How-to-Reach-Guide]] — Train, road, flight, and parking guidelines.
+- [[00-How-to-Reach-Guide]] — Train, road, and parking guidelines.

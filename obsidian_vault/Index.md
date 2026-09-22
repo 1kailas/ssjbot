@@ -46,6 +46,7 @@ obsidian_vault/
 │   └── Silver_Jubilee_Marathon.md                  [Silver Jubilee Marathon & Flag Release]
 │
 ├── Campus_and_Venues/                              [Campus Logistics, Facilities & Venues]
+│   ├── Campus_Location_and_How_to_Reach.md        [Campus Location, NH 544 Kodakara & Google Maps Guide]
 │   ├── Bus_Track.md                                [Smart College Transportation & Real-Time Bus Tracking]
 │   └── VR_AR_Experience_Centre.md                 [Public VR/AR Experience Centre & SAIK Training Program]
 │

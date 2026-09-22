@@ -50,6 +50,7 @@ class ConfigUpdateRequest(BaseModel):
     strict_college_guardrail: Optional[bool] = None
     hybrid_alpha: Optional[float] = Field(None, ge=0, le=1.0)
     top_k_chunks: Optional[int] = Field(None, ge=1, le=20)
+    report_email: Optional[str] = None
 
 class NoteSaveRequest(BaseModel):
     rel_path: str
@@ -66,6 +67,12 @@ async def get_status():
         "app_title": settings.APP_TITLE,
         "app_subtitle": settings.APP_SUBTITLE,
         "college_name": settings.COLLEGE_NAME,
+        "college_address": "Sahrdaya College of Engineering & Technology (Main Block), PB No. 12, Kodakara, Thrissur, Kerala — 680684",
+        "college_maps_url": "https://www.google.com/maps/search/?api=1&query=10.359508,76.286030",
+        "college_directions_url": "https://www.google.com/maps/dir/?api=1&destination=10.359508,76.286030",
+        "report_email": settings.REPORT_EMAIL,
+        "report_email_subject": settings.REPORT_EMAIL_SUBJECT,
+        "mailto_url": settings.mailto_url,
         "enable_settings": settings.ENABLE_SETTINGS,
         "ollama": {
             "base_url": ollama_client.base_url,
@@ -82,6 +89,8 @@ async def get_status():
             "top_k": settings.TOP_K_CHUNKS,
             "thinking": settings.OLLAMA_THINKING,
             "model": settings.OLLAMA_MODEL,
+            "report_email": settings.REPORT_EMAIL,
+            "mailto_url": settings.mailto_url,
             "enable_settings": settings.ENABLE_SETTINGS
         }
     }
@@ -111,6 +120,8 @@ async def update_config(req: ConfigUpdateRequest):
         settings.HYBRID_ALPHA = req.hybrid_alpha
     if req.top_k_chunks is not None:
         settings.TOP_K_CHUNKS = req.top_k_chunks
+    if req.report_email is not None:
+        settings.REPORT_EMAIL = req.report_email.strip()
 
     return await get_status()
 

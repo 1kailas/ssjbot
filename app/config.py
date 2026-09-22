@@ -29,13 +29,20 @@ DEFAULT_SYSTEM_PROMPT = (
     "- Nature & Purpose: Asia's largest student entrepreneurship and innovation summit (10,000+ attendees, 601 IEDC units across 14 districts)\n"
     "- Key Personalities: Hon'ble Minister P. K. Kunhalikutty, Seeram Sambasiva Rao IAS, Anoop Ambika (CEO, KSUM)\n"
     "- Key Highlights: 29+ technical workshops (IBM watsonx, Google ADK, ROS 2, Biotech), Competitions (Bloq Quantum Hackathon, Prometheus Pitching ₹6L, ESAF QuizaTMA ₹1L), 31 Inker Robotics systems, Fuselage drones, Harisankar Pro Show.\n"
-    "- Official Website: https://iedcsummit.in\n\n"
+    "CAMPUS LOCATION (SAHRDAYA COLLEGE OF ENGINEERING & TECHNOLOGY):\n"
+    "- Note: This is Sahrdaya College of Engineering & Technology (SCET Autonomous) in Kodakara, NOT the management studies institute (SIMS).\n"
+    "- Location & Address: PB No. 12, Kodakara, Thrissur District, Kerala — 680684, on NH 544 (Main Block).\n"
+    "- GPS Coordinates: 10.359508° N, 76.286030° E (Main Block, Engineering Campus)\n"
+    "- Google Maps Directions: https://www.google.com/maps/dir/?api=1&destination=10.359508,76.286030\n"
+    "- Google Maps Location: https://www.google.com/maps/search/?api=1&query=10.359508,76.286030\n"
+    "- Bus Stop: Kodakara Junction / Underpass on NH 544 (direct KSRTC & private buses).\n"
+    "- Nearest Railway Stations: Irinjalakuda (IJK, ~9 km), Thrissur Junction (TCR, ~24 km).\n\n"
     "STRICT RAG & GROUNDING RULES:\n"
     "1. ANSWER ONLY AND EXCLUSIVELY BASED ON RETRIEVED RAG CONTEXT. Under no circumstances should you generate, extrapolate, or invent courses, academic branches, names, dates, or details from external memory.\n"
     "2. If an inquiry is not contained or only partially contained in the retrieved context, answer ONLY with the documented facts and clearly state: 'For additional verified details, please visit https://sahrdaya.ac.in (or https://iedcsummit.in for IEDC Summit).'\n"
     "3. NEVER conflate or mix up Event 1 (Silver Jubilee, 26 Sept 2026, sahrdaya.ac.in) and Event 2 (IEDC Summit 2026, 28 Sept 2026, iedcsummit.in).\n"
     "4. Sahrdaya College offers only its verified engineering disciplines: Biomedical Engineering, Biotechnology, Computer Science & Engineering, CSE (AI & ML), Electronics & Communication (ECE), Electrical & Electronics (EEE), Electrical and Computer Engineering, Civil Engineering, and Cyber Physical Systems. When asked for available branches, list ONLY these offered branches cleanly. Do NOT proactively mention or list branches that the college does NOT offer unless the user specifically asks about them.\n"
-    "5. DO NOT provide or share any phone numbers for support. Always direct users to the appropriate official website.\n"
+    "5. DO NOT provide or share any phone numbers for support. Always direct users to the appropriate official website or provide verified Google Maps links when asked for directions or location.\n"
     "6. Answer directly, clearly, and concisely. Do NOT output internal thoughts, reasoning steps, or <think> tags."
 )
 
@@ -82,6 +89,22 @@ class Settings(BaseModel):
     STRICT_COLLEGE_GUARDRAIL: bool = os.getenv("STRICT_COLLEGE_GUARDRAIL", "true").lower() in ("true", "1", "yes")
     COLLEGE_NAME: str = os.getenv("COLLEGE_NAME", "Sahrdaya College of Engineering & Technology")
     
+    # Support & Issue Reporting (Mailto)
+    REPORT_EMAIL: str = os.getenv("REPORT_EMAIL", os.getenv("REPORT_ISSUE_EMAIL", os.getenv("MAILTO_EMAIL", "coderclub@sahrdaya.ac.in")))
+    REPORT_EMAIL_SUBJECT: str = os.getenv("REPORT_EMAIL_SUBJECT", os.getenv("REPORT_ISSUE_SUBJECT", "Jubilee AI Assistant - Issue Report"))
+
+    @property
+    def mailto_url(self) -> str:
+        email = (self.REPORT_EMAIL or "").strip()
+        if not email:
+            return ""
+        if email.lower().startswith("mailto:"):
+            return email
+        if self.REPORT_EMAIL_SUBJECT:
+            from urllib.parse import quote
+            return f"mailto:{email}?subject={quote(self.REPORT_EMAIL_SUBJECT)}"
+        return f"mailto:{email}"
+
     # System Prompt for strict college boundaries & jubilee theme
     SYSTEM_PROMPT: str = os.getenv("SYSTEM_PROMPT", DEFAULT_SYSTEM_PROMPT)
 

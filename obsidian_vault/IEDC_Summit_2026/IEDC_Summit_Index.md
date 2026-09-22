@@ -56,7 +56,7 @@ iedc-summit-vault/
 ├── 06-Pre-Events-and-Webinars/                # Campus Initiatives & Webinar Series
 │   └── 00-Pre-Events-Overview.md              # Campus Challenge (3 tracks), KSUM Talks 01-05
 ├── 07-Travel-and-Logistics/                   # Navigation & Commuter Guide
-│   └── 00-How-to-Reach-Guide.md               # Irinjalakuda Train Timetable, NH 544, Airport
+│   └── 00-How-to-Reach-Guide.md               # Irinjalakuda Train Timetable, NH 544, Road Transit
 └── 08-Support-and-FAQ/                        # Help Desk, Policies & Queries
     ├── 00-FAQ-Knowledge-Base.md               # 12 Verified Official Questions & Answers
     └── 01-Contacts-and-Official-Channels.md   # Official Inboxes, Booking Links, Socials
