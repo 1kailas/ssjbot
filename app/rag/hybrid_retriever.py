@@ -88,6 +88,18 @@ class HybridRetrieverEngine:
             (r'\binaguration\b', 'inauguration'),
             (r'\bdignitories\b', 'dignitaries'),
             (r'\bschedual\b', 'schedule'),
+            (r'\bcollage\b', 'college'),
+            (r'\bcollages\b', 'colleges'),
+            (r'\bclg\b', 'college'),
+            (r'\bsardhaya\b', 'sahrdaya'),
+            (r'\bsahridaya\b', 'sahrdaya'),
+            (r'\bhackthon\b', 'hackathon'),
+            (r'\bhackethon\b', 'hackathon'),
+            (r'\bsustanability\b', 'sustainability'),
+            (r'\bsustainablity\b', 'sustainability'),
+            (r'\bswimmin\b', 'swimming'),
+            (r'\bvollyball\b', 'volleyball'),
+            (r'\btenis\b', 'tennis'),
         ]
         for pattern, repl in replacements:
             q = re.sub(pattern, repl, q, flags=re.IGNORECASE)

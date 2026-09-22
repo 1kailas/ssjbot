@@ -34,19 +34,19 @@ The **Guests of Honour** for the [[Jubilee/Inauguration_Ceremony|Sahrdaya Silver
 - **Significance**: Constituency MP representing the Chalakudy parliamentary area in which Sahrdaya is located, honouring outstanding achievers.
 
 ### 5. Dr. Ciza Thomas
-- **Designation**: Hon'ble Vice Chancellor, APJ Abdul Kalam Technological University (APJAKTU)
-- **Role in Program**: Launching the **[[Flagship_Projects/Smart_Kerala_Hackathon|Smart Kerala Hackathon]]** (Program Item 9)
-- **Significance**: University apex leader sanctioning the statewide collegiate innovation and engineering hackathon.
+- **Designation**: Hon'ble Senior Academician & Former Vice Chancellor, APJ Abdul Kalam Technological University (APJAKTU)
+- **Role in Program**: Launching the **[[Flagship_Projects/Smart_Kerala_Hackathon|Smart Kerala Hackathon (Junior & Young Innovators)]]** (Program Item 9)
+- **Significance**: Apex technical education leader launching Sahrdaya's statewide school innovation initiative featuring Junior (Classes 9–10) and Young Innovators (Classes 11–12) tracks across 8 critical domains.
 
 ### 6. Shri Thomas Unniyadan
 - **Designation**: Hon'ble Member of Legislative Assembly (MLA), Irinjalakuda
-- **Role in Program**: Launching the **[[Flagship_Projects/School_Adoption_Program|School Adoption Program]]** (Program Item 10)
-- **Significance**: Local legislator representing Irinjalakuda assembly constituency, inaugurating SCET's school mentorship and educational adoption scheme.
+- **Role in Program**: Launching the **[[Flagship_Projects/School_Adoption_Program|School Adoption Programme (6 Schools)]]** (Program Item 10)
+- **Significance**: Local legislator representing Irinjalakuda assembly constituency, inaugurating SCET's school mentorship scheme wherein 6 local schools are adopted and mentored by 6 engineering branches for STEM, robotics, and academic guidance.
 
 ### 7. Shri K. Rajan
 - **Designation**: Hon'ble Member of Legislative Assembly (MLA), Ollur
-- **Role in Program**: Launching the **[[Flagship_Projects/Sahrdayam_Housing_Project|Sahrdayam Housing Project]]** (Program Item 11)
-- **Significance**: Distinguished legislator inaugurating Sahrdaya's flagship community housing and social welfare initiative.
+- **Role in Program**: Launching the **[[Flagship_Projects/Sahrdayam_Housing_Project|Sahrdayam Housing Project (25 Homes for 25 Families)]]** (Program Item 11)
+- **Significance**: Distinguished legislator inaugurating Sahrdaya's ₹1.75 Crore flagship community housing and social welfare initiative providing safe, dignified homes across Kerala.
 
 ### 8. Shri Joy Nellissery
 - **Designation**: President, Kodakara Grama Panchayat

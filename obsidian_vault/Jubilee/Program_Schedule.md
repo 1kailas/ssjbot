@@ -19,16 +19,16 @@ The official order of proceedings for the **Inaugural Ceremony of Sahrdaya Silve
 | **2** | **Sahrdaya's Journey from 2002 to 2026** | **[[Dignitaries/Institutional_Leaders\|Msgr. Wilson Erathara]]** | Manager, SCET |
 | **3** | **Presidential Address & Vision of IDET & Sahrdaya** | **[[Dignitaries/Patron_Mar_Pauly_Kannookadan\|HE. Mar Pauly Kannookadan]]** | Bishop of Irinjalakuda & Chairman, IDET |
 | **4** | **Inauguration of Sahrdaya Silver Jubilee Celebrations** | **[[Dignitaries/Chief_Guest_VD_Satheesan\|Shri. V D Satheesan]]** | Hon'ble Chief Minister, Keralam |
-| **5** | **Launch of Silver Jubilee Brand Identity** | **[[Dignitaries/Guests_of_Honour\|Shri. Suresh Gopi]]** | Hon'ble Minister of State for Tourism and Petroleum & Natural Gas, GoI |
-| **6** | **Launch of New Academic Programs** | **[[Dignitaries/Guests_of_Honour\|Shri. Roji M. John]]** | Hon'ble Minister for Higher Education, GoK |
-| **7** | **Launch of New Sports Complex** | **[[Dignitaries/Guests_of_Honour\|Shri. O.J. Janeesh]]** | Hon'ble Minister for Sports, Youth Affairs, Registration and Archaeology, GoK |
-| **8** | **Launch of Silver Jubilee Honours & Awards** | **[[Dignitaries/Guests_of_Honour\|Shri. Benny Behanan]]** | Hon'ble Member of Parliament, Chalakudy |
-| **9** | **Launch of Smart Kerala Hackathon** | **[[Dignitaries/Guests_of_Honour\|Dr. Ciza Thomas]]** | Hon'ble Vice Chancellor, APJAKTU |
-| **10** | **Launch of School Adoption Program** | **[[Dignitaries/Guests_of_Honour\|Shri. Thomas Unniyadan]]** | Hon'ble Member of Legislative Assembly, Irinjalakuda |
-| **11** | **Launch of Sahrdayam Housing Project** | **[[Dignitaries/Guests_of_Honour\|Shri. K Rajan]]** | Hon'ble Member of Legislative Assembly, Ollur |
-| **12** | **Launch of Gramvista Project** | **[[Dignitaries/Guests_of_Honour\|Shri. Joy Nellissery]]** | President, Kodakara Grama Panchayat |
-| **13** | **Launch of CelerSCET, Sahrdaya ERP solution** | **[[Dignitaries/Institutional_Leaders\|Smt. Anjana Rajendran]]** | Alumni Representative; Senior Program Manager, Bosch Global Software Technologies |
-| **14** | **Flag release — Silver Jubilee Marathon** | **[[Dignitaries/Institutional_Leaders\|Shri. A C Varghese Master]]** | PTWA Representative |
+| **5** | **[[Flagship_Projects/Brand_Identity\|Launch of Silver Jubilee Brand Identity]]** | **[[Dignitaries/Guests_of_Honour\|Shri. Suresh Gopi]]** | Hon'ble Minister of State for Tourism and Petroleum & Natural Gas, GoI |
+| **6** | **[[Flagship_Projects/Academic_Programs\|Launch of New Academic Programs]]** | **[[Dignitaries/Guests_of_Honour\|Shri. Roji M. John]]** | Hon'ble Minister for Higher Education, GoK |
+| **7** | **[[Flagship_Projects/Sports_Complex\|Launch of New Sports Complex]]** | **[[Dignitaries/Guests_of_Honour\|Shri. O.J. Janeesh]]** | Hon'ble Minister for Sports, Youth Affairs, Registration and Archaeology, GoK |
+| **8** | **[[Flagship_Projects/Honours_and_Awards\|Launch of Silver Jubilee Honours & Awards]]** | **[[Dignitaries/Guests_of_Honour\|Shri. Benny Behanan]]** | Hon'ble Member of Parliament, Chalakudy |
+| **9** | **[[Flagship_Projects/Smart_Kerala_Hackathon\|Launch of Smart Kerala Hackathon (Junior & Young Innovators)]]** | **[[Dignitaries/Guests_of_Honour\|Dr. Ciza Thomas]]** | Hon'ble Vice Chancellor, APJAKTU |
+| **10** | **[[Flagship_Projects/School_Adoption_Program\|Launch of School Adoption Programme (6 Schools)]]** | **[[Dignitaries/Guests_of_Honour\|Shri. Thomas Unniyadan]]** | Hon'ble Member of Legislative Assembly, Irinjalakuda |
+| **11** | **[[Flagship_Projects/Sahrdayam_Housing_Project\|Launch of Sahrdayam Housing Project (25 Homes for 25 Families)]]** | **[[Dignitaries/Guests_of_Honour\|Shri. K Rajan]]** | Hon'ble Member of Legislative Assembly, Ollur |
+| **12** | **[[Flagship_Projects/Gramvista_Project\|Launch of Gramvista Project]]** | **[[Dignitaries/Guests_of_Honour\|Shri. Joy Nellissery]]** | President, Kodakara Grama Panchayat |
+| **13** | **[[Flagship_Projects/CelerSCET_ERP\|Launch of CelerSCET, Sahrdaya ERP solution (In-House Development)]]** | **[[Dignitaries/Institutional_Leaders\|Smt. Anjana Rajendran]]** | Alumni Representative; Senior Program Manager, Bosch Global Software Technologies |
+| **14** | **[[Flagship_Projects/Silver_Jubilee_Marathon\|Flag release — Silver Jubilee Marathon]]** | **[[Dignitaries/Institutional_Leaders\|Shri. A C Varghese Master]]** | PTWA Representative |
 | **15** | **Vote of Thanks** | **[[Dignitaries/Institutional_Leaders\|Dr. Ramkumar S.]]** | Principal, SCET |
 
 ---

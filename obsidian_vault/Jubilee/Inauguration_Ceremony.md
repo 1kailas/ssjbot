@@ -34,21 +34,22 @@ The **Inaugural Ceremony** marks the grand opening of the **Silver Jubilee Celeb
 On this momentous occasion, the Sahrdaya family cordially invites dignitaries, faculty, alumni, students, parents, and community members to witness the unveiling of milestone flagship projects that will shape the institution's future trajectory.
 
 A total of **10 Flagship Projects & Major Initiatives** are being officially launched during this single ceremony:
-1. **Silver Jubilee Brand Identity** — Launched by [[Dignitaries/Guests_of_Honour|Shri Suresh Gopi]] (Hon'ble MoS Tourism, Petroleum & Natural Gas, GoI)
-2. **New Academic Programs** — Launched by [[Dignitaries/Guests_of_Honour|Shri Roji M. John]] (Hon'ble Minister for Higher Education, GoK)
-3. **New Sports Complex** — Launched by [[Dignitaries/Guests_of_Honour|Shri O.J. Janeesh]] (Hon'ble Minister for Sports, Youth Affairs, Registration and Archaeology, GoK)
-4. **Silver Jubilee Honours & Awards** — Launched by [[Dignitaries/Guests_of_Honour|Shri Benny Behanan]] (Hon'ble Member of Parliament, Chalakudy)
-5. **Smart Kerala Hackathon** — Launched by [[Dignitaries/Guests_of_Honour|Dr. Ciza Thomas]] (Hon'ble Vice Chancellor, APJAKTU)
-6. **School Adoption Program** — Launched by [[Dignitaries/Guests_of_Honour|Shri Thomas Unniyadan]] (Hon'ble MLA, Irinjalakuda)
-7. **Sahrdayam Housing Project** — Launched by [[Dignitaries/Guests_of_Honour|Shri K. Rajan]] (Hon'ble MLA, Ollur)
-8. **Gramvista Project** — Launched by [[Dignitaries/Guests_of_Honour|Shri Joy Nellissery]] (President, Kodakara Grama Panchayat)
-9. **CelerSCET, Sahrdaya ERP solution** — Launched by [[Dignitaries/Institutional_Leaders|Smt. Anjana Rajendran]] (Alumni Representative; Senior Program Manager, Bosch Global Software Technologies)
-10. **Silver Jubilee Marathon (Flag Release)** — Released by [[Dignitaries/Institutional_Leaders|Shri A. C. Varghese Master]] (PTWA Representative)
+1. **[[Flagship_Projects/Brand_Identity|Silver Jubilee Brand Identity]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri Suresh Gopi]] (Hon'ble MoS Tourism, Petroleum & Natural Gas, GoI)
+2. **[[Flagship_Projects/Academic_Programs|New Academic Programs]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri Roji M. John]] (Hon'ble Minister for Higher Education, GoK)
+3. **[[Flagship_Projects/Sports_Complex|New Sports Complex]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri O.J. Janeesh]] (Hon'ble Minister for Sports, Youth Affairs, GoK) — *International-standard complex with swimming pool, tennis, and volleyball courts*
+4. **[[Flagship_Projects/Honours_and_Awards|Silver Jubilee Honours & Awards]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri Benny Behanan]] (Hon'ble Member of Parliament, Chalakudy)
+5. **[[Flagship_Projects/Smart_Kerala_Hackathon|Smart Kerala Hackathon (Junior & Young Innovators)]]** — Launched by [[Dignitaries/Guests_of_Honour|Dr. Ciza Thomas]] (Former VC, APJAKTU) — *Dedicated tracks for Classes 9–12 across 8 challenge domains*
+6. **[[Flagship_Projects/School_Adoption_Program|School Adoption Programme (6 Schools)]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri Thomas Unniyadan]] (Hon'ble MLA, Irinjalakuda) — *Mentorship by 6 major engineering branches for STEM and skills*
+7. **[[Flagship_Projects/Sahrdayam_Housing_Project|Sahrdayam Housing Project (25 Homes for 25 Families)]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri K. Rajan]] (Hon'ble MLA, Ollur) — *₹1.75 Cr outlay constructing 25 homes of ~560 sq. ft. across Kerala*
+8. **[[Flagship_Projects/Gramvista_Project|Gramvista Project]]** — Launched by [[Dignitaries/Guests_of_Honour|Shri Joy Nellissery]] (President, Kodakara Grama Panchayat)
+9. **[[Flagship_Projects/CelerSCET_ERP|CelerSCET, Sahrdaya ERP solution]]** — Launched by [[Dignitaries/Institutional_Leaders|Smt. Anjana Rajendran]] (Alumni Representative; Senior Program Manager, Bosch) — *In-house ERP developed by SCET faculty under Principal*
+10. **[[Flagship_Projects/Silver_Jubilee_Marathon|Silver Jubilee Marathon (Flag Release)]]** — Released by [[Dignitaries/Institutional_Leaders|Shri A. C. Varghese Master]] (PTWA Representative)
 
 ---
 
 ## 🔗 Related Knowledge Links
 - [[Jubilee/Program_Schedule]] — Complete 15-item program agenda and speakers
+- [[Flagship_Projects/Carbon_Neutral_Campus]] — 25 Years – Towards a Carbon-Neutral Campus 5-Year Roadmap
 - [[Jubilee/Industry_Conclave]] — Landmark Concluding Industry Conclave (Vision 2030)
 - [[Dignitaries/Chief_Guest_VD_Satheesan]] — Profile of Hon'ble Chief Minister Shri V. D. Satheesan
 - [[Dignitaries/Patron_Mar_Pauly_Kannookadan]] — Profile of Patron & Bishop Mar Pauly Kannookadan

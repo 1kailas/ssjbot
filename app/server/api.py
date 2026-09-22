@@ -14,7 +14,6 @@ from ..ollama.client import OllamaClient
 
 router = APIRouter()
 
-# Global engine and client instances
 # Global engine, client, and response cache instances
 retriever_engine = HybridRetrieverEngine(settings.VAULT_PATH, settings.CACHE_PATH)
 ollama_client = OllamaClient(

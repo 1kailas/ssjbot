@@ -32,7 +32,7 @@ The executive administrators, academic leaders, alumni ambassadors, and parent-t
 ### 4. Smt. Anjana Rajendran
 - **Position**: Distinguished Alumni Representative; Senior Program Manager at Bosch Global Software Technologies
 - **Program Duty**: Launching **[[Flagship_Projects/CelerSCET_ERP|CelerSCET, Sahrdaya ERP solution]]** (Program Item 13)
-- **Significance**: Represents Sahrdaya's global alumni community; exemplifies industry leadership and technical excellence by unveiling the institution's proprietary ERP system.
+- **Significance**: Represents Sahrdaya's global alumni community; exemplifies industry leadership and technical excellence by unveiling the institution's integrated ERP developed in-house by SCET faculty under the Principal.
 
 ### 5. Shri A. C. Varghese Master
 - **Position**: Representative of the Parent Teacher Welfare Association (PTWA)

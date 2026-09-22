@@ -33,11 +33,13 @@ aliases: [About Sahrdaya, SCET, Sahrdaya, College Overview, Autonomous Status]
 
 - **Journey from 2002 to 2026**: Founded with the noble mission to provide value-grounded, high-caliber engineering education in Central Kerala, Sahrdaya has grown across a quarter-century into an autonomous powerhouse celebrated for academic brilliance, visionary leadership, and transformative community initiatives.
 - **Autonomous Status**: SCET enjoys academic autonomy, allowing it to design forward-looking curricula, foster multidisciplinary research, and launch industry-aligned academic programs.
-- **Community Transformation**: Through projects like [[Flagship_Projects/Sahrdayam_Housing_Project|Sahrdayam Housing Project]], [[Flagship_Projects/Gramvista_Project|Gramvista Project]], and the [[Flagship_Projects/School_Adoption_Program|School Adoption Program]], Sahrdaya actively serves the surrounding society.
+- **Community Transformation**: Through projects like [[Flagship_Projects/Sahrdayam_Housing_Project|Sahrdayam Housing Project (25 Homes for 25 Families)]], [[Flagship_Projects/Gramvista_Project|Gramvista Project]], and the [[Flagship_Projects/School_Adoption_Program|School Adoption Program]], Sahrdaya actively serves the surrounding society.
+- **Ecological Sustainability**: Committed to sustainable engineering education through the 5-year [[Flagship_Projects/Carbon_Neutral_Campus|Carbon-Neutral Campus Initiative (25 Years – Towards a Carbon-Neutral Campus)]], pioneering green campus walkways, zero-waste management, circular water systems, and student green teams.
 
 ---
 
 ## 🔗 Related Knowledge Links
+- [[Flagship_Projects/Carbon_Neutral_Campus]] — 25 Years – Towards a Carbon-Neutral Campus Initiative
 - [[Institution/Academic_Departments_and_Programs]] — Official B.Tech engineering branches, M.Tech programs, and academic departments
 - [[Jubilee/Inauguration_Ceremony]] — Sahrdaya Silver Jubilee Inaugural Ceremony (Saturday, 26th September 2026, 2:30 PM)
 - [[Jubilee/Program_Schedule]] — 15-item chronological schedule for the 26th Sept Jubilee Inauguration

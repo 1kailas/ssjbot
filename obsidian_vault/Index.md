@@ -38,12 +38,13 @@ obsidian_vault/
 │   ├── Academic_Programs.md                        [New Academic Programs Launch]
 │   ├── Sports_Complex.md                           [New Sports Complex Infrastructure Launch]
 │   ├── Honours_and_Awards.md                       [Silver Jubilee Honours & Awards]
-│   ├── Smart_Kerala_Hackathon.md                   [Smart Kerala Hackathon Launch]
-│   ├── School_Adoption_Program.md                  [School Adoption Community Program]
-│   ├── Sahrdayam_Housing_Project.md                [Sahrdayam Community Housing Initiative]
+│   ├── Smart_Kerala_Hackathon.md                   [Smart Kerala Hackathon (Junior & Young Innovators for Classes 9–12)]
+│   ├── School_Adoption_Program.md                  [School Adoption Programme (6 Schools Mentored by 6 Branches)]
+│   ├── Sahrdayam_Housing_Project.md                [Sahrdayam – 25 Homes for 25 Families Housing Initiative]
 │   ├── Gramvista_Project.md                        [Gramvista Rural Development Project]
-│   ├── CelerSCET_ERP.md                            [CelerSCET Institutional ERP Solution]
-│   └── Silver_Jubilee_Marathon.md                  [Silver Jubilee Marathon & Flag Release]
+│   ├── CelerSCET_ERP.md                            [CelerSCET In-House Faculty Developed ERP Solution]
+│   ├── Silver_Jubilee_Marathon.md                  [Silver Jubilee Marathon & Flag Release]
+│   └── Carbon_Neutral_Campus.md                    [25 Years – Towards a Carbon-Neutral Campus Initiative]
 │
 ├── Campus_and_Venues/                              [Campus Logistics, Facilities & Venues]
 │   ├── Campus_Location_and_How_to_Reach.md        [Campus Location, NH 544 Kodakara & Google Maps Guide]
@@ -91,12 +92,13 @@ obsidian_vault/
 - [[Flagship_Projects/Academic_Programs]] — New Academic Programs launched by Shri Roji M. John
 - [[Flagship_Projects/Sports_Complex]] — State-of-the-art Sports Complex launched by Shri O.J. Janeesh
 - [[Flagship_Projects/Honours_and_Awards]] — Silver Jubilee Honours & Awards launched by Shri Benny Behanan
-- [[Flagship_Projects/Smart_Kerala_Hackathon]] — Smart Kerala Hackathon launched by Dr. Ciza Thomas (VC, APJAKTU)
-- [[Flagship_Projects/School_Adoption_Program]] — Community School Adoption Program launched by Shri Thomas Unniyadan
-- [[Flagship_Projects/Sahrdayam_Housing_Project]] — Sahrdayam Housing Project launched by Shri K. Rajan
+- [[Flagship_Projects/Smart_Kerala_Hackathon]] — Smart Kerala Hackathon (Junior & Young Innovators for Schools) launched by Dr. Ciza Thomas
+- [[Flagship_Projects/School_Adoption_Program]] — School Adoption Programme (6 Schools Adopted by 6 Branches) launched by Shri Thomas Unniyadan
+- [[Flagship_Projects/Sahrdayam_Housing_Project]] — Sahrdayam Housing Project (25 Homes for 25 Families) launched by Shri K. Rajan
 - [[Flagship_Projects/Gramvista_Project]] — Gramvista Project launched by Shri Joy Nellissery
-- [[Flagship_Projects/CelerSCET_ERP]] — CelerSCET ERP Solution launched by Smt. Anjana Rajendran
+- [[Flagship_Projects/CelerSCET_ERP]] — CelerSCET In-House ERP Solution launched by Smt. Anjana Rajendran (Bosch)
 - [[Flagship_Projects/Silver_Jubilee_Marathon]] — Marathon Flag Release by Shri A. C. Varghese Master
+- [[Flagship_Projects/Carbon_Neutral_Campus]] — 25 Years – Towards a Carbon-Neutral Campus (5-Year Sustainability Mission)
 
 ### 4. 🏛️ [[Institution/About_Sahrdaya|Institutional Profile & Contact]]
 - [[Institution/About_Sahrdaya]] — Autonomous institution profile, 25-year journey from 2002 to 2026, IDET foundation

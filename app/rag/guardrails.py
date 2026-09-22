@@ -53,7 +53,11 @@ COLLEGE_KEYWORDS = {
     # IEDC Summit & Innovation keywords
     "iedc", "ksum", "summit", "kunhalikutty", "sambasiva", "anoop", "ambika", "watsonx",
     "ibm", "google", "bloq", "quantum", "prometheus", "fablab", "inker", "fuselage",
-    "rapidminer", "quizatma", "esaf", "tinkerhub", "harisankar", "vr", "ar", "xr"
+    "rapidminer", "quizatma", "esaf", "tinkerhub", "harisankar", "vr", "ar", "xr",
+    # Sustainability, sports facilities & new initiatives
+    "carbon", "neutral", "sustainability", "sustainable", "green", "walkway", "medicinal",
+    "biogas", "rainwater", "recycling", "swimming", "pool", "tennis", "volleyball",
+    "innovator", "innovators", "map", "maps", "location", "directions", "direction"
 }
 
 OUT_OF_SCOPE_RESPONSE = (
