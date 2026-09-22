@@ -39,8 +39,8 @@ During the [[Jubilee/Inauguration_Ceremony|Silver Jubilee Inaugural Ceremony]] o
    - Rural civic advancement in Kodakara via *Gramvista*
    - Quality education mentorship through the *School Adoption Program*
 3. **Campus Infrastructure & Sports Culture**:
-   - Modern athletic facility unveiling via the *New Sports Complex*
-   - Community fitness promotion via the *Silver Jubilee Marathon*
+   - Modern athletic facility unveiling via the *[[Flagship_Projects/Sports_Complex|New Sports Complex]]* (international-standard complex featuring swimming pool, tennis courts, volleyball courts, and recreational amenities)
+   - Community fitness promotion via the *[[Flagship_Projects/Silver_Jubilee_Marathon|Silver Jubilee Marathon]]*
 4. **Institutional Legacy & Recognition**:
    - Celebration of 25 years with the *Silver Jubilee Brand Identity*
    - Honoring distinguished achievers via the *Silver Jubilee Honours & Awards*
