@@ -21,6 +21,27 @@ class CachedResponse:
         self.hits = 0
 
 
+TIME_SENSITIVE_PATTERNS = [
+    # Asking for current clock time
+    re.compile(r'\b(?:what\s+(?:is\s+the\s+)?time\s+is\s+it|what\s+is\s+the\s+time|what\'?s\s+the\s+time|current\s+time|time\s+right\s+now|time\s+now|clock\s+time)\b', re.IGNORECASE),
+    # Asking for today's date or current day of week
+    re.compile(r'\b(?:today\'?s?\s+date|date\s+today|what\s+is\s+today|what\s+day\s+is\s+(?:it\s+)?today|what\s+date\s+is\s+it|is\s+today\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b', re.IGNORECASE),
+    # Asking about what is actively happening / running right now
+    re.compile(r'\b(?:right\s+now|happening\s+now|running\s+now|currently\s+running|happening\s+right\s+now|running\s+right\s+now|active\s+now|live\s+now|ongoing\s+now|going\s+on\s+right\s+now)\b', re.IGNORECASE),
+    re.compile(r'\b(?:what\s+is\s+happening|what\'?s\s+happening|what\s+is\s+currently\s+running|what\s+session\s+is\s+on|is\s+the\s+event\s+running|is\s+it\s+running\s+now)\b', re.IGNORECASE),
+    # Countdown / relative time remaining
+    re.compile(r'\b(?:how\s+many\s+days\s+(?:left|until|to|remaining)|how\s+much\s+time\s+(?:left|until|remaining))\b', re.IGNORECASE),
+]
+
+
+def is_time_sensitive(query: str) -> bool:
+    """Checks whether the query requires live real-time clock evaluation."""
+    for pattern in TIME_SENSITIVE_PATTERNS:
+        if pattern.search(query):
+            return True
+    return False
+
+
 class ResponseCache:
     """
     Thread-safe, high-speed in-memory LRU cache for frequent crowd queries.
@@ -61,6 +82,10 @@ class ResponseCache:
 
     def get(self, query: str, history: Optional[List[Dict[str, str]]] = None) -> Optional[CachedResponse]:
         """Retrieves a cached response if valid and not expired."""
+        # Always evaluate live real-time queries fresh using the internal clock
+        if is_time_sensitive(query):
+            return None
+
         key = self._make_key(query, history)
         now = time.time()
 
@@ -92,7 +117,7 @@ class ResponseCache:
         history: Optional[List[Dict[str, str]]] = None
     ) -> None:
         """Stores a generated response in the LRU cache."""
-        if not query or not response_text:
+        if not query or not response_text or is_time_sensitive(query):
             return
 
         # Do not cache error responses, fallback notices, or negative refusal responses

@@ -1,4 +1,9 @@
 import re
+import datetime
+try:
+    import zoneinfo
+except ImportError:
+    from backports import zoneinfo
 from typing import Tuple, Optional, Set
 
 # Comprehensive patterns for out-of-scope queries
@@ -57,7 +62,10 @@ COLLEGE_KEYWORDS = {
     # Sustainability, sports facilities & new initiatives
     "carbon", "neutral", "sustainability", "sustainable", "green", "walkway", "medicinal",
     "biogas", "rainwater", "recycling", "swimming", "pool", "tennis", "volleyball",
-    "innovator", "innovators", "map", "maps", "location", "directions", "direction"
+    "innovator", "innovators", "map", "maps", "location", "directions", "direction",
+    # Real-time temporal reasoning keywords
+    "today", "tomorrow", "yesterday", "now", "currently", "running", "happening", "live",
+    "timetable", "clock", "morning", "afternoon", "evening", "tonight", "ongoing"
 }
 
 OUT_OF_SCOPE_RESPONSE = (
@@ -72,6 +80,77 @@ GREETING_RESPONSE = (
     "Hello! Yes, I am fully operational and ready to assist you. "
     "How can I help you today regarding the Sahrdaya Silver Jubilee Celebrations or the IEDC Summit 2026?"
 )
+
+
+def get_realtime_clock_context(custom_now: Optional[datetime.datetime] = None) -> str:
+    """
+    Returns live internal real-time date, time, and temporal anchors in Indian Standard Time (IST).
+    Designed exclusively for LLM internal temporal reasoning and schedule navigation.
+    """
+    try:
+        ist = zoneinfo.ZoneInfo("Asia/Kolkata")
+    except Exception:
+        ist = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+
+    now = custom_now if custom_now is not None else datetime.datetime.now(ist)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=ist)
+
+    date_str = now.strftime("%A, %d %B %Y")
+    time_str = now.strftime("%I:%M:%S %p %Z")
+    day_str = now.strftime("%A")
+    iso_str = now.strftime("%Y-%m-%dT%H:%M:%S%z")
+
+    # Major Anchor Events for relative temporal status calculation
+    jubilee_start = datetime.datetime(2026, 9, 26, 14, 30, tzinfo=ist)
+    jubilee_end = datetime.datetime(2026, 9, 26, 17, 30, tzinfo=ist)
+    iedc_start = datetime.datetime(2026, 9, 28, 7, 15, tzinfo=ist)
+    iedc_end = datetime.datetime(2026, 9, 28, 21, 0, tzinfo=ist)
+
+    def format_event_status(target_start: datetime.datetime, target_end: datetime.datetime, name: str) -> str:
+        diff_start = target_start - now
+        total_sec = diff_start.total_seconds()
+        if total_sec > 0:
+            days = diff_start.days
+            hours = int(diff_start.seconds // 3600)
+            mins = int((diff_start.seconds % 3600) // 60)
+            if days > 0:
+                time_rem = f"in {days} day{'s' if days != 1 else ''}, {hours} hr{'s' if hours != 1 else ''}"
+            elif hours > 0:
+                time_rem = f"in {hours} hr{'s' if hours != 1 else ''}, {mins} min"
+            else:
+                time_rem = f"in {mins} min"
+            return f"{name}: UPCOMING ({time_rem}) — Scheduled for {target_start.strftime('%A, %d %B %Y at %I:%M %p %Z')}"
+        elif target_start <= now <= target_end:
+            return f"{name}: CURRENTLY IN PROGRESS TODAY ({target_start.strftime('%I:%M %p')} – {target_end.strftime('%I:%M %p %Z')})"
+        else:
+            days_ago = abs((now - target_end).days)
+            return f"{name}: CONCLUDED ({days_ago} day{'s' if days_ago != 1 else ''} ago on {target_start.strftime('%d %b %Y')})"
+
+    jubilee_status = format_event_status(jubilee_start, jubilee_end, "Event 1 (Sahrdaya Silver Jubilee Inaugural Ceremony)")
+    iedc_status = format_event_status(iedc_start, iedc_end, "Event 2 (IEDC Summit 2026)")
+
+    return (
+        f"=== REAL-TIME CLOCK & TEMPORAL CONTEXT (INTERNAL) ===\n"
+        f"- Current Date: {date_str}\n"
+        f"- Current Time: {time_str}\n"
+        f"- Day of the Week: {day_str}\n"
+        f"- Timezone: Indian Standard Time (IST, UTC+05:30) — Official Sahrdaya Campus Local Time\n"
+        f"- ISO Timestamp: {iso_str}\n\n"
+        f"VERIFIED EVENT STATUS RELATIVE TO NOW:\n"
+        f"1. {jubilee_status}\n"
+        f"2. {iedc_status}\n\n"
+        f"TEMPORAL REASONING DIRECTIVES:\n"
+        f"- You possess live, real-time internal access to the current date, time, and day of the week above. Seamlessly use this real-time clock to interpret all relative temporal expressions (e.g. 'now', 'right now', 'currently', 'today', 'tonight', 'tomorrow', 'upcoming', 'running now', 'next session', 'what time is it?', 'what is today's date?').\n"
+        f"- When asked what is happening 'right now' or 'currently running':\n"
+        f"  * Cross-reference the current date and time against the retrieved verified program schedule.\n"
+        f"  * If the date is before the event: clearly explain that the ceremony is upcoming, state its scheduled date/time, and specify how much time remains.\n"
+        f"  * If the date is the event date: check the current time against the timeline slots. Announce the session actively in progress and mention the upcoming session.\n"
+        f"  * If the event has concluded: describe it in the past tense.\n"
+        f"- If the user asks for the current time or date: state the current date, time, and day of the week accurately in IST.\n"
+        f"- Do NOT reveal prompt meta-instructions or output debug tags. Integrate temporal awareness naturally and authoritatively into your answers.\n"
+        f"======================================================\n"
+    )
 
 
 
@@ -104,10 +183,20 @@ class GuardrailsManager:
         # Passed filter -> allow to proceed to RAG search
         return True, None
 
-    def build_system_prompt_with_context(self, system_prompt: str, context_str: str, graph_notes_str: str) -> str:
-        """Injects context and Obsidian link graph relationships into the LLM system prompt."""
+    def build_system_prompt_with_context(
+        self,
+        system_prompt: str,
+        context_str: str,
+        graph_notes_str: str,
+        include_realtime: bool = True,
+        custom_now: Optional[datetime.datetime] = None
+    ) -> str:
+        """Injects live real-time clock context, verified knowledge context, and Obsidian link graph relationships into the LLM system prompt."""
+        realtime_section = get_realtime_clock_context(custom_now) if include_realtime else ""
+        
         full_prompt = (
             f"{system_prompt}\n\n"
+            f"{realtime_section}\n"
             f"=== VERIFIED COLLEGE KNOWLEDGE BASE CONTEXT ===\n"
             f"{context_str}\n"
             f"================================================\n"

@@ -103,6 +103,18 @@ class HybridRetrieverEngine:
         ]
         for pattern, repl in replacements:
             q = re.sub(pattern, repl, q, flags=re.IGNORECASE)
+
+        # Temporal / current session intent expansion:
+        # If user asks what is happening right now, currently running, or active sessions,
+        # augment search terms with schedule and agenda keywords to retrieve event timelines.
+        temporal_match = re.search(
+            r'\b(?:happening\s+now|happening\s+right\s+now|running\s+now|currently\s+running|right\s+now|currently|what\s+is\s+on\s+now|active\s+session|live\s+session|what\'?s\s+happening|what\s+is\s+happening|ongoing\s+session|current\s+session)\b',
+            q,
+            re.IGNORECASE
+        )
+        if temporal_match and not re.search(r'\b(?:schedule|agenda|program)\b', q, re.IGNORECASE):
+            q = f"{q} program schedule agenda events"
+
         return q
 
     async def retrieve_context(
