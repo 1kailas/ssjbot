@@ -158,6 +158,7 @@ class JubileeApp {
 
         this.chatInput.value = '';
         this.chatInput.style.height = 'auto';
+        this.chatInput.style.overflowY = 'hidden';
         this.btnSend.disabled = true;
         this.chatInput.focus();
 
@@ -354,6 +355,7 @@ class JubileeApp {
         // Reset input box
         this.chatInput.value = '';
         this.chatInput.style.height = 'auto';
+        this.chatInput.style.overflowY = 'hidden';
         this.btnSend.disabled = true;
 
         // 2. Set streaming state & show Stop button
@@ -1018,9 +1020,13 @@ class JubileeApp {
 
         // Input Auto-resizing & Enter key handling
         this.chatInput.addEventListener('input', () => {
-            this.btnSend.disabled = !this.chatInput.value.trim() || this.isStreaming;
+            const hasText = !!this.chatInput.value.trim();
+            this.btnSend.disabled = !hasText || this.isStreaming;
             this.chatInput.style.height = 'auto';
-            this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 160) + 'px';
+            const maxHeight = window.innerWidth <= 768 ? 130 : 160;
+            const newHeight = Math.min(this.chatInput.scrollHeight, maxHeight);
+            this.chatInput.style.height = newHeight + 'px';
+            this.chatInput.style.overflowY = this.chatInput.scrollHeight > maxHeight ? 'auto' : 'hidden';
         });
 
         this.chatInput.addEventListener('keydown', (e) => {

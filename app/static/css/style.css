@@ -1119,10 +1119,14 @@ html, body {
     padding: 9px 0;
     max-height: 160px;
     min-height: 24px;
+    overflow-y: hidden;
 }
 
 .chat-textarea::placeholder {
     color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .input-actions {
@@ -2086,6 +2090,7 @@ html, body {
         padding: 7px 0;
         min-height: 24px;
         max-height: 130px;
+        overflow-y: hidden;
     }
 
     .btn-send,
