@@ -50,6 +50,9 @@ class ConfigUpdateRequest(BaseModel):
     hybrid_alpha: Optional[float] = Field(None, ge=0, le=1.0)
     top_k_chunks: Optional[int] = Field(None, ge=1, le=20)
     report_email: Optional[str] = None
+    enable_home_button: Optional[bool] = None
+    enable_sidebar_home: Optional[bool] = None
+    home_url: Optional[str] = None
 
 class NoteSaveRequest(BaseModel):
     rel_path: str
@@ -58,6 +61,8 @@ class NoteSaveRequest(BaseModel):
 @router.get("/status")
 async def get_status():
     """Returns system status, Ollama connectivity, knowledge base stats, and settings visibility."""
+    if hasattr(settings, "reload_from_env"):
+        settings.reload_from_env()
     ollama_status = await ollama_client.health_check()
     vault_stats = retriever_engine.get_stats()
     cache_stats = response_cache.get_stats()
@@ -73,6 +78,9 @@ async def get_status():
         "report_email_subject": settings.REPORT_EMAIL_SUBJECT,
         "mailto_url": settings.mailto_url,
         "enable_settings": settings.ENABLE_SETTINGS,
+        "enable_home_button": settings.ENABLE_HOME_BUTTON,
+        "enable_sidebar_home": settings.ENABLE_SIDEBAR_HOME,
+        "home_url": settings.HOME_URL,
         "ollama": {
             "base_url": ollama_client.base_url,
             "active_model": settings.OLLAMA_MODEL,
@@ -90,7 +98,10 @@ async def get_status():
             "model": settings.OLLAMA_MODEL,
             "report_email": settings.REPORT_EMAIL,
             "mailto_url": settings.mailto_url,
-            "enable_settings": settings.ENABLE_SETTINGS
+            "enable_settings": settings.ENABLE_SETTINGS,
+            "enable_home_button": settings.ENABLE_HOME_BUTTON,
+            "enable_sidebar_home": settings.ENABLE_SIDEBAR_HOME,
+            "home_url": settings.HOME_URL
         }
     }
 
@@ -121,6 +132,12 @@ async def update_config(req: ConfigUpdateRequest):
         settings.TOP_K_CHUNKS = req.top_k_chunks
     if req.report_email is not None:
         settings.REPORT_EMAIL = req.report_email.strip()
+    if req.enable_home_button is not None:
+        settings.ENABLE_HOME_BUTTON = req.enable_home_button
+    if req.enable_sidebar_home is not None:
+        settings.ENABLE_SIDEBAR_HOME = req.enable_sidebar_home
+    if req.home_url is not None:
+        settings.HOME_URL = req.home_url.strip()
 
     return await get_status()
 

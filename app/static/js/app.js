@@ -61,6 +61,14 @@ class JubileeApp {
         this.btnCloseMap = document.getElementById('btnCloseMap');
         this.btnCloseMapFooter = document.getElementById('btnCloseMapFooter');
 
+        /* Header Home & Navigation */
+        this.btnHeaderHome = document.getElementById('btnHeaderHome');
+        this.btnSidebarHome = document.getElementById('btnSidebarHome');
+        this.sidebarBrand = document.getElementById('sidebarBrand');
+        this.enableHomeButton = true;
+        this.enableSidebarHome = true;
+        this.homeUrl = '';
+
         /* Settings Modal */
         this.settingsModal = document.getElementById('settingsModal');
         this.btnOpenSettings = document.getElementById('btnOpenSettings');
@@ -88,6 +96,9 @@ class JubileeApp {
         this.settingHybridAlpha = document.getElementById('settingHybridAlpha');
         this.alphaValueDisplay = document.getElementById('alphaValueDisplay');
         this.settingReportEmail = document.getElementById('settingReportEmail');
+        this.settingEnableHomeButton = document.getElementById('settingEnableHomeButton');
+        this.settingEnableSidebarHome = document.getElementById('settingEnableSidebarHome');
+        this.settingHomeUrl = document.getElementById('settingHomeUrl');
         this.connectionFeedback = document.getElementById('connectionFeedback');
         this.syncStatusMsg = document.getElementById('syncStatusMsg');
 
@@ -96,6 +107,8 @@ class JubileeApp {
 
     init() {
         this.bindEvents();
+        this.initVisualViewport();
+        this.initTouchGestures();
         this.renderHistory();
         this.fetchSystemStatus();
 
@@ -125,6 +138,47 @@ class JubileeApp {
         if (this.settingShowPortal) {
             this.settingShowPortal.checked = isVisible;
         }
+    }
+
+    applyHomeButtonVisibility() {
+        const isMasterEnabled = (this.enableHomeButton !== false);
+        const isSidebarEnabled = isMasterEnabled && (this.enableSidebarHome !== false);
+
+        document.body.classList.toggle('home-disabled', !isMasterEnabled);
+        document.body.classList.toggle('sidebar-home-disabled', !isSidebarEnabled);
+
+        if (this.btnHeaderHome) {
+            this.btnHeaderHome.classList.toggle('home-disabled', !isMasterEnabled);
+            this.btnHeaderHome.style.display = ''; // Clear inline styles so responsive CSS media queries take full control
+        }
+        if (this.btnSidebarHome) {
+            this.btnSidebarHome.classList.toggle('home-disabled', !isSidebarEnabled);
+            this.btnSidebarHome.style.display = ''; // Clear inline styles so responsive CSS media queries take full control
+        }
+
+        const title = (this.homeUrl && this.homeUrl.trim() !== '' && this.homeUrl !== '/' && this.homeUrl !== '#')
+            ? `Go to ${this.homeUrl}`
+            : 'Go back to Home';
+
+        if (this.btnHeaderHome) this.btnHeaderHome.setAttribute('title', title);
+        if (this.btnSidebarHome) this.btnSidebarHome.setAttribute('title', title);
+        if (this.sidebarBrand) this.sidebarBrand.setAttribute('title', title);
+    }
+
+    goHome() {
+        if (this.homeUrl && this.homeUrl.trim() !== '' && this.homeUrl !== '/' && this.homeUrl !== '#') {
+            window.location.href = this.homeUrl;
+            return;
+        }
+
+        // Return from current chat back to the home/welcome screen
+        if (this.isStreaming) {
+            this.stopGeneration();
+        }
+
+        this.startNewChat();
+        this.closeSidebarOnMobile();
+        this.scrollToBottom();
     }
 
     /* ==========================================================================
@@ -160,7 +214,11 @@ class JubileeApp {
         this.chatInput.style.height = 'auto';
         this.chatInput.style.overflowY = 'hidden';
         this.btnSend.disabled = true;
-        this.chatInput.focus();
+        if (window.innerWidth > 768) {
+            this.chatInput.focus();
+        } else {
+            this.chatInput.blur();
+        }
 
         this.closeSidebarOnMobile();
     }
@@ -224,6 +282,13 @@ class JubileeApp {
                 </button>
             </div>
         `;
+
+        const crest = wrap.querySelector('.welcome-crest');
+        if (crest) {
+            crest.style.cursor = 'pointer';
+            crest.setAttribute('title', 'Go back to Home');
+            crest.addEventListener('click', () => this.goHome());
+        }
 
         wrap.querySelectorAll('.starter-card').forEach(card => {
             card.addEventListener('click', () => {
@@ -783,6 +848,11 @@ class JubileeApp {
             this.enableSettings = (data.enable_settings === true);
             this.applySettingsPortalVisibility();
 
+            this.enableHomeButton = (data.enable_home_button !== false);
+            this.enableSidebarHome = (data.enable_sidebar_home !== false);
+            this.homeUrl = data.home_url || '';
+            this.applyHomeButtonVisibility();
+
             if (data.mailto_url) {
                 this.updateReportEmailLinks(data.mailto_url);
             }
@@ -858,6 +928,15 @@ class JubileeApp {
             }
             if (this.settingReportEmail) {
                 this.settingReportEmail.value = data.report_email || data.config?.report_email || '';
+            }
+            if (this.settingEnableHomeButton) {
+                this.settingEnableHomeButton.checked = (data.enable_home_button !== false);
+            }
+            if (this.settingEnableSidebarHome) {
+                this.settingEnableSidebarHome.checked = (data.enable_sidebar_home === true);
+            }
+            if (this.settingHomeUrl) {
+                this.settingHomeUrl.value = data.home_url || data.config?.home_url || '';
             }
         } catch (e) {
             console.warn('Failed to load settings data:', e);
@@ -945,7 +1024,10 @@ class JubileeApp {
             temperature: parseFloat(this.settingTemperature.value),
             top_k_chunks: this.settingTopK ? parseInt(this.settingTopK.value, 10) : 5,
             hybrid_alpha: this.settingHybridAlpha ? parseFloat(this.settingHybridAlpha.value) : 0.65,
-            report_email: this.settingReportEmail ? this.settingReportEmail.value.trim() : undefined
+            report_email: this.settingReportEmail ? this.settingReportEmail.value.trim() : undefined,
+            enable_home_button: this.settingEnableHomeButton ? this.settingEnableHomeButton.checked : undefined,
+            enable_sidebar_home: this.settingEnableSidebarHome ? this.settingEnableSidebarHome.checked : undefined,
+            home_url: this.settingHomeUrl ? this.settingHomeUrl.value.trim() : undefined
         };
 
         try {
@@ -1008,6 +1090,80 @@ class JubileeApp {
         }
     }
 
+    initVisualViewport() {
+        if (!window.visualViewport) return;
+
+        const handleResize = () => {
+            const vh = window.visualViewport.height;
+            document.documentElement.style.setProperty('--vvh', `${vh}px`);
+            if (this.chatViewport && !this.userScrolledUp) {
+                this.scrollToBottom();
+            }
+        };
+
+        window.visualViewport.addEventListener('resize', handleResize);
+        window.visualViewport.addEventListener('scroll', handleResize);
+        handleResize();
+    }
+
+    initTouchGestures() {
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchTracking = false;
+
+        // Touch Swipe to Open/Close Sidebar Drawer
+        document.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            // Track if drawer is open or user starts near left edge (< 25px)
+            touchTracking = this.sidebar.classList.contains('open') || touchStartX < 25;
+        }, { passive: true });
+
+        document.addEventListener('touchend', (e) => {
+            if (!touchTracking || e.changedTouches.length !== 1) return;
+            touchTracking = false;
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            const diffX = endX - touchStartX;
+            const diffY = endY - touchStartY;
+
+            // Must be predominantly horizontal gesture (> 45px)
+            if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 45) {
+                if (diffX < 0 && this.sidebar.classList.contains('open')) {
+                    this.closeSidebarOnMobile();
+                } else if (diffX > 0 && !this.sidebar.classList.contains('open') && touchStartX < 25) {
+                    this.toggleSidebar();
+                }
+            }
+        }, { passive: true });
+
+        // Touch Swipe Down to Dismiss Citations Bottom Sheet
+        if (this.citationsModal) {
+            let sheetStartY = 0;
+            let sheetTracking = false;
+
+            this.citationsModal.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                const sheet = this.citationsModal.querySelector('.citations-sheet');
+                if (sheet && sheet.contains(e.target)) {
+                    sheetStartY = e.touches[0].clientY;
+                    sheetTracking = true;
+                }
+            }, { passive: true });
+
+            this.citationsModal.addEventListener('touchend', (e) => {
+                if (!sheetTracking || e.changedTouches.length !== 1) return;
+                sheetTracking = false;
+                const diffY = e.changedTouches[0].clientY - sheetStartY;
+                const list = this.citationsList;
+                if (diffY > 60 && (!list || list.scrollTop <= 5)) {
+                    this.closeCitationsSheet();
+                }
+            }, { passive: true });
+        }
+    }
+
     /* ==========================================================================
        EVENT BINDINGS
        ========================================================================== */
@@ -1023,10 +1179,26 @@ class JubileeApp {
             const hasText = !!this.chatInput.value.trim();
             this.btnSend.disabled = !hasText || this.isStreaming;
             this.chatInput.style.height = 'auto';
-            const maxHeight = window.innerWidth <= 768 ? 130 : 160;
+            const maxHeight = window.innerWidth <= 768 ? 120 : 160;
             const newHeight = Math.min(this.chatInput.scrollHeight, maxHeight);
             this.chatInput.style.height = newHeight + 'px';
             this.chatInput.style.overflowY = this.chatInput.scrollHeight > maxHeight ? 'auto' : 'hidden';
+        });
+
+        // Scroll to bottom on focus for mobile virtual keyboard
+        this.chatInput.addEventListener('focus', () => {
+            setTimeout(() => {
+                if (!this.userScrolledUp) this.scrollToBottom();
+            }, 280);
+        });
+
+        // Maintain scroll on screen orientation change
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => {
+                if (this.chatViewport && !this.userScrolledUp) {
+                    this.scrollToBottom();
+                }
+            }, 200);
         });
 
         this.chatInput.addEventListener('keydown', (e) => {
@@ -1053,6 +1225,47 @@ class JubileeApp {
         this.citationsModal.addEventListener('click', (e) => {
             if (e.target === this.citationsModal) this.closeCitationsSheet();
         });
+
+        // Header & Sidebar Home Buttons & Brand Logo Navigation
+        if (this.btnHeaderHome) {
+            this.btnHeaderHome.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.goHome();
+            });
+        }
+        if (this.btnSidebarHome) {
+            this.btnSidebarHome.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.goHome();
+            });
+        }
+
+        const triggerLogoHome = (e) => {
+            if (e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            this.goHome();
+        };
+
+        if (this.sidebarBrand) {
+            this.sidebarBrand.style.cursor = 'pointer';
+            this.sidebarBrand.setAttribute('title', 'Go to Home / Sahrdaya Silver Jubilee');
+            this.sidebarBrand.addEventListener('click', triggerLogoHome);
+            this.sidebarBrand.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    triggerLogoHome(e);
+                }
+            });
+        }
+
+        // Welcome Crest Logo in main hero on initial load
+        const welcomeCrest = document.querySelector('.welcome-crest');
+        if (welcomeCrest) {
+            welcomeCrest.style.cursor = 'pointer';
+            welcomeCrest.setAttribute('title', 'Go to Home / Sahrdaya Silver Jubilee');
+            welcomeCrest.addEventListener('click', triggerLogoHome);
+        }
 
         // Campus Map Modal
         if (this.btnCampusMap) this.btnCampusMap.addEventListener('click', () => this.openMapModal());

@@ -64,7 +64,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 @app.get("/")
 async def serve_spa():
-    """Serves the single page application with configured mailto email."""
+    """Serves the single page application with configured mailto email and home button settings."""
     index_file = STATIC_DIR / "index.html"
     if index_file.exists():
         content = index_file.read_text(encoding="utf-8")
@@ -76,6 +76,9 @@ async def serve_spa():
                 "mailto:coderclub@sahrdaya.ac.in?subject=Jubilee%20AI%20Assistant%20-%20Issue%20Report",
                 settings.mailto_url
             )
+        # Server-render home buttons visibility based on ENABLE_HOME_BUTTON
+        if not settings.ENABLE_HOME_BUTTON:
+            content = content.replace('<body>', '<body class="home-disabled">')
         return HTMLResponse(content=content, media_type="text/html")
     return {"message": f"Welcome to {settings.APP_TITLE}. Static frontend not yet compiled."}
 

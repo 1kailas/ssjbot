@@ -464,6 +464,9 @@ All parameters can be set in `.env` or passed via system environment variables:
 | Variable | Type | Default Value | Description |
 |---|---|---|---|
 | `ENABLE_SETTINGS` | Boolean | `false` | When true, enables the Debug & Dev Settings cog and modal in the Web UI. Set to `false` in production. |
+| `ENABLE_HOME_BUTTON` | Boolean | `true` | When true, displays the Home button in the header bar allowing users to exit/reset chat conversations back to the home screen. Set to `false` to turn off. |
+| `ENABLE_SIDEBAR_HOME` | Boolean | `false` | When true, displays the Home button on the left sidebar above New Chat. Set to `false` (default) to hide. |
+| `HOME_URL` | String | `""` | Optional custom/external URL for the Home button. If left blank, clicking Home resets the chat view back to the welcome/start screen. |
 | `OLLAMA_MODEL` | String | `qwen3:8b` | LLM model identifier on the Ollama host (e.g., `qwen3:8b`, `llama3.1:8b`, `mistral:7b`, `deepseek-r1:8b`) |
 | `OLLAMA_BASE_URL` | String | `http://100.117.204.55:11434` | Network address of the Ollama inference server |
 | `OLLAMA_EMBED_MODEL` | String | `nomic-embed-text` | Embedding model identifier for vector store indexing |

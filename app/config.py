@@ -65,6 +65,29 @@ class Settings(BaseModel):
     # When false, the settings cog / modal is disabled and hidden in the UI and protected on the API
     ENABLE_SETTINGS: bool = os.getenv("ENABLE_SETTINGS", os.getenv("ENABLE_DEV_SETTINGS", os.getenv("DEBUG", "false"))).lower() in ("true", "1", "yes")
 
+    # Navigation & Home Button Settings
+    ENABLE_HOME_BUTTON: bool = os.getenv("ENABLE_HOME_BUTTON", "true").lower() in ("true", "1", "yes")
+    ENABLE_SIDEBAR_HOME: bool = os.getenv("ENABLE_SIDEBAR_HOME", os.getenv("ENABLE_SIDEBAR_HOME_BUTTON", "true")).lower() in ("true", "1", "yes")
+    HOME_URL: str = os.getenv("HOME_URL", "").strip()
+
+    def reload_from_env(self):
+        """Reloads dynamic toggles (such as Home button and navigation settings) directly from .env without restarting."""
+        try:
+            from dotenv import dotenv_values
+            env_file = BASE_DIR / ".env"
+            if env_file.exists():
+                env_vals = dotenv_values(env_file)
+                if "ENABLE_HOME_BUTTON" in env_vals and env_vals["ENABLE_HOME_BUTTON"] is not None:
+                    self.ENABLE_HOME_BUTTON = env_vals["ENABLE_HOME_BUTTON"].lower() in ("true", "1", "yes")
+                if "ENABLE_SIDEBAR_HOME" in env_vals and env_vals["ENABLE_SIDEBAR_HOME"] is not None:
+                    self.ENABLE_SIDEBAR_HOME = env_vals["ENABLE_SIDEBAR_HOME"].lower() in ("true", "1", "yes")
+                if "HOME_URL" in env_vals and env_vals["HOME_URL"] is not None:
+                    self.HOME_URL = env_vals["HOME_URL"].strip()
+                if "ENABLE_SETTINGS" in env_vals and env_vals["ENABLE_SETTINGS"] is not None:
+                    self.ENABLE_SETTINGS = env_vals["ENABLE_SETTINGS"].lower() in ("true", "1", "yes")
+        except Exception:
+            pass
+
     # Remote/Local Ollama Settings
     OLLAMA_BASE_URL: str = Field(default_factory=_get_ollama_base_url)
     OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen3:8b")
