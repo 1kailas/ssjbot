@@ -68,6 +68,7 @@ async def get_status():
     cache_stats = response_cache.get_stats()
     
     return {
+        "app_version": settings.APP_VERSION,
         "app_title": settings.APP_TITLE,
         "app_subtitle": settings.APP_SUBTITLE,
         "college_name": settings.COLLEGE_NAME,

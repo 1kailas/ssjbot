@@ -13,9 +13,89 @@ if (window.DOMPurify && DOMPurify.addHook) {
     });
 }
 
+const EVENT_DETAILS_DATA = {
+    jubilee: {
+        badge: 'ESTD. 2002 · 25 YEARS OF EXCELLENCE',
+        title: 'Sahrdaya Silver Jubilee (2002–2026)',
+        prompt: 'Tell me all about Sahrdaya\'s Silver Jubilee (2002–2026), its 25-year institutional legacy, and the 10 milestone flagship projects being launched.',
+        summary: 'Sahrdaya College of Engineering and Technology celebrates 25 years of educational and technological excellence (2002–2026). Managed by the Irinjalakuda Diocesan Educational Trust (IDET), the college has grown into an autonomous institution accredited with NAAC "A" Grade and NBA.',
+        facts: [
+            { label: 'Founded', value: '2002 · Diocese of Irinjalakuda' },
+            { label: 'Status', value: 'UGC Autonomous Engineering College' },
+            { label: 'Accreditation', value: 'NAAC "A" Grade · NBA Accredited' },
+            { label: 'Eco Roadmap', value: 'Net-Zero Carbon Neutral Campus by 2030' }
+        ],
+        listTitle: '10 Milestone Flagship Projects',
+        items: [
+            '<strong>1. CelerSCET ERP:</strong> In-house unified academic and institutional management platform.',
+            '<strong>2. Sahrdayam Social Housing:</strong> Constructing homes for underprivileged local community families.',
+            '<strong>3. International Sports Complex:</strong> FIFA-standard turf, synthetic track, and multi-sport indoor courts.',
+            '<strong>4. Carbon Neutral 2030:</strong> Solar power expansion, biogas generation, and institution-wide green audit.',
+            '<strong>5. Smart Kerala Hackathon:</strong> State-level ideathon providing youth solutions for civic challenges.',
+            '<strong>6. Advanced AI & Robotics Labs:</strong> Industry-partnered research facilities for deep tech and automation.',
+            '<strong>7. Technology Business Incubator (TBI):</strong> Accelerated seed funding and incubation for campus startups.',
+            '<strong>8. Community Water Project:</strong> Clean drinking water supply outreach for neighboring rural areas.',
+            '<strong>9. Global Alumni Mentorship Network:</strong> Worldwide chapter endowments and student scholarships.',
+            '<strong>10. Centers of Excellence:</strong> Specialized R&D units in Biomedical Engineering and Clean Tech.'
+        ]
+    },
+    summit: {
+        badge: 'MON, 28 SEPT 2026 · SAHRDAYA CAMPUS',
+        title: 'IEDC Summit 2026',
+        prompt: 'What is IEDC Summit 2026? Give me all the details about the event, date, venue, 29+ workshops, pitch competitions, and highlights at Sahrdaya campus.',
+        summary: 'Asia\'s largest student entrepreneurship conclave, hosted by Sahrdaya College of Engineering & Technology in strategic collaboration with Kerala Startup Mission (KSUM). A gathering of 10,000+ young innovators, student founders, and tech pioneers.',
+        facts: [
+            { label: 'Date & Timing', value: 'Mon, 28 Sept 2026 · 07:15 AM – 09:00 PM' },
+            { label: 'Attendance', value: '10,000+ delegates from 400+ institutions' },
+            { label: 'Workshops', value: '29+ hands-on technology & founder masterclasses' },
+            { label: 'Prize Pool', value: '₹7,00,000+ across Pitch 100 & hackathons' }
+        ],
+        listTitle: 'Key Summit Highlights & Activities',
+        items: [
+            '<strong>Hands-on Masterclasses:</strong> Generative AI, Autonomous Robotics, Web3, MedTech devices, and EV design.',
+            '<strong>Pitch 100 Finale:</strong> Selected student startups pitch live in front of 50+ VCs, Angel Investors, and Seed Funds.',
+            '<strong>Inker Robotics Expo:</strong> Live interactive demonstrations of humanoid robots, drones, and cobots.',
+            '<strong>Startup Showcase:</strong> 80+ student and alumni technology venture stalls.',
+            '<strong>Panel Discussions:</strong> Kerala startup ecosystem leaders and global tech alumni sharing insights.',
+            '<strong>Pro Show Finale:</strong> Grand evening musical performance by Harisankar and live campus band.'
+        ]
+    },
+    inauguration: {
+        badge: 'SAT, 26 SEPT 2026 · 2:30 PM',
+        title: 'Silver Jubilee Inaugural Ceremony',
+        prompt: 'Tell me all about the Silver Jubilee Inaugural Ceremony on September 26, 2026: venue, timing, chief guests, dignitaries, and the complete 15-point program schedule.',
+        summary: 'The formal grand inauguration of the year-long Silver Jubilee celebrations at Sahrdaya College of Engineering & Technology, graced by distinguished dignitaries from government, judiciary, church, and academia.',
+        facts: [
+            { label: 'Date & Time', value: 'Saturday, 26 September 2026 at 2:30 PM' },
+            { label: 'Venue', value: 'Main Block Central Auditorium, SCET Kodakara' },
+            { label: 'Chief Guest', value: 'Hon\'ble Shri V. D. Satheesan (Leader of Opposition)' },
+            { label: 'Presidential Address', value: 'Mar Pauly Kannookadan (Bishop & Patron)' }
+        ],
+        listTitle: '15-Point Program Schedule Highlights',
+        items: [
+            '<strong>02:30 PM:</strong> Prayer Song by Sahrdaya Choir',
+            '<strong>02:35 PM:</strong> Welcome Address by Executive Director Rev. Fr. Dr. Anto Chungath',
+            '<strong>02:45 PM:</strong> Presidential Address by Patron Bishop Mar Pauly Kannookadan',
+            '<strong>03:00 PM:</strong> Inauguration & Lighting of the Silver Jubilee Lamp by Chief Guest Shri V. D. Satheesan',
+            '<strong>03:15 PM:</strong> Inaugural Keynote Address by Hon\'ble Chief Guest',
+            '<strong>03:35 PM:</strong> Launch of Silver Jubilee Commemorative Logo & Theme Video',
+            '<strong>03:45 PM:</strong> Official Unveiling of 10 Flagship Projects (CelerSCET, Sahrdayam Housing, Sports Complex)',
+            '<strong>04:05 PM:</strong> Felicitation by Guest of Honour Shri K. K. Ramachandran MLA',
+            '<strong>04:15 PM:</strong> Felicitation by Local Civic & Panchayat Leaders',
+            '<strong>04:25 PM:</strong> Honoring Founding Members, Former Principals & Long-serving Faculty',
+            '<strong>04:40 PM:</strong> Declaration of Carbon Neutral 2030 Campus Commitment',
+            '<strong>04:50 PM:</strong> Presentation of Jubilee Mementos to Dignitaries',
+            '<strong>05:00 PM:</strong> Vote of Thanks by Principal Dr. Nixon Kuruvila',
+            '<strong>05:10 PM:</strong> National Anthem',
+            '<strong>05:15 PM:</strong> High Tea & Commemorative Photo Session'
+        ]
+    }
+};
+
 class JubileeApp {
     constructor() {
         /* --- State --- */
+        this.appVersion = '2.0.1';
         this.sessions = this.loadSessions();
         this.currentSessionId = null;
         this.currentMessages = [];
@@ -54,6 +134,16 @@ class JubileeApp {
         this.citationsModal = document.getElementById('citationsModal');
         this.citationsList = document.getElementById('citationsList');
         this.btnCloseCitations = document.getElementById('btnCloseCitations');
+
+        /* Event Details Modal */
+        this.eventDetailsModal = document.getElementById('eventDetailsModal');
+        this.detailsModalBadge = document.getElementById('detailsModalBadge');
+        this.detailsModalTitle = document.getElementById('detailsModalTitle');
+        this.detailsModalBody = document.getElementById('detailsModalBody');
+        this.btnCloseDetailsModal = document.getElementById('btnCloseDetailsModal');
+        this.btnCloseDetailsFooter = document.getElementById('btnCloseDetailsFooter');
+        this.btnDetailsAskAI = document.getElementById('btnDetailsAskAI');
+        this.currentDetailsTopic = null;
 
         /* Campus Map Modal */
         this.mapModal = document.getElementById('mapModal');
@@ -186,7 +276,8 @@ class JubileeApp {
        ========================================================================== */
     loadSessions() {
         try {
-            return JSON.parse(localStorage.getItem('sahrdaya_jubilee_sessions') || '[]');
+            const list = JSON.parse(localStorage.getItem('sahrdaya_jubilee_sessions') || '[]');
+            return Array.isArray(list) ? list.filter(s => s && Array.isArray(s.messages) && s.messages.length > 0) : [];
         } catch {
             return [];
         }
@@ -229,7 +320,7 @@ class JubileeApp {
         wrap.id = 'welcomeHero';
         wrap.innerHTML = `
             <div class="welcome-crest">
-                <img src="/static/images/logo-emblem.png" alt="Sahrdaya Silver Jubilee 25 Years" class="welcome-logo" width="84" height="84" style="width: 84px; height: 84px; max-width: 84px; max-height: 84px; object-fit: contain;">
+                <img src="/static/images/logo-emblem.png" alt="Sahrdaya Silver Jubilee 25 Years" class="welcome-logo">
             </div>
             <div class="welcome-tag">
                 <span class="welcome-tag-pulse"></span>
@@ -241,43 +332,55 @@ class JubileeApp {
             </p>
 
             <div class="starter-cards-grid">
-                <button class="starter-card" data-prompt="When and where is the Silver Jubilee Inauguration taking place?">
-                    <div class="starter-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <!-- Box 1 (Row 1): Silver Jubilee (2 Columns Full Width) -->
+                <button type="button" class="starter-card starter-card-featured" data-topic="jubilee" title="Click to view Silver Jubilee details">
+                    <div class="starter-icon starter-icon-gold">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="7"></circle>
+                            <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                        </svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Inauguration Event</div>
-                        <div class="starter-sub">Date, timing, venue &amp; celebration theme</div>
+                        <div class="starter-title">Sahrdaya Silver Jubilee (2002–2026)</div>
+                        <div class="starter-sub">25 years of institutional excellence &amp; 10 milestone flagship projects</div>
+                    </div>
+                    <div class="starter-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </div>
                 </button>
 
-                <button class="starter-card" data-prompt="Who is the Chief Guest and which dignitaries are attending the Inauguration?">
-                    <div class="starter-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                <!-- Box 2 (Row 2, Column 1): Summit (IEDC Summit 2026) -->
+                <button type="button" class="starter-card starter-card-summit" data-topic="summit" title="Click to view IEDC Summit details">
+                    <div class="starter-icon starter-icon-cyan">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                        </svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Chief Guest &amp; Dignitaries</div>
-                        <div class="starter-sub">Hon'ble CM Shri V. D. Satheesan, Bishop &amp; Ministers</div>
+                        <div class="starter-title">IEDC Summit 2026</div>
+                        <div class="starter-sub">Mon, 28 Sept 2026 · 10,000+ delegates &amp; 29+ workshops</div>
+                    </div>
+                    <div class="starter-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </div>
                 </button>
 
-                <button class="starter-card" data-prompt="What are the 10 milestone flagship projects being launched at the Jubilee?">
-                    <div class="starter-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+                <!-- Box 3 (Row 2, Column 2): Inauguration (Silver Jubilee Inaugural Ceremony) -->
+                <button type="button" class="starter-card starter-card-inauguration" data-topic="inauguration" title="Click to view Inaugural Ceremony details">
+                    <div class="starter-icon starter-icon-purple">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
                     </div>
                     <div class="starter-content">
-                        <div class="starter-title">Flagship Launches</div>
-                        <div class="starter-sub">CelerSCET ERP, Hackathon, Housing &amp; Sports Complex</div>
+                        <div class="starter-title">Inaugural Ceremony</div>
+                        <div class="starter-sub">Sat, 26 Sept 2026, 2:30 PM · Chief Guest &amp; 15-point schedule</div>
                     </div>
-                </button>
-
-                <button class="starter-card" data-prompt="What is the complete 15-point program schedule for the ceremony?">
-                    <div class="starter-icon">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
-                    </div>
-                    <div class="starter-content">
-                        <div class="starter-title">Program Schedule</div>
-                        <div class="starter-sub">Chronological order of addresses &amp; ceremonies</div>
+                    <div class="starter-arrow">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
                     </div>
                 </button>
             </div>
@@ -290,15 +393,7 @@ class JubileeApp {
             crest.addEventListener('click', () => this.goHome());
         }
 
-        wrap.querySelectorAll('.starter-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const prompt = card.getAttribute('data-prompt');
-                if (prompt) {
-                    this.chatInput.value = prompt;
-                    this.sendMessage();
-                }
-            });
-        });
+        this.bindStarterCardEvents(wrap);
 
         return wrap;
     }
@@ -307,22 +402,21 @@ class JubileeApp {
         if (this.isStreaming) this.stopGeneration();
 
         const session = this.sessions.find(s => s.id === sessionId);
-        if (!session) return;
+        if (!session || !session.messages || session.messages.length === 0) {
+            this.startNewChat();
+            return;
+        }
 
         this.currentSessionId = sessionId;
         this.currentMessages = [...session.messages];
         this.conversationTitle.textContent = session.title || 'Conversation';
 
         this.messagesContainer.innerHTML = '';
-        if (this.currentMessages.length === 0) {
-            this.messagesContainer.appendChild(this.getWelcomeHeroClone());
-        } else {
-            for (const msg of this.currentMessages) {
-                if (msg.role === 'user') {
-                    this.appendUserMessageUI(msg.content);
-                } else if (msg.role === 'assistant') {
-                    this.appendAIMessageUI(msg.content, msg.citations, msg.elapsed_s);
-                }
+        for (const msg of this.currentMessages) {
+            if (msg.role === 'user') {
+                this.appendUserMessageUI(msg.content);
+            } else if (msg.role === 'assistant') {
+                this.appendAIMessageUI(msg.content, msg.citations, msg.elapsed_s);
             }
         }
 
@@ -835,6 +929,108 @@ class JubileeApp {
         this.mapModal.classList.remove('open');
     }
 
+    /* ==========================================================================
+       EVENT DETAILS MODAL & STARTER CARDS
+       ========================================================================== */
+    openDetailsModal(topicKey) {
+        const data = EVENT_DETAILS_DATA[topicKey];
+        if (!data || !this.eventDetailsModal) return;
+
+        this.currentDetailsTopic = topicKey;
+
+        if (this.detailsModalBadge) {
+            this.detailsModalBadge.textContent = data.badge || 'EVENT OVERVIEW';
+        }
+        if (this.detailsModalTitle) {
+            this.detailsModalTitle.textContent = data.title || 'Event Details';
+        }
+
+        if (this.detailsModalBody) {
+            const factsHtml = (data.facts || []).map(f => `
+                <div class="detail-fact-card">
+                    <span class="detail-fact-label">${this.escapeHTML(f.label)}</span>
+                    <span class="detail-fact-val">${this.escapeHTML(f.value)}</span>
+                </div>
+            `).join('');
+
+            const itemsHtml = (data.items || []).map(item => `
+                <div class="details-list-item">${item}</div>
+            `).join('');
+
+            this.detailsModalBody.innerHTML = `
+                <div>
+                    <h4 class="details-section-title">Overview</h4>
+                    <p class="details-text">${this.escapeHTML(data.summary)}</p>
+                </div>
+
+                <div>
+                    <h4 class="details-section-title">Key Information</h4>
+                    <div class="details-grid-facts">
+                        ${factsHtml}
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="details-section-title">${this.escapeHTML(data.listTitle || 'Key Highlights')}</h4>
+                    <div class="details-items-list">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        this.eventDetailsModal.classList.add('open');
+        this.closeSidebarOnMobile();
+    }
+
+    closeDetailsModal() {
+        if (!this.eventDetailsModal) return;
+        this.eventDetailsModal.classList.remove('open');
+        this.currentDetailsTopic = null;
+    }
+
+    bindStarterCardEvents(container = document) {
+        if (!container) return;
+
+        // Support optional quick details buttons if present
+        container.querySelectorAll('.btn-card-details').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const topic = btn.getAttribute('data-topic');
+                if (topic) {
+                    this.openDetailsModal(topic);
+                }
+            });
+        });
+
+        // Clicking the starter card directly shows more details in the modal
+        container.querySelectorAll('.starter-card').forEach(card => {
+            const handleCardSelect = (e) => {
+                if (e.target.closest('.btn-card-details')) return;
+                const topic = card.getAttribute('data-topic');
+                if (topic) {
+                    this.openDetailsModal(topic);
+                } else {
+                    const prompt = card.getAttribute('data-prompt');
+                    if (prompt) {
+                        this.chatInput.value = prompt;
+                        this.sendMessage();
+                    }
+                }
+            };
+
+            card.addEventListener('click', handleCardSelect);
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    if (!e.target.closest('.btn-card-details')) {
+                        e.preventDefault();
+                        handleCardSelect(e);
+                    }
+                }
+            });
+        });
+    }
 
     /* ==========================================================================
        SETTINGS & SYSTEM STATUS
@@ -844,6 +1040,7 @@ class JubileeApp {
             const resp = await fetch('/api/status');
             if (!resp.ok) return;
             const data = await resp.json();
+            if (data.app_version) this.appVersion = data.app_version;
 
             this.enableSettings = (data.enable_settings === true);
             this.applySettingsPortalVisibility();
@@ -1267,6 +1464,33 @@ class JubileeApp {
             welcomeCrest.addEventListener('click', triggerLogoHome);
         }
 
+        // Starter Cards & Event Details Modal initial bindings
+        this.bindStarterCardEvents(document);
+
+        if (this.btnCloseDetailsModal) {
+            this.btnCloseDetailsModal.addEventListener('click', () => this.closeDetailsModal());
+        }
+        if (this.btnCloseDetailsFooter) {
+            this.btnCloseDetailsFooter.addEventListener('click', () => this.closeDetailsModal());
+        }
+        if (this.eventDetailsModal) {
+            this.eventDetailsModal.addEventListener('click', (e) => {
+                if (e.target === this.eventDetailsModal) this.closeDetailsModal();
+            });
+        }
+        if (this.btnDetailsAskAI) {
+            this.btnDetailsAskAI.addEventListener('click', () => {
+                if (!this.currentDetailsTopic) return;
+                const topicData = EVENT_DETAILS_DATA[this.currentDetailsTopic];
+                const prompt = topicData ? topicData.prompt : null;
+                this.closeDetailsModal();
+                if (prompt) {
+                    this.chatInput.value = prompt;
+                    this.sendMessage();
+                }
+            });
+        }
+
         // Campus Map Modal
         if (this.btnCampusMap) this.btnCampusMap.addEventListener('click', () => this.openMapModal());
         if (this.btnCloseMap) this.btnCloseMap.addEventListener('click', () => this.closeMapModal());
@@ -1321,6 +1545,7 @@ class JubileeApp {
                 this.closeSettings();
                 this.closeCitationsSheet();
                 this.closeMapModal();
+                this.closeDetailsModal();
                 this.closeSidebarOnMobile();
             }
         });

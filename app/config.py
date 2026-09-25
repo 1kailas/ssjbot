@@ -56,6 +56,7 @@ def _get_ollama_base_url() -> str:
 
 class Settings(BaseModel):
     # App & Server Settings
+    APP_VERSION: str = os.getenv("APP_VERSION", "2.0.1")
     APP_TITLE: str = os.getenv("APP_TITLE", "College Jubilee AI Assistant")
     APP_SUBTITLE: str = os.getenv("APP_SUBTITLE", "Official Knowledge Engine & Jubilee Guide")
     HOST: str = os.getenv("HOST", os.getenv("APP_HOST", "0.0.0.0"))
