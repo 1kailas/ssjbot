@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, PrivateAttr
 from typing import List, Optional
 from dotenv import load_dotenv
 
@@ -56,7 +56,7 @@ def _get_ollama_base_url() -> str:
 
 class Settings(BaseModel):
     # App & Server Settings
-    APP_VERSION: str = os.getenv("APP_VERSION", "2.0.1")
+    APP_VERSION: str = os.getenv("APP_VERSION", "2.1.0")
     APP_TITLE: str = os.getenv("APP_TITLE", "College Jubilee AI Assistant")
     APP_SUBTITLE: str = os.getenv("APP_SUBTITLE", "Official Knowledge Engine & Jubilee Guide")
     HOST: str = os.getenv("HOST", os.getenv("APP_HOST", "0.0.0.0"))
@@ -71,12 +71,21 @@ class Settings(BaseModel):
     ENABLE_SIDEBAR_HOME: bool = os.getenv("ENABLE_SIDEBAR_HOME", os.getenv("ENABLE_SIDEBAR_HOME_BUTTON", "true")).lower() in ("true", "1", "yes")
     HOME_URL: str = os.getenv("HOME_URL", "").strip()
 
+    # Inline Predictive Autocomplete (Smart Compose)
+    ENABLE_AUTOCOMPLETE: bool = os.getenv("ENABLE_AUTOCOMPLETE", os.getenv("AUTOCOMPLETE_ENABLED", "true")).lower() in ("true", "1", "yes")
+
+    _env_last_mtime: float = PrivateAttr(default=0.0)
+
     def reload_from_env(self):
-        """Reloads dynamic toggles (such as Home button and navigation settings) directly from .env without restarting."""
+        """Reloads dynamic toggles (such as Home button, autocomplete, and navigation settings) directly from .env without restarting if modified on disk."""
         try:
             from dotenv import dotenv_values
             env_file = BASE_DIR / ".env"
             if env_file.exists():
+                mtime = env_file.stat().st_mtime
+                if mtime == getattr(self, "_env_last_mtime", 0.0):
+                    return
+                self._env_last_mtime = mtime
                 env_vals = dotenv_values(env_file)
                 if "ENABLE_HOME_BUTTON" in env_vals and env_vals["ENABLE_HOME_BUTTON"] is not None:
                     self.ENABLE_HOME_BUTTON = env_vals["ENABLE_HOME_BUTTON"].lower() in ("true", "1", "yes")
@@ -86,6 +95,10 @@ class Settings(BaseModel):
                     self.HOME_URL = env_vals["HOME_URL"].strip()
                 if "ENABLE_SETTINGS" in env_vals and env_vals["ENABLE_SETTINGS"] is not None:
                     self.ENABLE_SETTINGS = env_vals["ENABLE_SETTINGS"].lower() in ("true", "1", "yes")
+                if "ENABLE_AUTOCOMPLETE" in env_vals and env_vals["ENABLE_AUTOCOMPLETE"] is not None:
+                    self.ENABLE_AUTOCOMPLETE = env_vals["ENABLE_AUTOCOMPLETE"].lower() in ("true", "1", "yes")
+                elif "AUTOCOMPLETE_ENABLED" in env_vals and env_vals["AUTOCOMPLETE_ENABLED"] is not None:
+                    self.ENABLE_AUTOCOMPLETE = env_vals["AUTOCOMPLETE_ENABLED"].lower() in ("true", "1", "yes")
         except Exception:
             pass
 
@@ -133,3 +146,9 @@ class Settings(BaseModel):
     SYSTEM_PROMPT: str = os.getenv("SYSTEM_PROMPT", DEFAULT_SYSTEM_PROMPT)
 
 settings = Settings()
+try:
+    _init_env = BASE_DIR / ".env"
+    if _init_env.exists():
+        settings._env_last_mtime = _init_env.stat().st_mtime
+except Exception:
+    pass

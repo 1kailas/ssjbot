@@ -10,11 +10,12 @@ from pydantic import BaseModel, Field
 from ..config import settings
 from ..rag.hybrid_retriever import HybridRetrieverEngine
 from ..rag.response_cache import ResponseCache
+from ..rag.autocomplete import DynamicAutocompleteEngine
 from ..ollama.client import OllamaClient
 
 router = APIRouter()
 
-# Global engine, client, and response cache instances
+# Global engine, client, response cache, and dynamic autocomplete instances
 retriever_engine = HybridRetrieverEngine(settings.VAULT_PATH, settings.CACHE_PATH)
 ollama_client = OllamaClient(
     base_url=settings.OLLAMA_BASE_URL,
@@ -24,14 +25,17 @@ ollama_client = OllamaClient(
     num_ctx=settings.OLLAMA_NUM_CTX
 )
 response_cache = ResponseCache(max_size=500, ttl_seconds=settings.CACHE_TTL_SECONDS)
+autocomplete_engine = DynamicAutocompleteEngine()
 
 def _reindex_and_clear_cache():
     stats = retriever_engine.reindex()
+    autocomplete_engine.sync_from_vault(retriever_engine.all_notes)
     response_cache.clear()
     return stats
 
-# Initial indexing
+# Initial indexing & autocomplete sync
 retriever_engine.reindex()
+autocomplete_engine.sync_from_vault(retriever_engine.all_notes)
 
 class ChatRequest(BaseModel):
     message: str = Field(..., max_length=2000)
@@ -52,6 +56,7 @@ class ConfigUpdateRequest(BaseModel):
     report_email: Optional[str] = None
     enable_home_button: Optional[bool] = None
     enable_sidebar_home: Optional[bool] = None
+    enable_autocomplete: Optional[bool] = None
     home_url: Optional[str] = None
 
 class NoteSaveRequest(BaseModel):
@@ -81,6 +86,7 @@ async def get_status():
         "enable_settings": settings.ENABLE_SETTINGS,
         "enable_home_button": settings.ENABLE_HOME_BUTTON,
         "enable_sidebar_home": settings.ENABLE_SIDEBAR_HOME,
+        "enable_autocomplete": settings.ENABLE_AUTOCOMPLETE,
         "home_url": settings.HOME_URL,
         "ollama": {
             "base_url": ollama_client.base_url,
@@ -102,6 +108,7 @@ async def get_status():
             "enable_settings": settings.ENABLE_SETTINGS,
             "enable_home_button": settings.ENABLE_HOME_BUTTON,
             "enable_sidebar_home": settings.ENABLE_SIDEBAR_HOME,
+            "enable_autocomplete": settings.ENABLE_AUTOCOMPLETE,
             "home_url": settings.HOME_URL
         }
     }
@@ -137,6 +144,8 @@ async def update_config(req: ConfigUpdateRequest):
         settings.ENABLE_HOME_BUTTON = req.enable_home_button
     if req.enable_sidebar_home is not None:
         settings.ENABLE_SIDEBAR_HOME = req.enable_sidebar_home
+    if req.enable_autocomplete is not None:
+        settings.ENABLE_AUTOCOMPLETE = req.enable_autocomplete
     if req.home_url is not None:
         settings.HOME_URL = req.home_url.strip()
 
@@ -147,6 +156,13 @@ async def get_models():
     """Fetches available models from the Ollama host."""
     models = await ollama_client.list_models()
     return {"models": models, "active": settings.OLLAMA_MODEL}
+
+@router.get("/autocomplete")
+async def get_autocomplete(q: str = ""):
+    """Dynamically predicts next words / inline sentence completion for chat textbox."""
+    if not settings.ENABLE_AUTOCOMPLETE:
+        return {"query": q, "continuation": "", "full_text": q, "enabled": False}
+    return await autocomplete_engine.complete(user_text=q, ollama_client=ollama_client)
 
 @router.post("/reindex")
 async def reindex_vault():

@@ -19,7 +19,7 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.8/dist/purify.min.js"></script>
     
-    <link rel="stylesheet" href="/static/css/style.css?v=2.0.1">
+    <link rel="stylesheet" href="/static/css/style.css?v=2.1.0">
 </head>
 <body>
     <div class="app-layout">
@@ -194,15 +194,24 @@
             <div class="input-container">
                 <div class="input-card">
                     <form class="input-form" id="chatForm">
-                        <textarea
-                            id="chatInput"
-                            class="chat-textarea"
-                            placeholder="Ask anything..."
-                            rows="1"
-                            autofocus
-                        ></textarea>
+                        <div class="chat-input-wrapper">
+                            <div class="chat-input-ghost" id="chatInputGhost" aria-hidden="true"></div>
+                            <textarea
+                                id="chatInput"
+                                class="chat-textarea"
+                                placeholder="Ask anything..."
+                                rows="1"
+                                autofocus
+                                autocomplete="off"
+                                spellcheck="false"
+                            ></textarea>
+                        </div>
                         
                         <div class="input-actions">
+                            <button type="button" class="btn-ghost-accept" id="btnGhostAccept" style="display: none;" title="Press Tab or click to complete">
+                                <kbd class="ghost-kbd">Tab ⇥</kbd>
+                                <span class="ghost-label">Complete</span>
+                            </button>
                             <button type="button" class="btn-stop-stream" id="btnStopStream" title="Stop generating" style="display: none;">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
                             </button>
@@ -427,6 +436,17 @@
                     </label>
                 </div>
 
+                <div class="setting-switch-row">
+                    <div class="switch-info">
+                        <div class="switch-title">Smart Compose Autocomplete</div>
+                        <div class="switch-desc">Instant predictive inline ghost completions (Tab / Arrow right to accept)</div>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="settingEnableAutocomplete" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                </div>
+
                 <!-- Temperature -->
                 <div class="setting-item">
                     <div class="slider-header">
@@ -490,6 +510,6 @@
     </div>
 
     <!-- Application Script -->
-    <script src="/static/js/app.js?v=2.0.1"></script>
+    <script src="/static/js/app.js?v=2.1.0"></script>
 </body>
 </html>

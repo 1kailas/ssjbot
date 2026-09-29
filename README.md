@@ -386,6 +386,24 @@ Hot-reloads all `.md` files in `obsidian_vault/`, re-chunks them, and rebuilds t
 
 ---
 
+### 6. Inline Predictive Autocomplete & Smart Compose (`GET /api/autocomplete`)
+Provides real-time next-token and multi-word sentence continuations for the chatbox with sub-millisecond local intent lookup, dynamic Obsidian vault entity matching, and warm-VRAM LLM fallback.
+
+- **Query Parameters**:
+  - `q` (string): The current text typed into the chat textbox.
+
+- **Response (`200 OK`)**:
+  ```json
+  {
+    "query": "when is the silver jubilee",
+    "continuation": " celebration? (Saturday, 26 Sept 2026, 2:30 PM)",
+    "full_text": "when is the silver jubilee celebration? (Saturday, 26 Sept 2026, 2:30 PM)",
+    "enabled": true
+  }
+  ```
+
+---
+
 ## 🚀 Installation & Setup Guide
 
 ### 1. Prerequisites
@@ -447,8 +465,8 @@ Optional CLI overrides:
 # High-concurrency crowd deployment (multi-worker for festivals & kiosks)
 python3 run.py --workers 4 --port 8000
 
-# Run on a custom port with a different Ollama host
-python3 run.py --port 8080 --ollama-url http://100.117.204.55:11434 --model qwen3:8b --no-thinking
+# Run with custom port, remote Ollama host, and smart compose autocomplete toggle
+python3 run.py --port 8080 --ollama-url http://100.117.204.55:11435 --model qwen3:8b --no-thinking --enable-autocomplete
 ```
 
 When started, access the application in your browser:
@@ -463,12 +481,14 @@ All parameters can be set in `.env` or passed via system environment variables:
 
 | Variable | Type | Default Value | Description |
 |---|---|---|---|
+| `APP_VERSION` | String | `2.1.0` | Application version displayed across UI, API, and assets |
 | `ENABLE_SETTINGS` | Boolean | `false` | When true, enables the Debug & Dev Settings cog and modal in the Web UI. Set to `false` in production. |
 | `ENABLE_HOME_BUTTON` | Boolean | `true` | When true, displays the Home button in the header bar allowing users to exit/reset chat conversations back to the home screen. Set to `false` to turn off. |
 | `ENABLE_SIDEBAR_HOME` | Boolean | `false` | When true, displays the Home button on the left sidebar above New Chat. Set to `false` (default) to hide. |
+| `ENABLE_AUTOCOMPLETE` | Boolean | `true` | When true, enables real-time inline predictive ghost autocomplete (Smart Compose) in the chat input. |
 | `HOME_URL` | String | `""` | Optional custom/external URL for the Home button. If left blank, clicking Home resets the chat view back to the welcome/start screen. |
 | `OLLAMA_MODEL` | String | `qwen3:8b` | LLM model identifier on the Ollama host (e.g., `qwen3:8b`, `llama3.1:8b`, `mistral:7b`, `deepseek-r1:8b`) |
-| `OLLAMA_BASE_URL` | String | `http://100.117.204.55:11434` | Network address of the Ollama inference server |
+| `OLLAMA_BASE_URL` | String | `http://100.117.204.55:11435` | Network address of the Ollama inference server |
 | `OLLAMA_EMBED_MODEL` | String | `nomic-embed-text` | Embedding model identifier for vector store indexing |
 | `OLLAMA_THINKING` | Boolean | `false` | When false, suppresses internal reasoning delays for direct fast responses |
 | `TEMPERATURE` | Float | `0.2` | Sampling temperature (lower = more factual/deterministic, higher = creative) |

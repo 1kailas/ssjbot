@@ -95,7 +95,7 @@ const EVENT_DETAILS_DATA = {
 class JubileeApp {
     constructor() {
         /* --- State --- */
-        this.appVersion = '2.0.1';
+        this.appVersion = '2.1.0';
         this.sessions = this.loadSessions();
         this.currentSessionId = null;
         this.currentMessages = [];
@@ -121,6 +121,14 @@ class JubileeApp {
         this.chatInput = document.getElementById('chatInput');
         this.btnSend = document.getElementById('btnSend');
         this.btnStopStream = document.getElementById('btnStopStream');
+
+        /* Inline Ghost Autocomplete & Predictive Text */
+        this.chatInputGhost = document.getElementById('chatInputGhost');
+        this.btnGhostAccept = document.getElementById('btnGhostAccept');
+        this.ghostContinuation = '';
+        this.ghostDebounceTimer = null;
+        this.ghostAbortController = null;
+        this.ghostCache = new Map();
 
         this.btnNewChat = document.getElementById('btnNewChat');
         this.btnClearHistory = document.getElementById('btnClearHistory');
@@ -189,6 +197,8 @@ class JubileeApp {
         this.settingEnableHomeButton = document.getElementById('settingEnableHomeButton');
         this.settingEnableSidebarHome = document.getElementById('settingEnableSidebarHome');
         this.settingHomeUrl = document.getElementById('settingHomeUrl');
+        this.enableAutocomplete = true; // Synchronized from server ENABLE_AUTOCOMPLETE
+        this.settingEnableAutocomplete = document.getElementById('settingEnableAutocomplete');
         this.connectionFeedback = document.getElementById('connectionFeedback');
         this.syncStatusMsg = document.getElementById('syncStatusMsg');
 
@@ -293,6 +303,7 @@ class JubileeApp {
 
     startNewChat() {
         if (this.isStreaming) this.stopGeneration();
+        this.clearGhost();
 
         this.currentSessionId = null;
         this.currentMessages = [];
@@ -400,6 +411,7 @@ class JubileeApp {
 
     switchSession(sessionId) {
         if (this.isStreaming) this.stopGeneration();
+        this.clearGhost();
 
         const session = this.sessions.find(s => s.id === sessionId);
         if (!session || !session.messages || session.messages.length === 0) {
@@ -486,6 +498,8 @@ class JubileeApp {
     async sendMessage() {
         const text = this.chatInput.value.trim();
         if (!text || this.isStreaming) return;
+
+        this.clearGhost();
 
         // Remove welcome hero if present
         const welcome = document.getElementById('welcomeHero');
@@ -1050,6 +1064,11 @@ class JubileeApp {
             this.homeUrl = data.home_url || '';
             this.applyHomeButtonVisibility();
 
+            this.enableAutocomplete = (data.enable_autocomplete !== false && data.config?.enable_autocomplete !== false);
+            if (!this.enableAutocomplete) {
+                this.clearGhost();
+            }
+
             if (data.mailto_url) {
                 this.updateReportEmailLinks(data.mailto_url);
             }
@@ -1131,6 +1150,9 @@ class JubileeApp {
             }
             if (this.settingEnableSidebarHome) {
                 this.settingEnableSidebarHome.checked = (data.enable_sidebar_home === true);
+            }
+            if (this.settingEnableAutocomplete) {
+                this.settingEnableAutocomplete.checked = (data.enable_autocomplete !== false && data.config?.enable_autocomplete !== false);
             }
             if (this.settingHomeUrl) {
                 this.settingHomeUrl.value = data.home_url || data.config?.home_url || '';
@@ -1224,6 +1246,7 @@ class JubileeApp {
             report_email: this.settingReportEmail ? this.settingReportEmail.value.trim() : undefined,
             enable_home_button: this.settingEnableHomeButton ? this.settingEnableHomeButton.checked : undefined,
             enable_sidebar_home: this.settingEnableSidebarHome ? this.settingEnableSidebarHome.checked : undefined,
+            enable_autocomplete: this.settingEnableAutocomplete ? this.settingEnableAutocomplete.checked : undefined,
             home_url: this.settingHomeUrl ? this.settingHomeUrl.value.trim() : undefined
         };
 
@@ -1365,13 +1388,19 @@ class JubileeApp {
        EVENT BINDINGS
        ========================================================================== */
     bindEvents() {
-        // Chat Form Submission
+        // Chat Form Submission & Send Button Click
         this.chatForm.addEventListener('submit', (e) => {
             e.preventDefault();
             this.sendMessage();
         });
+        if (this.btnSend) {
+            this.btnSend.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.sendMessage();
+            });
+        }
 
-        // Input Auto-resizing & Enter key handling
+        // Input Auto-resizing, Inline Ghost Autocomplete & Scroll Synchronization
         this.chatInput.addEventListener('input', () => {
             const hasText = !!this.chatInput.value.trim();
             this.btnSend.disabled = !hasText || this.isStreaming;
@@ -1380,6 +1409,15 @@ class JubileeApp {
             const newHeight = Math.min(this.chatInput.scrollHeight, maxHeight);
             this.chatInput.style.height = newHeight + 'px';
             this.chatInput.style.overflowY = this.chatInput.scrollHeight > maxHeight ? 'auto' : 'hidden';
+
+            // Trigger inline ghost autocomplete
+            this.handleGhostInput();
+        });
+
+        this.chatInput.addEventListener('scroll', () => {
+            if (this.chatInputGhost) {
+                this.chatInputGhost.scrollTop = this.chatInput.scrollTop;
+            }
         });
 
         // Scroll to bottom on focus for mobile virtual keyboard
@@ -1387,6 +1425,15 @@ class JubileeApp {
             setTimeout(() => {
                 if (!this.userScrolledUp) this.scrollToBottom();
             }, 280);
+        });
+
+        // Clear ghost completion when user clicks away
+        this.chatInput.addEventListener('blur', () => {
+            setTimeout(() => {
+                if (document.activeElement !== this.chatInput && document.activeElement !== this.btnGhostAccept) {
+                    this.clearGhost();
+                }
+            }, 200);
         });
 
         // Maintain scroll on screen orientation change
@@ -1398,12 +1445,47 @@ class JubileeApp {
             }, 200);
         });
 
+        // Keydown handling for chat input and inline Tab completion
         this.chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Tab') {
+                if (this.ghostContinuation) {
+                    e.preventDefault();
+                    this.acceptGhostCompletion();
+                    return;
+                }
+            }
+
+            if (e.key === 'ArrowRight') {
+                // If cursor is at the end of the text, accept the ghost completion!
+                if (this.ghostContinuation && this.chatInput.selectionStart === this.chatInput.value.length) {
+                    e.preventDefault();
+                    this.acceptGhostCompletion();
+                    return;
+                }
+            }
+
+            if (e.key === 'Escape') {
+                if (this.ghostContinuation) {
+                    e.preventDefault();
+                    this.clearGhost();
+                    return;
+                }
+            }
+
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
+                this.clearGhost();
                 this.sendMessage();
             }
         });
+
+        // Ghost complete button click
+        if (this.btnGhostAccept) {
+            this.btnGhostAccept.addEventListener('click', (e) => {
+                e.preventDefault();
+                this.acceptGhostCompletion();
+            });
+        }
 
         // Stop stream
         this.btnStopStream.addEventListener('click', () => {
@@ -1572,6 +1654,159 @@ class JubileeApp {
             const distanceToBottom = this.chatViewport.scrollHeight - this.chatViewport.scrollTop - this.chatViewport.clientHeight;
             this.userScrolledUp = distanceToBottom > 80;
         });
+    }
+
+    /* ==========================================================================
+       INLINE GHOST AUTOCOMPLETE & PREDICTIVE TEXT ENGINE (SMART COMPOSE)
+       ========================================================================== */
+    handleGhostInput() {
+        if (this.enableAutocomplete === false) {
+            this.clearGhost();
+            return;
+        }
+
+        const typed = this.chatInput.value;
+        if (!typed || !typed.trim() || this.isStreaming) {
+            this.clearGhost();
+            return;
+        }
+
+        // If we already have a ghost completion, check if user typed the next character
+        if (this.ghostContinuation) {
+            if (this.ghostContinuation.startsWith(typed.slice(-1))) {
+                // User typed the next letter of the ghost completion!
+                this.ghostContinuation = this.ghostContinuation.slice(1);
+                this.renderGhost(typed, this.ghostContinuation);
+                if (!this.ghostContinuation) {
+                    this.clearGhost();
+                }
+                return;
+            } else {
+                // User typed something else (e.g. backspace or different letter): clear stale ghost immediately
+                this.clearGhost();
+            }
+        }
+
+        // Debounce fetching dynamic predictive completion (75ms for instant snappy response)
+        clearTimeout(this.ghostDebounceTimer);
+        this.ghostDebounceTimer = setTimeout(async () => {
+            if (this.enableAutocomplete === false) {
+                this.clearGhost();
+                return;
+            }
+
+            const currentTyped = this.chatInput.value;
+            if (!currentTyped || !currentTyped.trim() || this.isStreaming) {
+                this.clearGhost();
+                return;
+            }
+
+            // Check client-side fast cache
+            const cacheKey = currentTyped.toLowerCase().trim();
+            if (this.ghostCache && this.ghostCache.has(cacheKey)) {
+                const cachedContinuation = this.ghostCache.get(cacheKey);
+                if (cachedContinuation && this.chatInput.value === currentTyped) {
+                    this.ghostContinuation = cachedContinuation;
+                    this.renderGhost(currentTyped, cachedContinuation);
+                    return;
+                }
+            }
+
+            // Abort previous in-flight request
+            if (this.ghostAbortController) {
+                this.ghostAbortController.abort();
+            }
+            this.ghostAbortController = new AbortController();
+            const signal = this.ghostAbortController.signal;
+
+            try {
+                const res = await fetch(`/api/autocomplete?q=${encodeURIComponent(currentTyped)}`, { signal });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                if (data && data.enabled === false) {
+                    this.enableAutocomplete = false;
+                    this.clearGhost();
+                    return;
+                }
+
+                // Extract continuation with fallback support
+                let continuation = data && data.continuation ? data.continuation : '';
+                if (!continuation && data && Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+                    const firstSuggestion = data.suggestions[0].text || '';
+                    if (firstSuggestion.toLowerCase().startsWith(currentTyped.toLowerCase())) {
+                        continuation = firstSuggestion.slice(currentTyped.length);
+                    }
+                }
+
+                // Ensure input hasn't changed while request was in flight
+                if (this.chatInput.value === currentTyped && continuation) {
+                    this.ghostContinuation = continuation;
+                    if (this.ghostCache) {
+                        if (this.ghostCache.size > 200) this.ghostCache.clear();
+                        this.ghostCache.set(cacheKey, continuation);
+                    }
+                    this.renderGhost(currentTyped, continuation);
+                } else if (this.chatInput.value === currentTyped && !continuation) {
+                    this.clearGhost();
+                }
+            } catch (e) {
+                if (e.name === 'AbortError') return;
+                // Ignore network errors silently for inline completion
+            }
+        }, 75);
+    }
+
+    renderGhost(typed, continuation) {
+        if (!this.chatInputGhost) return;
+        if (!typed || !continuation) {
+            this.clearGhost();
+            return;
+        }
+
+        this.chatInputGhost.innerHTML = `<span class="ghost-typed">${this.escapeHTML(typed)}</span><span class="ghost-text">${this.escapeHTML(continuation)}</span>`;
+        this.chatInputGhost.scrollTop = this.chatInput.scrollTop;
+
+        if (this.btnGhostAccept) {
+            this.btnGhostAccept.style.display = 'inline-flex';
+        }
+    }
+
+    acceptGhostCompletion() {
+        if (!this.ghostContinuation) return;
+
+        this.chatInput.value += this.ghostContinuation;
+        this.clearGhost();
+
+        // Auto-resize input to fit new text
+        this.chatInput.style.height = 'auto';
+        const maxHeight = window.innerWidth <= 768 ? 120 : 160;
+        const newHeight = Math.min(this.chatInput.scrollHeight, maxHeight);
+        this.chatInput.style.height = newHeight + 'px';
+        this.chatInput.style.overflowY = this.chatInput.scrollHeight > maxHeight ? 'auto' : 'hidden';
+        this.btnSend.disabled = false;
+
+        this.chatInput.focus();
+        this.chatInput.setSelectionRange(this.chatInput.value.length, this.chatInput.value.length);
+    }
+
+    clearGhost() {
+        this.ghostContinuation = '';
+        if (this.chatInputGhost) {
+            this.chatInputGhost.innerHTML = '';
+        }
+        if (this.btnGhostAccept) {
+            this.btnGhostAccept.style.display = 'none';
+        }
+        if (this.ghostAbortController) {
+            this.ghostAbortController.abort();
+            this.ghostAbortController = null;
+        }
+        clearTimeout(this.ghostDebounceTimer);
+    }
+
+    hideAutocomplete() {
+        this.clearGhost();
     }
 }
 
