@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.APP_TITLE,
     description="College Jubilee RAG Knowledge Engine and AI Assistant",
-    version="3.0.0",
+    version=settings.APP_VERSION,
     lifespan=lifespan
 )
 
@@ -52,12 +52,20 @@ app.include_router(api_router, prefix="/api")
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 STATIC_DIR.mkdir(parents=True, exist_ok=True)
 
-# Add Cache-Control headers for static assets
+# Add optimized Cache-Control headers for static assets
 @app.middleware("http")
 async def add_cache_headers_for_static(request: Request, call_next):
     response = await call_next(request)
-    if request.url.path.startswith("/static/"):
-        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    path = request.url.path
+    if path.startswith("/static/"):
+        # Versioned CSS & JS assets (e.g. style.css?v=2.2.0, app.js?v=2.2.0)
+        if request.url.query and "v=" in request.url.query:
+            response.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=3600"
+        # Static media (images, webp, png, jpeg, icons) - cache long-term
+        elif path.startswith("/static/images/") or path.endswith((".png", ".webp", ".jpg", ".jpeg", ".ico", ".svg")):
+            response.headers["Cache-Control"] = "public, max-age=604800, immutable"
+        else:
+            response.headers["Cache-Control"] = "no-cache, must-revalidate"
     return response
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")

@@ -1,6 +1,7 @@
 import json
 import asyncio
 import time
+import uuid
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from fastapi import APIRouter, HTTPException, BackgroundTasks, Request
@@ -12,6 +13,8 @@ from ..rag.hybrid_retriever import HybridRetrieverEngine
 from ..rag.response_cache import ResponseCache
 from ..rag.autocomplete import DynamicAutocompleteEngine
 from ..ollama.client import OllamaClient
+from .rate_limiter import rate_limiter, check_rate_limit
+from .inference_queue import inference_queue, QueueFullException, QueueTimeoutException
 
 router = APIRouter()
 
@@ -96,6 +99,12 @@ async def get_status():
         },
         "vault": vault_stats,
         "cache": cache_stats,
+        "rate_limiting": {
+            "enabled": settings.RATE_LIMIT_ENABLED,
+            "chat_limit_per_min": settings.RATE_LIMIT_CHAT_PER_MINUTE,
+            "autocomplete_limit_per_min": settings.RATE_LIMIT_AUTOCOMPLETE_PER_MINUTE
+        },
+        "queue": inference_queue.get_stats(),
         "config": {
             "temperature": settings.TEMPERATURE,
             "strict_mode": settings.STRICT_COLLEGE_GUARDRAIL,
@@ -158,10 +167,23 @@ async def get_models():
     return {"models": models, "active": settings.OLLAMA_MODEL}
 
 @router.get("/autocomplete")
-async def get_autocomplete(q: str = ""):
+async def get_autocomplete(request: Request, q: str = ""):
     """Dynamically predicts next words / inline sentence completion for chat textbox."""
     if not settings.ENABLE_AUTOCOMPLETE:
         return {"query": q, "continuation": "", "full_text": q, "enabled": False}
+
+    if settings.RATE_LIMIT_ENABLED:
+        client_ip = rate_limiter.get_client_ip(request)
+        allowed, _, _, _ = rate_limiter.is_allowed(
+            client_ip=client_ip,
+            bucket="autocomplete",
+            limit=settings.RATE_LIMIT_AUTOCOMPLETE_PER_MINUTE,
+            window_seconds=60.0
+        )
+        if not allowed:
+            # Silent fallback to protect UI experience during ultra-rapid typing
+            return {"query": q, "continuation": "", "full_text": q, "enabled": True, "rate_limited": True}
+
     return await autocomplete_engine.complete(user_text=q, ollama_client=ollama_client)
 
 @router.post("/reindex")
@@ -257,10 +279,13 @@ async def delete_note(rel_path: str):
     raise HTTPException(status_code=404, detail="Note not found")
 
 @router.post("/chat")
-async def chat_endpoint(req: ChatRequest):
+async def chat_endpoint(req: ChatRequest, request: Request):
     """
-    Main SSE streaming chat endpoint with Guardrails, RAG, and Ollama integration.
+    Main SSE streaming chat endpoint with Rate Limiting, Inference Queuing, Guardrails, RAG, and Ollama integration.
     """
+    # 1. Enforce Per-IP Rate Limiting (HTTP 429 if exceeded)
+    check_rate_limit(request, bucket="chat")
+
     query = req.message.strip()
     if settings.ENABLE_SETTINGS:
         model = req.model or settings.OLLAMA_MODEL
@@ -271,18 +296,19 @@ async def chat_endpoint(req: ChatRequest):
         temp = settings.TEMPERATURE
         think = settings.OLLAMA_THINKING
     
-    # 1. Guardrail Check
+    # 2. Guardrail Check (instant, zero GPU resource usage)
     is_allowed, predefined_resp = retriever_engine.guardrails.check_query_scope(query)
     
     async def event_generator():
         start_time = time.time()
         
-        # If guardrail caught a greeting or off-topic query, stream the polite canned response
+        # If guardrail caught a greeting or off-topic query, stream canned response without entering queue
         if not is_allowed and predefined_resp:
             yield f"data: {json.dumps({'type': 'start', 'status': 'guardrail_triggered'}, ensure_ascii=False)}\n\n"
-            # Simulate smooth streaming for UX
             words = predefined_resp.split(" ")
             for i in range(0, len(words), 3):
+                if await request.is_disconnected():
+                    return
                 chunk_txt = " ".join(words[i:i+3]) + (" " if i+3 < len(words) else "")
                 yield f"data: {json.dumps({'type': 'chunk', 'content': chunk_txt}, ensure_ascii=False)}\n\n"
                 await asyncio.sleep(0.02)
@@ -291,12 +317,14 @@ async def chat_endpoint(req: ChatRequest):
             yield f"data: {json.dumps({'type': 'end', 'citations': [], 'graph_notes': [], 'elapsed_s': elapsed}, ensure_ascii=False)}\n\n"
             return
 
-        # 1.5 Check Response Cache for instant answer (<10ms)
+        # 3. Response Cache Check (instant <5ms, zero GPU resource usage)
         cached = response_cache.get(query, req.history)
         if cached:
             yield f"data: {json.dumps({'type': 'start', 'citations': cached.citations, 'graph_notes': cached.graph_notes, 'cached': True}, ensure_ascii=False)}\n\n"
             words = cached.response_text.split(" ")
             for i in range(0, len(words), 8):
+                if await request.is_disconnected():
+                    return
                 chunk_txt = " ".join(words[i:i+8]) + (" " if i+8 < len(words) else "")
                 yield f"data: {json.dumps({'type': 'chunk', 'content': chunk_txt}, ensure_ascii=False)}\n\n"
                 await asyncio.sleep(0.005)
@@ -305,76 +333,95 @@ async def chat_endpoint(req: ChatRequest):
             yield f"data: {json.dumps({'type': 'end', 'citations': cached.citations, 'graph_notes': cached.graph_notes, 'elapsed_s': elapsed, 'cached': True}, ensure_ascii=False)}\n\n"
             return
 
-        # 2. RAG Hybrid Retrieval + Graph Link Expansion
-        retrieval_res = await retriever_engine.retrieve_context(
-            query=query,
-            top_k=settings.TOP_K_CHUNKS,
-            alpha=settings.HYBRID_ALPHA,
-            graph_depth=settings.GRAPH_EXPANSION_DEPTH,
-            ollama_client=ollama_client,
-            embed_model=settings.OLLAMA_EMBED_MODEL
-        )
-
-        # Notify frontend retrieval is complete & stream citation metadata
-        yield f"data: {json.dumps({'type': 'start', 'citations': retrieval_res.citations, 'graph_notes': retrieval_res.connected_notes}, ensure_ascii=False)}\n\n"
-
-        # 3. Construct System Prompt with Context
-        system_instruction = retriever_engine.guardrails.build_system_prompt_with_context(
-            system_prompt=settings.SYSTEM_PROMPT,
-            context_str=retrieval_res.context_str,
-            graph_notes_str=retrieval_res.graph_context_str
-        )
-
-        messages = [{"role": "system", "content": system_instruction}]
-        
-        # Add conversation history
-        for msg in req.history[-6:]:
-            if msg.get("role") in ("user", "assistant") and msg.get("content"):
-                messages.append({"role": msg["role"], "content": msg["content"]})
-        
-        messages.append({"role": "user", "content": query})
-
-        # 4. Stream response from Ollama
-        full_response = ""
-        stream_error = None
-
+        # 4. Enter Inference Queue for GPU LLM Generation
+        req_id = str(uuid.uuid4())
         try:
-            async for chunk_info in ollama_client.chat_stream(messages=messages, model=model, temperature=temp, think=think):
-                if chunk_info.get("type") == "chunk":
-                    token = chunk_info.get("content", "")
-                    full_response += token
-                    yield f"data: {json.dumps({'type': 'chunk', 'content': token}, ensure_ascii=False)}\n\n"
-                elif chunk_info.get("type") == "error":
-                    stream_error = chunk_info.get("error")
-                    yield f"data: {json.dumps({'type': 'error', 'error': stream_error}, ensure_ascii=False)}\n\n"
-                    break
-        except Exception as e:
-            stream_error = str(e)
-            yield f"data: {json.dumps({'type': 'error', 'error': f'Generation error: {stream_error}'}, ensure_ascii=False)}\n\n"
+            async with inference_queue.acquire_slot(req_id) as slot:
+                if slot.queued:
+                    # Notify client that request is in queue with position and estimate
+                    yield f"data: {json.dumps({'type': 'queue_status', 'position': slot.position, 'estimated_wait_s': slot.estimated_wait_s}, ensure_ascii=False)}\n\n"
+                    await slot.wait_for_turn()
 
-        # If LLM service is temporarily offline, provide clean institutional guidance
-        if stream_error and not full_response:
-            fallback_text = (
-                "I am currently experiencing a brief delay connecting to the AI inference service. "
-                "Please try asking your question again in a moment.\n\n"
-                "For official information, you may also consult our portals:\n"
-                "- 📅 **Sahrdaya Silver Jubilee (26 Sept 2026)**: [sahrdaya.ac.in](https://sahrdaya.ac.in)\n"
-                "- 🚀 **IEDC Summit 2026 (28 Sept 2026)**: [iedcsummit.in](https://iedcsummit.in)"
-            )
-            yield f"data: {json.dumps({'type': 'chunk', 'content': fallback_text}, ensure_ascii=False)}\n\n"
-            full_response = fallback_text
+                if await request.is_disconnected():
+                    return
 
-        # Cache response for subsequent crowd queries (only cache successful responses, never errors)
-        if full_response and not stream_error:
-            response_cache.set(
-                query=query,
-                response_text=full_response,
-                citations=retrieval_res.citations,
-                graph_notes=retrieval_res.connected_notes,
-                history=req.history
-            )
+                # 5. RAG Hybrid Retrieval + Graph Link Expansion
+                retrieval_res = await retriever_engine.retrieve_context(
+                    query=query,
+                    top_k=settings.TOP_K_CHUNKS,
+                    alpha=settings.HYBRID_ALPHA,
+                    graph_depth=settings.GRAPH_EXPANSION_DEPTH,
+                    ollama_client=ollama_client,
+                    embed_model=settings.OLLAMA_EMBED_MODEL
+                )
 
-        elapsed = round(time.time() - start_time, 2)
-        yield f"data: {json.dumps({'type': 'end', 'citations': retrieval_res.citations, 'graph_notes': retrieval_res.connected_notes, 'elapsed_s': elapsed}, ensure_ascii=False)}\n\n"
+                # Notify frontend retrieval is complete & stream citation metadata
+                yield f"data: {json.dumps({'type': 'start', 'citations': retrieval_res.citations, 'graph_notes': retrieval_res.connected_notes}, ensure_ascii=False)}\n\n"
+
+                # 6. Construct System Prompt with Context
+                system_instruction = retriever_engine.guardrails.build_system_prompt_with_context(
+                    system_prompt=settings.SYSTEM_PROMPT,
+                    context_str=retrieval_res.context_str,
+                    graph_notes_str=retrieval_res.graph_context_str
+                )
+
+                messages = [{"role": "system", "content": system_instruction}]
+                
+                # Add conversation history
+                for msg in req.history[-6:]:
+                    if msg.get("role") in ("user", "assistant") and msg.get("content"):
+                        messages.append({"role": msg["role"], "content": msg["content"]})
+                
+                messages.append({"role": "user", "content": query})
+
+                # 7. Stream response from Ollama
+                full_response = ""
+                stream_error = None
+
+                try:
+                    async for chunk_info in ollama_client.chat_stream(messages=messages, model=model, temperature=temp, think=think):
+                        if await request.is_disconnected():
+                            return
+                        if chunk_info.get("type") == "chunk":
+                            token = chunk_info.get("content", "")
+                            full_response += token
+                            yield f"data: {json.dumps({'type': 'chunk', 'content': token}, ensure_ascii=False)}\n\n"
+                        elif chunk_info.get("type") == "error":
+                            stream_error = chunk_info.get("error")
+                            yield f"data: {json.dumps({'type': 'error', 'error': stream_error}, ensure_ascii=False)}\n\n"
+                            break
+                except Exception as e:
+                    stream_error = str(e)
+                    yield f"data: {json.dumps({'type': 'error', 'error': f'Generation error: {stream_error}'}, ensure_ascii=False)}\n\n"
+
+                # If LLM service is temporarily offline, provide clean institutional guidance
+                if stream_error and not full_response:
+                    fallback_text = (
+                        "I am currently experiencing a brief delay connecting to the AI inference service. "
+                        "Please try asking your question again in a moment.\n\n"
+                        "For official information, you may also consult our portals:\n"
+                        "- 📅 **Sahrdaya Silver Jubilee (26 Sept 2026)**: [sahrdaya.ac.in](https://sahrdaya.ac.in)\n"
+                        "- 🚀 **IEDC Summit 2026 (28 Sept 2026)**: [iedcsummit.in](https://iedcsummit.in)"
+                    )
+                    yield f"data: {json.dumps({'type': 'chunk', 'content': fallback_text}, ensure_ascii=False)}\n\n"
+                    full_response = fallback_text
+
+                # Cache response for subsequent crowd queries (only cache successful responses, never errors)
+                if full_response and not stream_error:
+                    response_cache.set(
+                        query=query,
+                        response_text=full_response,
+                        citations=retrieval_res.citations,
+                        graph_notes=retrieval_res.connected_notes,
+                        history=req.history
+                    )
+
+                elapsed = round(time.time() - start_time, 2)
+                yield f"data: {json.dumps({'type': 'end', 'citations': retrieval_res.citations, 'graph_notes': retrieval_res.connected_notes, 'elapsed_s': elapsed}, ensure_ascii=False)}\n\n"
+
+        except QueueFullException:
+            yield f"data: {json.dumps({'type': 'error', 'error': 'Server Peak Traffic: The request processing queue is at maximum capacity. Please wait a few moments and try again.'}, ensure_ascii=False)}\n\n"
+        except QueueTimeoutException:
+            yield f"data: {json.dumps({'type': 'error', 'error': 'Queue Timeout: Your request waited too long in queue due to heavy traffic. Please ask your question again.'}, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

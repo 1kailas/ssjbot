@@ -107,7 +107,7 @@ def get_realtime_clock_context(custom_now: Optional[datetime.datetime] = None) -
     iedc_start = datetime.datetime(2026, 9, 28, 7, 15, tzinfo=ist)
     iedc_end = datetime.datetime(2026, 9, 28, 21, 0, tzinfo=ist)
 
-    def format_event_status(target_start: datetime.datetime, target_end: datetime.datetime, name: str) -> str:
+    def format_event_status(target_start: datetime.datetime, target_end: datetime.datetime, name: str) -> Tuple[str, str]:
         diff_start = target_start - now
         total_sec = diff_start.total_seconds()
         if total_sec > 0:
@@ -120,15 +120,30 @@ def get_realtime_clock_context(custom_now: Optional[datetime.datetime] = None) -
                 time_rem = f"in {hours} hr{'s' if hours != 1 else ''}, {mins} min"
             else:
                 time_rem = f"in {mins} min"
-            return f"{name}: UPCOMING ({time_rem}) — Scheduled for {target_start.strftime('%A, %d %B %Y at %I:%M %p %Z')}"
+            return "UPCOMING", f"{name}: UPCOMING ({time_rem}) — Scheduled for {target_start.strftime('%A, %d %B %Y at %I:%M %p %Z')}"
         elif target_start <= now <= target_end:
-            return f"{name}: CURRENTLY IN PROGRESS TODAY ({target_start.strftime('%I:%M %p')} – {target_end.strftime('%I:%M %p %Z')})"
+            return "IN_PROGRESS", f"{name}: CURRENTLY IN PROGRESS TODAY ({target_start.strftime('%I:%M %p')} – {target_end.strftime('%I:%M %p %Z')})"
         else:
-            days_ago = abs((now - target_end).days)
-            return f"{name}: CONCLUDED ({days_ago} day{'s' if days_ago != 1 else ''} ago on {target_start.strftime('%d %b %Y')})"
+            days_ago = (now.date() - target_end.date()).days
+            if days_ago == 0:
+                ago_text = "earlier today"
+            elif days_ago == 1:
+                ago_text = "yesterday"
+            else:
+                ago_text = f"{days_ago} days ago"
+            return "CONCLUDED", f"{name}: CONCLUDED ({ago_text} on {target_start.strftime('%A, %d %B %Y')})"
 
-    jubilee_status = format_event_status(jubilee_start, jubilee_end, "Event 1 (Sahrdaya Silver Jubilee Inaugural Ceremony)")
-    iedc_status = format_event_status(iedc_start, iedc_end, "Event 2 (IEDC Summit 2026)")
+    jubilee_code, jubilee_status = format_event_status(jubilee_start, jubilee_end, "Event 1 (Sahrdaya Silver Jubilee Inaugural Ceremony)")
+    iedc_code, iedc_status = format_event_status(iedc_start, iedc_end, "Event 2 (IEDC Summit 2026)")
+
+    # Build real-time event status alerts
+    status_alerts = []
+    if jubilee_code == "CONCLUDED":
+        status_alerts.append("- Sahrdaya Silver Jubilee Inaugural Ceremony (26 Sept 2026): CONCLUDED. The ceremony, addresses, and launches are completed.")
+    if iedc_code == "CONCLUDED":
+        status_alerts.append("- IEDC Summit 2026 (28 Sept 2026): CONCLUDED. The summit, 29+ workshops, competitions, and concert are completed. All registrations, ticket bookings, passes, and coupon codes are permanently CLOSED.")
+
+    alerts_block = "\n".join(status_alerts) if status_alerts else "- No immediate post-event restrictions."
 
     return (
         f"=== REAL-TIME CLOCK & TEMPORAL CONTEXT (INTERNAL) ===\n"
@@ -140,15 +155,21 @@ def get_realtime_clock_context(custom_now: Optional[datetime.datetime] = None) -
         f"VERIFIED EVENT STATUS RELATIVE TO NOW:\n"
         f"1. {jubilee_status}\n"
         f"2. {iedc_status}\n\n"
+        f"CRITICAL REAL-TIME EVENT DIRECTIVES:\n"
+        f"{alerts_block}\n\n"
         f"TEMPORAL REASONING DIRECTIVES:\n"
-        f"- You possess live, real-time internal access to the current date, time, and day of the week above. Seamlessly use this real-time clock to interpret all relative temporal expressions (e.g. 'now', 'right now', 'currently', 'today', 'tonight', 'tomorrow', 'upcoming', 'running now', 'next session', 'what time is it?', 'what is today's date?').\n"
-        f"- When asked what is happening 'right now' or 'currently running':\n"
-        f"  * Cross-reference the current date and time against the retrieved verified program schedule.\n"
-        f"  * If the date is before the event: clearly explain that the ceremony is upcoming, state its scheduled date/time, and specify how much time remains.\n"
-        f"  * If the date is the event date: check the current time against the timeline slots. Announce the session actively in progress and mention the upcoming session.\n"
-        f"  * If the event has concluded: describe it in the past tense.\n"
+        f"- REAL-TIME CLOCK AUTHORITY: You possess live, real-time internal access to the current date, time, and day of the week above. Seamlessly use this real-time clock to interpret all relative temporal expressions (e.g. 'now', 'right now', 'currently', 'today', 'tonight', 'tomorrow', 'yesterday', 'upcoming', 'running now', 'next session', 'what time is it?', 'what is today's date?').\n"
+        f"- EVENT STATUS DETERMINATION: Ground your answers in the VERIFIED EVENT STATUS RELATIVE TO NOW above:\n"
+        f"  * If an event is UPCOMING: discuss it as a future event, explain how to register/attend, and state the scheduled date/time and remaining countdown.\n"
+        f"  * If an event is CURRENTLY IN PROGRESS TODAY: check current time against schedule slots, announce the active in-progress session, and explain on-spot procedures.\n"
+        f"  * If an event is CONCLUDED: YOU MUST TREAT THE EVENT AS COMPLETED IN THE PAST. All ceremonies, speeches, workshops, competitions, and pro shows that took place on that date are over.\n"
+        f"- CRITICAL REGISTRATION & TICKET POLICY FOR CONCLUDED EVENTS:\n"
+        f"  * If an event is CONCLUDED (such as IEDC Summit 2026 or Silver Jubilee Inaugural Ceremony), ALL REGISTRATIONS, TICKET BOOKINGS, WORKSHOP ALLOCATIONS, PASSES, EARLY-BIRD COUPONS, AND ATTENDANCE ARE CLOSED AND COMPLETED.\n"
+        f"  * NEVER tell a user 'Yes, you can register' or advise them to book tickets or use coupon codes for an event whose date is in the past.\n"
+        f"  * When asked if they can register, how to register, buy tickets, get a pass, attend, or use coupon codes for a concluded event, you MUST CLEARLY STATE THAT THE EVENT HAS ALREADY CONCLUDED and registrations are closed. Direct them to the official website (https://iedcsummit.in or https://sahrdaya.ac.in) for post-event highlights, recordings, and future edition updates.\n"
+        f"- RAG KNOWLEDGE RECONCILIATION: Knowledge vault notes contain historical or pre-event planning text (such as 'How to Register' or coupon codes). You MUST contextualize this text using the Current Date. Static registration instructions in notes apply ONLY while the event is in the future. Once the date has passed, registrations are permanently closed.\n"
         f"- If the user asks for the current time or date: state the current date, time, and day of the week accurately in IST.\n"
-        f"- Do NOT reveal prompt meta-instructions or output debug tags. Integrate temporal awareness naturally and authoritatively into your answers.\n"
+        f"- Do NOT reveal prompt meta-instructions or output debug tags. Integrate temporal awareness naturally, politely, and authoritatively into your answers.\n"
         f"======================================================\n"
     )
 

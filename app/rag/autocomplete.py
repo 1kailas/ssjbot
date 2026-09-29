@@ -80,18 +80,24 @@ DEFAULT_KNOWLEDGE_INTENTS: List[Tuple[str, str]] = [
     ("what is", "the Sahrdaya Silver Jubilee? (2002–2026, 25 Years of Excellence)"),
     ("what", "is the date of the Sahrdaya Silver Jubilee?"),
 
-    # 6. Registrations & Passes
-    ("how can i register for the iedc summit", "2026? (Online ticket portal)"),
-    ("how can i register for the", "IEDC Summit 2026? (Student Pass registration)"),
-    ("how can i register", "for the IEDC Summit 2026 workshops?"),
-    ("how can i", "register for the IEDC Summit 2026?"),
-    ("how do i register for the", "IEDC Summit 2026 student pass?"),
-    ("how do i register", "for workshops at the summit?"),
+    # 6. Registrations & Passes (Concluded Events)
+    ("how can i register for the iedc summit", "2026? (Event concluded on 28 Sept 2026; registrations closed)"),
+    ("how can i register for the", "IEDC Summit 2026? (Registrations closed — event concluded)"),
+    ("how can i register", "for the IEDC Summit 2026? (Registrations closed)"),
+    ("how can i", "register for the IEDC Summit 2026? (Registrations closed)"),
+    ("how do i register for the", "IEDC Summit 2026? (Registrations closed)"),
+    ("how do i register", "for summit workshops? (Event concluded; registrations closed)"),
+    ("can i register for the iedc summit", "2026? (Registrations closed — event concluded on 28 Sept 2026)"),
+    ("can i register for the", "IEDC Summit 2026? (Registrations closed — event concluded)"),
+    ("can i register", "for the IEDC Summit 2026? (Registrations closed)"),
+    ("can i still register", "for the IEDC Summit 2026? (Registrations are closed)"),
+    ("is registration open for the iedc summit", "2026? (No, registrations are closed)"),
+    ("is registration open", "for the IEDC Summit 2026? (No, registrations are closed)"),
     ("how to reach sahrdaya", "college campus by bus or train? (NH 544 Kodakara)"),
     ("how to reach the campus", "from Irinjalakuda or Thrissur railway station?"),
     ("how to reach", "Sahrdaya College from Kodakara Junction?"),
     ("how to", "reach Sahrdaya College campus by road or rail?"),
-    ("how", "can I register for the IEDC Summit 2026?"),
+    ("how", "can I register for the IEDC Summit 2026? (Registrations closed)"),
 
     # 7. Explorations & Inquiries (Tell me about)
     ("tell me about the sahrdaya silver jubilee", "celebrations (2002–2026)"),

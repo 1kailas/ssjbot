@@ -481,7 +481,13 @@ All parameters can be set in `.env` or passed via system environment variables:
 
 | Variable | Type | Default Value | Description |
 |---|---|---|---|
-| `APP_VERSION` | String | `2.1.0` | Application version displayed across UI, API, and assets |
+| `APP_VERSION` | String | `2.2.0` | Application version displayed across UI, API, and assets |
+| `RATE_LIMIT_ENABLED` | Boolean | `true` | When true, enforces per-client IP sliding-window rate limiting to protect against crowd surges. |
+| `RATE_LIMIT_CHAT_PER_MINUTE` | Integer | `30` | Maximum `/api/chat` requests allowed per minute per client IP (returns HTTP 429 when breached). |
+| `RATE_LIMIT_AUTOCOMPLETE_PER_MINUTE` | Integer | `120` | Maximum `/api/autocomplete` requests allowed per minute per client IP. |
+| `QUEUE_MAX_CONCURRENT` | Integer | `8` | Maximum simultaneous Ollama GPU generation slots before queuing subsequent requests. |
+| `QUEUE_MAX_DEPTH` | Integer | `30` | Maximum requests allowed to wait in the FIFO inference queue before returning HTTP 503. |
+| `QUEUE_TIMEOUT_SECONDS` | Float | `45.0` | Maximum time a request can wait in the inference queue before failing fast. |
 | `ENABLE_SETTINGS` | Boolean | `false` | When true, enables the Debug & Dev Settings cog and modal in the Web UI. Set to `false` in production. |
 | `ENABLE_HOME_BUTTON` | Boolean | `true` | When true, displays the Home button in the header bar allowing users to exit/reset chat conversations back to the home screen. Set to `false` to turn off. |
 | `ENABLE_SIDEBAR_HOME` | Boolean | `false` | When true, displays the Home button on the left sidebar above New Chat. Set to `false` (default) to hide. |

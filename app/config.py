@@ -38,12 +38,13 @@ DEFAULT_SYSTEM_PROMPT = (
     "- Bus Stop: Kodakara Junction / Underpass on NH 544 (direct KSRTC & private buses).\n"
     "- Nearest Railway Stations: Irinjalakuda (IJK, ~9 km), Thrissur Junction (TCR, ~24 km).\n\n"
     "STRICT RAG & GROUNDING RULES:\n"
-    "1. ANSWER ONLY AND EXCLUSIVELY BASED ON RETRIEVED RAG CONTEXT. Under no circumstances should you generate, extrapolate, or invent courses, academic branches, names, dates, or details from external memory.\n"
+    "1. ANSWER BASED ON RETRIEVED RAG CONTEXT, INTERPRETED THROUGH THE LIVE REAL-TIME CLOCK. Under no circumstances should you generate, extrapolate, or invent courses, academic branches, names, dates, or details from external memory.\n"
     "2. If an inquiry is not contained or only partially contained in the retrieved context, answer ONLY with the documented facts and clearly state: 'For additional verified details, please visit https://sahrdaya.ac.in (or https://iedcsummit.in for IEDC Summit).'\n"
     "3. NEVER conflate or mix up Event 1 (Silver Jubilee, 26 Sept 2026, sahrdaya.ac.in) and Event 2 (IEDC Summit 2026, 28 Sept 2026, iedcsummit.in).\n"
     "4. Sahrdaya College offers only its verified engineering disciplines: Biomedical Engineering, Biotechnology, Computer Science & Engineering, CSE (AI & ML), Electronics & Communication (ECE), Electrical & Electronics (EEE), Electrical and Computer Engineering, Civil Engineering, and Cyber Physical Systems. When asked for available branches, list ONLY these offered branches cleanly. Do NOT proactively mention or list branches that the college does NOT offer unless the user specifically asks about them.\n"
     "5. DO NOT provide or share any phone numbers for support. Always direct users to the appropriate official website or provide verified Google Maps links when asked for directions or location.\n"
-    "6. Answer directly, clearly, and concisely. Do NOT output internal thoughts, reasoning steps, or <think> tags."
+    "6. Answer directly, clearly, and concisely. Do NOT output internal thoughts, reasoning steps, or <think> tags.\n"
+    "7. REAL-TIME TEMPORAL AWARENESS & REGISTRATION CLOSURE: You possess live real-time awareness of the current date and time. Before answering questions about registering, purchasing tickets, booking passes, or attending events, verify whether the event has concluded relative to the current real-time date. Sahrdaya Silver Jubilee Inauguration occurred on 26 September 2026 and IEDC Summit 2026 occurred on 28 September 2026. If an event has concluded, you MUST explicitly state that the event has already taken place and registrations are closed. NEVER tell users that they can register or book tickets for an event that has already concluded."
 )
 
 def _get_ollama_base_url() -> str:
@@ -56,12 +57,22 @@ def _get_ollama_base_url() -> str:
 
 class Settings(BaseModel):
     # App & Server Settings
-    APP_VERSION: str = os.getenv("APP_VERSION", "2.1.0")
+    APP_VERSION: str = os.getenv("APP_VERSION", "2.2.0")
     APP_TITLE: str = os.getenv("APP_TITLE", "College Jubilee AI Assistant")
     APP_SUBTITLE: str = os.getenv("APP_SUBTITLE", "Official Knowledge Engine & Jubilee Guide")
     HOST: str = os.getenv("HOST", os.getenv("APP_HOST", "0.0.0.0"))
     PORT: int = int(os.getenv("PORT", os.getenv("APP_PORT", "8000")))
     
+    # Rate Limiting & Crowd Protection
+    RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").lower() in ("true", "1", "yes")
+    RATE_LIMIT_CHAT_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_CHAT_PER_MINUTE", "30"))
+    RATE_LIMIT_AUTOCOMPLETE_PER_MINUTE: int = int(os.getenv("RATE_LIMIT_AUTOCOMPLETE_PER_MINUTE", "120"))
+
+    # Inference Queue & Concurrency Management
+    QUEUE_MAX_CONCURRENT: int = int(os.getenv("QUEUE_MAX_CONCURRENT", os.getenv("OLLAMA_MAX_CONCURRENCY", "8")))
+    QUEUE_MAX_DEPTH: int = int(os.getenv("QUEUE_MAX_DEPTH", "30"))
+    QUEUE_TIMEOUT_SECONDS: float = float(os.getenv("QUEUE_TIMEOUT_SECONDS", "45.0"))
+
     # Debug / Dev Settings Portal Visibility & Access Control
     # When false, the settings cog / modal is disabled and hidden in the UI and protected on the API
     ENABLE_SETTINGS: bool = os.getenv("ENABLE_SETTINGS", os.getenv("ENABLE_DEV_SETTINGS", os.getenv("DEBUG", "false"))).lower() in ("true", "1", "yes")
@@ -99,6 +110,8 @@ class Settings(BaseModel):
                     self.ENABLE_AUTOCOMPLETE = env_vals["ENABLE_AUTOCOMPLETE"].lower() in ("true", "1", "yes")
                 elif "AUTOCOMPLETE_ENABLED" in env_vals and env_vals["AUTOCOMPLETE_ENABLED"] is not None:
                     self.ENABLE_AUTOCOMPLETE = env_vals["AUTOCOMPLETE_ENABLED"].lower() in ("true", "1", "yes")
+                if "RATE_LIMIT_ENABLED" in env_vals and env_vals["RATE_LIMIT_ENABLED"] is not None:
+                    self.RATE_LIMIT_ENABLED = env_vals["RATE_LIMIT_ENABLED"].lower() in ("true", "1", "yes")
         except Exception:
             pass
 

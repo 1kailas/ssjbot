@@ -31,6 +31,8 @@ TIME_SENSITIVE_PATTERNS = [
     re.compile(r'\b(?:what\s+is\s+happening|what\'?s\s+happening|what\s+is\s+currently\s+running|what\s+session\s+is\s+on|is\s+the\s+event\s+running|is\s+it\s+running\s+now)\b', re.IGNORECASE),
     # Countdown / relative time remaining
     re.compile(r'\b(?:how\s+many\s+days\s+(?:left|until|to|remaining)|how\s+much\s+time\s+(?:left|until|remaining))\b', re.IGNORECASE),
+    # Inquiries about event registration, booking, tickets, passes, deadlines, and attending
+    re.compile(r'\b(?:register|registration|registrations|ticket|tickets|pass|passes|book|booking|attend|attending|participate|participating|coupon|coupons|earlybird|deadline)\b', re.IGNORECASE),
 ]
 
 

@@ -95,7 +95,7 @@ const EVENT_DETAILS_DATA = {
 class JubileeApp {
     constructor() {
         /* --- State --- */
-        this.appVersion = '2.1.0';
+        this.appVersion = '2.2.0';
         this.sessions = this.loadSessions();
         this.currentSessionId = null;
         this.currentMessages = [];
@@ -561,7 +561,23 @@ class JubileeApp {
             });
 
             if (!response.ok) {
-                assistantPlaceholder.setError(`Server Error: HTTP ${response.status}`);
+                let errText = `Server Error: HTTP ${response.status}`;
+                if (response.status === 429) {
+                    try {
+                        const errJson = await response.json();
+                        errText = errJson.detail || 'Rate limit reached: You are asking questions too quickly. Please wait a moment.';
+                    } catch {
+                        errText = 'Rate limit reached: You are asking questions too quickly. Please wait a moment.';
+                    }
+                } else if (response.status === 503) {
+                    try {
+                        const errJson = await response.json();
+                        errText = errJson.detail || 'High Traffic: Server is currently busy processing other questions. Please retry in a few seconds.';
+                    } catch {
+                        errText = 'High Traffic: Server is currently busy processing other questions. Please retry in a few seconds.';
+                    }
+                }
+                assistantPlaceholder.setError(errText);
                 this.finalizeStream();
                 return;
             }
@@ -583,7 +599,12 @@ class JubileeApp {
                         try {
                             const data = JSON.parse(line.substring(6));
 
-                            if (data.type === 'start') {
+                            if (data.type === 'queue_status') {
+                                assistantPlaceholder.setQueueStatus(data.position, data.estimated_wait_s);
+                            } else if (data.type === 'start') {
+                                if (!accumulatedResponse) {
+                                    assistantPlaceholder.resetTypingIndicator();
+                                }
                                 if (data.citations && data.citations.length > 0) {
                                     streamCitations = data.citations;
                                 }
@@ -773,6 +794,26 @@ class JubileeApp {
             update: (accumulated) => {
                 const clean = this.stripThinkTags(accumulated);
                 bubble.innerHTML = DOMPurify.sanitize(marked.parse(clean));
+            },
+            setQueueStatus: (position, estimatedWaitS) => {
+                bubble.innerHTML = `
+                    <div class="ai-queue-banner">
+                        <div class="queue-spinner"></div>
+                        <div class="queue-info">
+                            <span class="queue-title">High Traffic · Position #${position} in queue</span>
+                            <span class="queue-sub">Estimated wait: ~${estimatedWaitS}s. Please keep this tab open...</span>
+                        </div>
+                    </div>
+                `;
+            },
+            resetTypingIndicator: () => {
+                bubble.innerHTML = `
+                    <div class="typing-indicator">
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                        <span class="typing-dot"></span>
+                    </div>
+                `;
             },
             setError: (errMsg) => {
                 bubble.innerHTML = `<div class="ai-error-banner"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>${this.escapeHTML(errMsg)}</span></div>`;
